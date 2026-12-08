@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maple &amp; Stay — Book Hotels Across Canada</title>
+  <meta name="description" content="Discover and book handpicked hotels, lodges and resorts across Canada — from Banff to Halifax." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<header class="header" id="header">
+  <div class="container nav">
+    <a href="#home" class="logo"><span class="leaf">🍁</span> Maple<em>&amp;</em>Stay</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#destinations">Destinations</a>
+      <a href="#hotels">Hotels</a>
+      <a href="#experiences">Experiences</a>
+      <a href="#videos">Videos</a>
+      <a href="#deals">Deals</a>
+      <a href="#contact">Contact</a>
+      <button class="btn btn-ghost" id="openTrips">My Trips <span class="badge" id="tripCount">0</span></button>
+      <button class="btn btn-ghost" id="openWishlist">♥ Saved <span class="badge" id="wishCount">0</span></button>
+    </nav>
+    <div class="nav-right">
+      <select id="currency" aria-label="Currency">
+        <option value="CAD">CAD $</option>
+        <option value="USD">USD $</option>
+      </select>
+      <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- ========== HERO ========== -->
+<section class="hero" id="home">
+  <video class="hero-video" autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=1920&q=80">
+    <source src="https://assets.mixkit.co/videos/2213/2213-720.mp4" type="video/mp4" />
+  </video>
+  <div class="hero-overlay"></div>
+  <div class="container hero-content">
+    <p class="eyebrow reveal">From the Rockies to the Atlantic</p>
+    <h1 class="reveal">Stay somewhere <em>truly</em><br />Canadian.</h1>
+    <p class="hero-sub reveal">Handpicked lodges, city boutiques and lakeside resorts in 10 iconic destinations. Free cancellation on most stays.</p>
+
+    <form class="search reveal" id="searchForm">
+      <div class="field">
+        <label for="sDest">Where</label>
+        <select id="sDest">
+          <option value="">All of Canada</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sIn">Check-in</label>
+        <input type="date" id="sIn" required />
+      </div>
+      <div class="field">
+        <label for="sOut">Check-out</label>
+        <input type="date" id="sOut" required />
+      </div>
+      <div class="field">
+        <label for="sGuests">Guests</label>
+        <select id="sGuests">
+          <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-lg" type="submit">Search stays</button>
+    </form>
+
+    <div class="hero-stats reveal">
+      <div><strong>1,200+</strong><span>Verified hotels</span></div>
+      <div><strong>4.8★</strong><span>Average guest rating</span></div>
+      <div><strong>24/7</strong><span>Bilingual support</span></div>
+    </div>
+  </div>
+  <a href="#destinations" class="scroll-cue" aria-label="Scroll down"></a>
+</section>
+
+<!-- ========== TRUST BAR ========== -->
+<section class="trust">
+  <div class="container trust-grid">
+    <div>✓ Best price guarantee</div>
+    <div>✓ Free cancellation on most rooms</div>
+    <div>✓ Taxes shown up front</div>
+    <div>✓ English &amp; Français support</div>
+  </div>
+</section>
+
+<!-- ========== DESTINATIONS ========== -->
+<section class="section" id="destinations">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Popular destinations</p>
+      <h2>Where will Canada take you?</h2>
+      <p>Mountains, coastlines, northern lights and cities with character. Pick a place to see its hotels.</p>
+    </div>
+    <div class="dest-grid" id="destGrid"></div>
+  </div>
+</section>
+
+<!-- ========== HOTELS ========== -->
+<section class="section alt" id="hotels">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Featured stays</p>
+      <h2>Hotels guests love</h2>
+    </div>
+
+    <div class="filters reveal">
+      <div class="chips" id="destChips"></div>
+      <div class="filter-row">
+        <label>Max price / night
+          <input type="range" id="fPrice" min="100" max="900" step="25" value="900" />
+          <output id="fPriceOut">$900</output>
+        </label>
+        <label>Min rating
+          <select id="fRating">
+            <option value="0">Any</option>
+            <option value="4">4.0+</option>
+            <option value="4.5">4.5+</option>
+            <option value="4.8">4.8+</option>
+          </select>
+        </label>
+        <label>Type
+          <select id="fType">
+            <option value="">All types</option>
+            <option>Lodge</option>
+            <option>Resort</option>
+            <option>Boutique</option>
+            <option>Luxury</option>
+            <option>Cabin</option>
+          </select>
+        </label>
+        <label>Sort
+          <select id="fSort">
+            <option value="rec">Recommended</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+            <option value="rating">Top rated</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="fCancel" /> Free cancellation</label>
+      </div>
+      <p class="result-count" id="resultCount"></p>
+    </div>
+
+    <div class="hotel-grid" id="hotelGrid"></div>
+    <p class="empty" id="emptyState" hidden>No stays match those filters. Try widening your price range.</p>
+  </div>
+</section>
+
+<!-- ========== VIDEO FEATURE ========== -->
+<section class="video-feature" id="videos">
+  <div class="container">
+    <div class="section-head light reveal">
+      <p class="eyebrow">Watch &amp; wander</p>
+      <h2>See Canada before you go</h2>
+      <p>Short films from the places our guests stay. Hover or tap to play.</p>
+    </div>
+    <div class="video-grid">
+      <figure class="video-card reveal">
+        <video muted loop playsinline preload="metadata" poster="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&q=70">
+          <source src="https://assets.mixkit.co/videos/2213/2213-720.mp4" type="video/mp4" />
+        </video>
+        <figcaption><span class="play">▶</span><div><strong>Coastal rainforest</strong><small>British Columbia</small></div></figcaption>
+      </figure>
+      <figure class="video-card reveal">
+        <video muted loop playsinline preload="metadata" poster="https://images.unsplash.com/photo-1551632811-561732d1e306?w=900&q=70">
+          <source src="https://assets.mixkit.co/videos/50857/50857-720.mp4" type="video/mp4" />
+        </video>
+        <figcaption><span class="play">▶</span><div><strong>Boreal forest trails</strong><small>Ontario &amp; Québec</small></div></figcaption>
+      </figure>
+      <figure class="video-card reveal">
+        <video muted loop playsinline preload="metadata" poster="https://images.unsplash.com/photo-1477601263568-180e2c6d046e?w=900&q=70">
+          <source src="https://assets.mixkit.co/videos/2611/2611-720.mp4" type="video/mp4" />
+        </video>
+        <figcaption><span class="play">▶</span><div><strong>Winter cabin mornings</strong><small>The Rockies</small></div></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ========== EXPERIENCES ========== -->
+<section class="section" id="experiences">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">More than a room</p>
+      <h2>Add an experience to your stay</h2>
+    </div>
+    <div class="exp-grid">
+      <article class="exp reveal">
+        <img src="https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=800&q=70" alt="Northern lights over a snowy landscape" loading="lazy" />
+        <div><h3>Aurora viewing</h3><p>Heated domes and guided night tours under the Yukon sky. Best from late August to April.</p><span>from $189</span></div>
+      </article>
+      <article class="exp reveal">
+        <img src="https://images.unsplash.com/photo-1551524559-8af4e6624178?w=800&q=70" alt="Skier in the air on a sunny mountain" loading="lazy" />
+        <div><h3>Ski &amp; snowboard</h3><p>Lift-ticket bundles for Whistler Blackcomb and Banff’s big three resorts.</p><span>from $129</span></div>
+      </article>
+      <article class="exp reveal">
+        <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&q=70" alt="Spa towels and pink flowers" loading="lazy" />
+        <div><h3>Nordic spa days</h3><p>Hot, cold, rest. Thermal circuits in Québec’s Laurentians and the Rockies.</p><span>from $95</span></div>
+      </article>
+      <article class="exp reveal">
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=70" alt="Fine dining table with plated dish" loading="lazy" />
+        <div><h3>Taste of Canada</h3><p>Lobster in Halifax, poutine crawls in Montréal, icewine in Niagara.</p><span>from $75</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ========== DEALS ========== -->
+<section class="deals" id="deals">
+  <div class="container deals-inner">
+    <div class="deal-text reveal">
+      <p class="eyebrow">Limited-time offer</p>
+      <h2>Winter Escape: 25% off 3+ nights</h2>
+      <p>Book a mountain or northern-lights stay of three nights or more before <strong>January 31, 2027</strong> and save. Use code at checkout:</p>
+      <div class="code-row">
+        <code id="promoCode">SNOW25</code>
+        <button class="btn btn-light" id="copyCode">Copy code</button>
+      </div>
+      <div class="countdown" id="countdown" aria-label="Offer ends in">
+        <div><b id="cdD">00</b><span>days</span></div>
+        <div><b id="cdH">00</b><span>hours</span></div>
+        <div><b id="cdM">00</b><span>min</span></div>
+        <div><b id="cdS">00</b><span>sec</span></div>
+      </div>
+    </div>
+    <img class="deal-img reveal" src="https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=1000&q=75" alt="Outdoor bed on a deck overlooking mountains and a lake" loading="lazy" />
+  </div>
+</section>
+
+<!-- ========== WHY US ========== -->
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Why Maple &amp; Stay</p>
+      <h2>Booking, the way it should be</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why reveal"><div class="icon">🏔️</div><h3>Handpicked only</h3><p>Every property is visited and reviewed by our team across all 10 provinces and 3 territories.</p></div>
+      <div class="why reveal"><div class="icon">🧾</div><h3>No surprise fees</h3><p>GST, HST, PST and local tourism levies are calculated before you pay.</p></div>
+      <div class="why reveal"><div class="icon">🔄</div><h3>Flexible plans</h3><p>Change dates or cancel free up to 48 hours before check-in on eligible rooms.</p></div>
+      <div class="why reveal"><div class="icon">💬</div><h3>Real humans</h3><p>Bilingual support in English and French, 24 hours a day, 7 days a week.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== TESTIMONIALS ========== -->
+<section class="section alt">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Guest stories</p>
+      <h2>What travellers are saying</h2>
+    </div>
+    <div class="slider reveal" id="slider">
+      <div class="slides" id="slides">
+        <blockquote class="slide">
+          <p>“We woke up to Moraine Lake out the window. The booking took two minutes and the taxes were exactly what we were quoted.”</p>
+          <footer><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&q=70" alt="" /> <div><strong>Priya S.</strong><span>Stayed in Banff · ★★★★★</span></div></footer>
+        </blockquote>
+        <blockquote class="slide">
+          <p>“The aurora dome in Whitehorse was the trip of a lifetime. Support answered at 2 a.m. when our flight was delayed.”</p>
+          <footer><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&q=70" alt="" /> <div><strong>Marc-André L.</strong><span>Stayed in Yukon · ★★★★★</span></div></footer>
+        </blockquote>
+        <blockquote class="slide">
+          <p>“Old Québec in the snow felt like a storybook. Loved being able to save hotels and compare them later.”</p>
+          <footer><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=120&q=70" alt="" /> <div><strong>Emily R.</strong><span>Stayed in Québec City · ★★★★★</span></div></footer>
+        </blockquote>
+      </div>
+      <div class="slider-ctrl">
+        <button id="prevSlide" aria-label="Previous review">←</button>
+        <div class="dots" id="dots"></div>
+        <button id="nextSlide" aria-label="Next review">→</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FAQ ========== -->
+<section class="section" id="faq">
+  <div class="container narrow">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Good to know</p>
+      <h2>Frequently asked questions</h2>
+    </div>
+    <div class="faq">
+      <details class="reveal"><summary>Do prices include taxes?</summary><p>Nightly prices are shown before tax. At checkout we add the applicable GST/HST, provincial sales tax and municipal accommodation tax for the hotel’s province so you see the full total before booking.</p></details>
+      <details class="reveal"><summary>Can I cancel my booking?</summary><p>Rooms marked “Free cancellation” can be cancelled at no cost up to 48 hours before check-in. You can cancel from “My Trips” at any time.</p></details>
+      <details class="reveal"><summary>When is the best time to see the northern lights?</summary><p>In Yukon and the Northwest Territories, aurora season runs from late August to mid-April, with the darkest, clearest skies from December to March.</p></details>
+      <details class="reveal"><summary>Do I need a visa to visit Canada?</summary><p>Many visitors need either a visitor visa or an Electronic Travel Authorization (eTA). Check the Government of Canada’s official website before you travel.</p></details>
+      <details class="reveal"><summary>Is French spoken at hotels in Québec?</summary><p>French is the official language of Québec, but staff at nearly all our Montréal and Québec City properties also speak English.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ========== NEWSLETTER / CONTACT ========== -->
+<section class="contact" id="contact">
+  <div class="container contact-grid">
+    <div class="reveal">
+      <p class="eyebrow">Stay in the loop</p>
+      <h2>Get secret deals in your inbox</h2>
+      <p>One email a month. Seasonal offers, new lodges and travel tips. Unsubscribe anytime.</p>
+      <form class="newsletter" id="newsletter">
+        <input type="email" placeholder="you@example.com" required aria-label="Email address" />
+        <button class="btn btn-primary">Subscribe</button>
+      </form>
+      <p class="form-msg" id="newsMsg" role="status"></p>
+    </div>
+    <form class="contact-form reveal" id="contactForm">
+      <h3>Talk to a travel expert</h3>
+      <div class="two">
+        <input type="text" placeholder="Full name" required aria-label="Full name" />
+        <input type="email" placeholder="Email" required aria-label="Email" />
+      </div>
+      <select aria-label="Topic">
+        <option>Planning a trip</option>
+        <option>Existing booking</option>
+        <option>Group &amp; events</option>
+        <option>Other</option>
+      </select>
+      <textarea rows="4" placeholder="How can we help?" required aria-label="Message"></textarea>
+      <button class="btn btn-primary">Send message</button>
+      <p class="form-msg" id="contactMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+  <div class="container foot-grid">
+    <div>
+      <a href="#home" class="logo light"><span class="leaf">🍁</span> Maple<em>&amp;</em>Stay</a>
+      <p>Handpicked stays across Canada, from coast to coast to coast.</p>
+      <p class="small">📞 1-800-555-0199 · ✉ hello@maplestay.example</p>
+    </div>
+    <div><h4>Explore</h4><a href="#destinations">Destinations</a><a href="#hotels">Hotels</a><a href="#experiences">Experiences</a><a href="#deals">Deals</a></div>
+    <div><h4>Support</h4><a href="#faq">FAQ</a><a href="#contact">Contact us</a><a href="#" data-trips>My trips</a><a href="#">Accessibility</a></div>
+    <div><h4>Company</h4><a href="#">About</a><a href="#">Careers</a><a href="#">Privacy</a><a href="#">Terms</a></div>
+  </div>
+  <div class="container foot-bottom">
+    <span>© 2026 Maple &amp; Stay. Demo website — bookings are not real.</span>
+    <span>Photos: Unsplash · Videos: Mixkit</span>
+  </div>
+</footer>
+
+<!-- ========== HOTEL / BOOKING MODAL ========== -->
+<div class="modal" id="hotelModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="modal-close" data-close aria-label="Close">×</button>
+    <div class="gallery">
+      <img id="mMainImg" src="" alt="" />
+      <div class="thumbs" id="mThumbs"></div>
+    </div>
+    <div class="modal-body">
+      <div class="m-info">
+        <p class="m-loc" id="mLoc"></p>
+        <h3 id="mTitle"></h3>
+        <p class="m-rating" id="mRating"></p>
+        <p id="mDesc"></p>
+        <ul class="amenities" id="mAmen"></ul>
+      </div>
+      <form class="booking" id="bookingForm">
+        <h4>Reserve your stay</h4>
+        <div class="two">
+          <label>Check-in<input type="date" id="bIn" required /></label>
+          <label>Check-out<input type="date" id="bOut" required /></label>
+        </div>
+        <div class="two">
+          <label>Guests<select id="bGuests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+          <label>Rooms<select id="bRooms"><option>1</option><option>2</option><option>3</option></select></label>
+        </div>
+        <label>Room type
+          <select id="bRoom"></select>
+        </label>
+        <div class="two">
+          <label>Full name<input type="text" id="bName" required /></label>
+          <label>Email<input type="email" id="bEmail" required /></label>
+        </div>
+        <label>Promo code<input type="text" id="bPromo" placeholder="e.g. SNOW25" /></label>
+        <div class="price-box" id="priceBox"></div>
+        <button class="btn btn-primary btn-block" type="submit">Confirm booking</button>
+        <p class="tiny">You won’t be charged — this is a demo site.</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========== DRAWER (trips / wishlist) ========== -->
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h3 id="drawerTitle">My Trips</h3>
+    <button class="modal-close static" id="closeDrawer" aria-label="Close">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
