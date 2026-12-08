@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Destination Guide — Maple &amp; Stay</title>
+  <meta name="description" content="Travel guide: things to do, best time to visit, where to stay and hotels." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="dest-page">
+
+<header class="header" id="header">
+  <div class="container nav">
+    <a href="index.html" class="logo"><span class="leaf">🍁</span> Maple<em>&amp;</em>Stay</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#overview">Overview</a>
+      <a href="#todo">Things to do</a>
+      <a href="#weather">When to go</a>
+      <a href="#stay">Where to stay</a>
+      <a href="#map">Map</a>
+      <a href="index.html#destinations">All destinations</a>
+    </nav>
+    <div class="nav-right">
+      <button class="btn btn-ghost" id="shareBtn" aria-label="Share this page">↗ Share</button>
+      <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="d-hero" id="dHero">
+  <div class="d-hero-bg" id="dHeroBg"></div>
+  <div class="hero-overlay"></div>
+  <div class="container d-hero-content">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="index.html#destinations">Destinations</a> / <span id="crumbName"></span></nav>
+    <p class="eyebrow" id="dProv"></p>
+    <h1 id="dName"></h1>
+    <p class="hero-sub" id="dTagline"></p>
+    <div class="d-hero-cta">
+      <a href="#stay" class="btn btn-primary btn-lg">See hotels</a>
+      <a href="#gallery" class="btn btn-ghost btn-lg light">View photos</a>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK FACTS -->
+<section class="facts-wrap">
+  <div class="container facts" id="facts"></div>
+</section>
+
+<!-- OVERVIEW -->
+<section class="section" id="overview">
+  <div class="container overview">
+    <div class="reveal">
+      <p class="eyebrow dark">Overview</p>
+      <h2 id="ovTitle"></h2>
+      <p class="lead" id="dIntro"></p>
+    </div>
+    <aside class="food-card reveal">
+      <h3>🍽️ Must-try local food</h3>
+      <ul id="dFood"></ul>
+    </aside>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="section alt" id="gallery">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Photo gallery</p>
+      <h2>Picture yourself here</h2>
+      <p>Tap any photo to view it full screen.</p>
+    </div>
+    <div class="d-gallery" id="dGallery"></div>
+  </div>
+</section>
+
+<!-- THINGS TO DO -->
+<section class="section" id="todo">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Top experiences</p>
+      <h2 id="todoTitle"></h2>
+    </div>
+    <div class="todo-grid" id="dTodo"></div>
+  </div>
+</section>
+
+<!-- WEATHER -->
+<section class="section alt" id="weather">
+  <div class="container weather">
+    <div class="reveal">
+      <p class="eyebrow dark">When to go</p>
+      <h2>Best time to visit</h2>
+      <p class="lead" id="dBest"></p>
+      <div class="legend"><span class="cold"></span> Below 0 °C <span class="mild"></span> 0–15 °C <span class="warm"></span> Above 15 °C</div>
+    </div>
+    <div class="temp-chart reveal" id="tempChart" role="img" aria-label="Average monthly high temperatures"></div>
+  </div>
+</section>
+
+<!-- WHERE TO STAY -->
+<section class="section" id="stay">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Where to stay</p>
+      <h2>Best areas &amp; hotels</h2>
+    </div>
+    <div class="areas" id="dAreas"></div>
+    <div class="hotel-grid" id="dHotels"></div>
+  </div>
+</section>
+
+<!-- TIPS + MAP -->
+<section class="section alt" id="map">
+  <div class="container tips-map">
+    <div class="tips reveal">
+      <p class="eyebrow dark">Travel tips</p>
+      <h2>Know before you go</h2>
+      <ol id="dTips"></ol>
+    </div>
+    <div class="map-box reveal">
+      <iframe id="dMap" title="Map" loading="lazy"></iframe>
+      <a id="mapLink" target="_blank" rel="noopener" class="map-link">Open larger map ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="d-cta">
+  <div class="container d-cta-inner reveal">
+    <div>
+      <h2 id="ctaTitle"></h2>
+      <p>Free cancellation on most rooms · Taxes shown up front · Use code <strong>SNOW25</strong> for 25% off 3+ nights</p>
+    </div>
+    <a class="btn btn-light btn-lg" id="ctaBtn">Find hotels</a>
+  </div>
+</section>
+
+<!-- MORE DESTINATIONS -->
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Keep exploring</p>
+      <h2>More Canadian destinations</h2>
+    </div>
+    <div class="more-dest" id="moreDest"></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container foot-bottom" style="margin-top:0;border-top:0;padding-top:0">
+    <a href="index.html" class="logo light"><span class="leaf">🍁</span> Maple<em>&amp;</em>Stay</a>
+    <span>© 2026 Maple &amp; Stay. Demo website — bookings are not real. Photos: Unsplash · Map: © OpenStreetMap contributors</span>
+  </div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <button class="lb-btn lb-close" id="lbClose" aria-label="Close">×</button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
+  <img id="lbImg" alt="" />
+  <button class="lb-btn lb-next" id="lbNext" aria-label="Next photo">›</button>
+  <p class="lb-count" id="lbCount"></p>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script src="destination.js"></script>
+</body>
+</html>

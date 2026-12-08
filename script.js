@@ -1,38 +1,4 @@
-/* ===== Maple & Stay — app logic ===== */
-const img = (id, w = 900) => `https://images.unsplash.com/${id}?w=${w}&q=75&auto=format&fit=crop`;
-
-// Destinations with province tax info (GST/HST + provincial/municipal accommodation levies, approximate)
-const DESTINATIONS = [
-  { id: "banff",    name: "Banff",          prov: "Alberta",               img: "photo-1503614472-8c93d56e92ce", blurb: "Turquoise lakes & Rocky Mountain peaks", tag: "Most loved", gst: 0.05, levy: 0.04 },
-  { id: "vancouver",name: "Vancouver",      prov: "British Columbia",      img: "photo-1559511260-66a654ae982a", blurb: "Ocean, forest & skyline in one city", gst: 0.05, levy: 0.11 },
-  { id: "toronto",  name: "Toronto",        prov: "Ontario",               img: "photo-1517090504586-fde19ea6066f", blurb: "Canada’s biggest city & CN Tower views", hst: true, gst: 0.13, levy: 0.04 },
-  { id: "montreal", name: "Montréal",       prov: "Québec",                img: "photo-1519178614-68673b201f36", blurb: "Festivals, bagels & European charm", gst: 0.05, levy: 0.13475 },
-  { id: "niagara",  name: "Niagara Falls",  prov: "Ontario",               img: "photo-1489447068241-b3490214e879", blurb: "Thundering falls & icewine country", hst: true, gst: 0.13, levy: 0.04 },
-  { id: "yukon",    name: "Whitehorse",     prov: "Yukon",                 img: "photo-1483347756197-71ef80e95f73", blurb: "Northern lights & midnight sun", tag: "Aurora season", gst: 0.05, levy: 0 },
-  { id: "quebec",   name: "Québec City",    prov: "Québec",                img: "photo-1477601263568-180e2c6d046e", blurb: "Cobblestones & winter carnival", gst: 0.05, levy: 0.13475 },
-  { id: "whistler", name: "Whistler",       prov: "British Columbia",      img: "photo-1551524559-8af4e6624178", blurb: "World-class skiing & alpine trails", gst: 0.05, levy: 0.11 },
-  { id: "jasper",   name: "Jasper",         prov: "Alberta",               img: "photo-1502786129293-79981df4e689", blurb: "Dark-sky preserve & glacier lakes", gst: 0.05, levy: 0.04 },
-  { id: "halifax",  name: "Halifax",        prov: "Nova Scotia",           img: "photo-1560813962-ff3d8fcf59ba", blurb: "Harbour life, lobster & lighthouses", hst: true, gst: 0.14, levy: 0.03 },
-];
-
-const ROOM_IMGS = ["photo-1582719478250-c89cae4dc85b", "photo-1590490360182-c33d57733427", "photo-1611892440504-42a792e24d32", "photo-1578683010236-d716f9a3f461", "photo-1496417263034-38ec4f0b665a"];
-
-const HOTELS = [
-  { id: 1,  name: "Glacier Peak Lodge",        dest: "banff",     type: "Lodge",    price: 489, rating: 4.9, reviews: 1284, img: "photo-1566073771259-6a8506099945", cancel: true,  badge: "Guest favourite", amen: ["Mountain view", "Hot tub", "Free Wi-Fi", "Ski storage", "Restaurant", "Free parking"], desc: "A timber-and-stone lodge minutes from Banff Avenue, with fire-lit lounges, a heated outdoor pool and rooms framed by Cascade Mountain." },
-  { id: 2,  name: "Bow River Cabins",          dest: "banff",     type: "Cabin",    price: 265, rating: 4.7, reviews: 642,  img: "photo-1445019980597-93fa8acb246c", cancel: true,  amen: ["Kitchenette", "Fireplace", "Pet friendly", "Free parking", "BBQ"], desc: "Private log cabins along the Bow River with wood-burning fireplaces and elk wandering past in the morning." },
-  { id: 3,  name: "The Harbourline",           dest: "vancouver", type: "Luxury",   price: 412, rating: 4.8, reviews: 2103, img: "photo-1542314831-068cd1dbfeeb", cancel: true,  badge: "Waterfront", amen: ["Ocean view", "Spa", "Indoor pool", "Fitness centre", "Room service", "EV charging"], desc: "Floor-to-ceiling views over Coal Harbour and the North Shore mountains, steps from Stanley Park’s seawall." },
-  { id: 4,  name: "Gastown Loft Hotel",        dest: "vancouver", type: "Boutique", price: 229, rating: 4.5, reviews: 874,  img: "photo-1590490360182-c33d57733427", cancel: false, amen: ["Free Wi-Fi", "Rooftop bar", "Bike rental", "Coffee bar"], desc: "Exposed brick and local art in a restored 1900s warehouse in Vancouver’s oldest neighbourhood." },
-  { id: 5,  name: "Lakeshore Grand",           dest: "toronto",   type: "Luxury",   price: 379, rating: 4.7, reviews: 3320, img: "photo-1571896349842-33c89424de2d", cancel: true,  amen: ["Lake view", "Spa", "Indoor pool", "Fine dining", "Valet parking", "Fitness centre"], desc: "Elegant rooms overlooking Lake Ontario, a short walk from the CN Tower, Rogers Centre and the Harbourfront." },
-  { id: 6,  name: "Queen West House",          dest: "toronto",   type: "Boutique", price: 189, rating: 4.4, reviews: 512,  img: "photo-1611892440504-42a792e24d32", cancel: true,  amen: ["Free Wi-Fi", "Record lounge", "Breakfast included", "Pet friendly"], desc: "A design-forward boutique in the heart of Toronto’s gallery and café district." },
-  { id: 7,  name: "Maison du Vieux-Port",      dest: "montreal",  type: "Boutique", price: 259, rating: 4.8, reviews: 1450, img: "photo-1582719478250-c89cae4dc85b", cancel: true,  badge: "Romantic", amen: ["Historic building", "Breakfast included", "Spa tub", "Free Wi-Fi", "Wine bar"], desc: "Stone walls, wrought iron and French-Canadian hospitality in a 19th-century merchant house in Old Montréal." },
-  { id: 8,  name: "Falls View Tower Resort",   dest: "niagara",   type: "Resort",   price: 299, rating: 4.6, reviews: 4211, img: "photo-1564501049412-61c2a3083791", cancel: true,  amen: ["Falls view", "Indoor waterpark", "Casino shuttle", "Spa", "Family suites"], desc: "Wake up to the roar of Horseshoe Falls. Family suites, a waterpark and nightly illumination views from your balcony." },
-  { id: 9,  name: "Aurora Dome Retreat",       dest: "yukon",     type: "Cabin",    price: 549, rating: 4.9, reviews: 388,  img: "photo-1517824806704-9040b037703b", cancel: false, badge: "Bucket list", amen: ["Glass ceiling", "Aurora alerts", "Sauna", "Dog-sled tours", "All meals"], desc: "Heated glass domes under the Yukon sky, with aurora wake-up calls and guided wilderness excursions." },
-  { id: 10, name: "Château des Remparts",      dest: "quebec",    type: "Luxury",   price: 445, rating: 4.9, reviews: 2760, img: "photo-1578683010236-d716f9a3f461", cancel: true,  amen: ["River view", "Spa", "Fine dining", "Concierge", "Afternoon tea", "Valet parking"], desc: "A castle-like landmark above the St. Lawrence, inside the walls of Old Québec’s UNESCO district." },
-  { id: 11, name: "Blackcomb Alpine Suites",   dest: "whistler",  type: "Resort",   price: 525, rating: 4.8, reviews: 1890, img: "photo-1561501900-3701fa6a0864", cancel: true,  badge: "Ski-in / ski-out", amen: ["Ski-in/ski-out", "Heated pool", "Hot tubs", "Ski valet", "Full kitchen", "Fireplace"], desc: "Slope-side suites with ski valet service, outdoor heated pools and village restaurants at the door." },
-  { id: 12, name: "Maligne Lake Chalet",       dest: "jasper",    type: "Lodge",    price: 315, rating: 4.7, reviews: 905,  img: "photo-1584132967334-10e028bd69f7", cancel: true,  amen: ["Lake view", "Stargazing deck", "Canoe rental", "Restaurant", "Free parking"], desc: "A quiet lakeside chalet in Jasper’s dark-sky preserve. Canoe at dawn, stargaze at night." },
-  { id: 13, name: "Harbourfront Inn Halifax",  dest: "halifax",   type: "Boutique", price: 219, rating: 4.6, reviews: 1104, img: "photo-1496417263034-38ec4f0b665a", cancel: true,  amen: ["Harbour view", "Seafood restaurant", "Free Wi-Fi", "Bike rental"], desc: "On the boardwalk steps from the Seaport Market. Lobster rolls downstairs, sailboats outside the window." },
-  { id: 14, name: "Rockies Spa & Thermal",     dest: "banff",     type: "Resort",   price: 615, rating: 4.9, reviews: 1677, img: "photo-1529290130-4ca3753253ae", cancel: true,  amen: ["Nordic spa", "Indoor pool", "Mountain view", "Fine dining", "Yoga studio", "Valet parking"], desc: "Thermal pools, cedar saunas and treatment rooms looking out onto Mount Rundle." },
-];
+/* ===== Maple & Stay — app logic (data lives in data.js) ===== */
 
 const ROOM_TYPES = [
   { name: "Standard Queen", mult: 1, cap: 2 },
@@ -132,22 +98,16 @@ $("#searchForm").addEventListener("submit", (e) => {
 
 /* ===== Destinations ===== */
 const destGrid = $("#destGrid");
-destGrid.innerHTML = DESTINATIONS.slice(0, 8).map((d) => {
+// Each card opens the destination's travel guide in a new tab
+destGrid.innerHTML = DESTINATIONS.map((d) => {
   const count = HOTELS.filter((h) => h.dest === d.id).length;
   return `
-  <button class="dest reveal" data-dest="${d.id}" aria-label="See hotels in ${d.name}">
+  <a class="dest reveal" href="destination.html?d=${d.id}" target="_blank" rel="noopener" aria-label="Open the ${d.name} travel guide in a new tab">
     ${d.tag ? `<span class="tag">${d.tag}</span>` : ""}
     <img src="${img(d.img, 1000)}" alt="${d.name}, ${d.prov}" loading="lazy" />
-    <div class="dest-text"><h3>${d.name}</h3><p>${d.blurb} · ${count} stay${count !== 1 ? "s" : ""}</p></div>
-  </button>`;
+    <div class="dest-text"><h3>${d.name}</h3><p>${d.blurb} · ${count} stay${count !== 1 ? "s" : ""}</p><span class="guide-link">Explore guide ↗</span></div>
+  </a>`;
 }).join("");
-destGrid.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-dest]");
-  if (!b) return;
-  setDest(b.dataset.dest);
-  sDest.value = b.dataset.dest;
-  $("#hotels").scrollIntoView();
-});
 
 /* ===== Filters ===== */
 const chips = $("#destChips");
@@ -463,3 +423,13 @@ $$(".reveal").forEach((el) => io.observe(el));
 /* ===== Init ===== */
 renderHotels();
 updateCounts();
+
+// Deep links from destination guides: index.html?dest=banff or index.html?hotel=3
+const params = new URLSearchParams(location.search);
+const linkDest = params.get("dest"), linkHotel = +params.get("hotel");
+if (linkDest && destOf(linkDest)) {
+  setDest(linkDest);
+  sDest.value = linkDest;
+  requestAnimationFrame(() => $("#hotels").scrollIntoView());
+}
+if (linkHotel && HOTELS.some((h) => h.id === linkHotel)) openHotel(linkHotel);
