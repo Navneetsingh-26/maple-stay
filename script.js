@@ -352,7 +352,8 @@ async function sendBookingEmails(params) {
   ]);
   if (owner.status === "rejected") console.error("Owner email failed:", owner.reason);
   if (guest.status === "rejected") console.error("Guest email failed:", guest.reason);
-  return { owner: owner.status === "fulfilled", guest: guest.status === "fulfilled" };
+  const why = (r) => r.status === "rejected" ? (r.reason?.text || r.reason?.message || String(r.reason)) : "";
+  return { owner: owner.status === "fulfilled", guest: guest.status === "fulfilled", error: why(guest) || why(owner) };
 }
 
 $("#bookingForm").addEventListener("submit", async (e) => {
@@ -378,7 +379,7 @@ $("#bookingForm").addEventListener("submit", async (e) => {
     result = await sendBookingEmails(bookingEmailParams(booking, h, q));
   } catch (err) {
     console.error(err);
-    result = { owner: false, guest: false };
+    result = { owner: false, guest: false, error: err?.text || err?.message || String(err) };
   }
   btn.disabled = false;
   btn.textContent = "Confirm booking";
@@ -391,7 +392,11 @@ $("#bookingForm").addEventListener("submit", async (e) => {
 
   if (result.skipped) toast(`🎉 Booked! Confirmation ${ref} — see it in My Trips`);
   else if (result.guest) toast(`🎉 Booked! Confirmation ${ref} has been emailed to ${booking.email}`);
-  else toast(`Booked (${ref}), but we couldn’t send the email. Please check your address or contact us.`);
+  else {
+    toast(`Booked (${ref}), but the email couldn’t be sent. Reason: ${result.error || "unknown"}`);
+    toast._t && clearTimeout(toast._t);
+    toast._t = setTimeout(() => $("#toast").classList.remove("show"), 15000);
+  }
 });
 
 /* ===== Drawer (trips / wishlist) ===== */
