@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
 
@@ -380,12 +380,16 @@
         </label>
         <div class="two">
           <label>Full name<input type="text" id="bName" required /></label>
-          <label>Email<input type="email" id="bEmail" required /></label>
+          <label>Email<input type="email" id="bEmail" required autocomplete="email" /></label>
         </div>
-        <label>Promo code<input type="text" id="bPromo" placeholder="e.g. SNOW25" /></label>
+        <div class="two">
+          <label>Phone<input type="tel" id="bPhone" placeholder="+1 555 123 4567" autocomplete="tel" /></label>
+          <label>Promo code<input type="text" id="bPromo" placeholder="e.g. SNOW25" /></label>
+        </div>
+        <label>Special requests<textarea id="bNotes" rows="2" placeholder="Late arrival, accessibility needs, celebrations…"></textarea></label>
         <div class="price-box" id="priceBox"></div>
-        <button class="btn btn-primary btn-block" type="submit">Confirm booking</button>
-        <p class="tiny">You won’t be charged — this is a demo site.</p>
+        <button class="btn btn-primary btn-block" type="submit" id="bSubmit">Confirm booking</button>
+        <p class="tiny">A confirmation will be emailed to you. You won’t be charged — this is a demo site.</p>
       </form>
     </div>
   </div>
@@ -403,7 +407,9 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="data.js?v=2"></script>
-<script src="script.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="email-config.js?v=3"></script>
+<script src="data.js?v=3"></script>
+<script src="script.js?v=3"></script>
 </body>
 </html>

@@ -270,23 +270,116 @@ bIn.addEventListener("change", () => {
   updatePrice();
 });
 
-$("#bookingForm").addEventListener("submit", (e) => {
+/* ===== Booking emails (EmailJS — configure in email-config.js) ===== */
+const cad = (v) => new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(v);
+const emailReady = () =>
+  typeof emailjs !== "undefined" && typeof EMAIL_CONFIG !== "undefined" &&
+  EMAIL_CONFIG.PUBLIC_KEY && EMAIL_CONFIG.SERVICE_ID && EMAIL_CONFIG.OWNER_TEMPLATE_ID && EMAIL_CONFIG.GUEST_TEMPLATE_ID;
+if (emailReady()) emailjs.init({ publicKey: EMAIL_CONFIG.PUBLIC_KEY });
+
+function bookingEmailParams(b, h, q) {
+  const d = destOf(h.dest);
+  const taxLabel = `${d.hst ? "HST" : "GST"} (${(d.gst * 100).toFixed(0)}%)`;
+  const lines = [
+    `Booking reference: ${b.ref}`,
+    `Hotel: ${h.name} — ${d.name}, ${d.prov}`,
+    `Check-in: ${fmtDate(b.checkIn)} (from 3:00 PM)`,
+    `Check-out: ${fmtDate(b.checkOut)} (by 11:00 AM)`,
+    `Nights: ${b.nights}`,
+    `Room: ${b.rooms} × ${b.room}`,
+    `Guests: ${b.guests}`,
+    ``,
+    `Room charges: ${cad(q.sub)}`,
+    q.promoOk ? `Discount (${q.code}): −${cad(q.discount)}` : null,
+    `${taxLabel}: ${cad(q.gst)}`,
+    q.levy ? `Provincial & local levies: ${cad(q.levy)}` : null,
+    `TOTAL: ${cad(q.total)} CAD`,
+    ``,
+    `Cancellation: ${h.cancel ? "Free cancellation up to 48 hours before check-in" : "Non-refundable"}`,
+    ``,
+    `Guest: ${b.guest}`,
+    `Email: ${b.email}`,
+    `Phone: ${b.phone || "—"}`,
+    `Special requests: ${b.notes || "None"}`,
+  ].filter((l) => l !== null);
+
+  return {
+    booking_ref: b.ref,
+    hotel_name: h.name,
+    hotel_location: `${d.name}, ${d.prov}`,
+    hotel_image: img(h.img, 600),
+    check_in: fmtDate(b.checkIn),
+    check_out: fmtDate(b.checkOut),
+    nights: b.nights,
+    room_type: `${b.rooms} × ${b.room}`,
+    guests: b.guests,
+    subtotal: cad(q.sub),
+    discount: q.promoOk ? `−${cad(q.discount)} (${q.code})` : "—",
+    tax_label: taxLabel,
+    tax: cad(q.gst),
+    levies: cad(q.levy),
+    total: `${cad(q.total)} CAD`,
+    cancellation: h.cancel ? "Free cancellation up to 48 hours before check-in" : "Non-refundable",
+    guest_name: b.guest,
+    guest_email: b.email,
+    guest_phone: b.phone || "—",
+    special_requests: b.notes || "None",
+    booked_at: new Date().toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }),
+    owner_email: EMAIL_CONFIG.OWNER_EMAIL,
+    site_url: location.origin + location.pathname,
+    details: lines.join("\n"),
+  };
+}
+
+async function sendBookingEmails(params) {
+  if (!emailReady()) return { skipped: true };
+  const { SERVICE_ID, OWNER_TEMPLATE_ID, GUEST_TEMPLATE_ID, OWNER_EMAIL } = EMAIL_CONFIG;
+  const [owner, guest] = await Promise.allSettled([
+    emailjs.send(SERVICE_ID, OWNER_TEMPLATE_ID, { ...params, to_email: OWNER_EMAIL, to_name: "Maple & Stay", reply_to: params.guest_email }),
+    emailjs.send(SERVICE_ID, GUEST_TEMPLATE_ID, { ...params, to_email: params.guest_email, to_name: params.guest_name, reply_to: OWNER_EMAIL }),
+  ]);
+  if (owner.status === "rejected") console.error("Owner email failed:", owner.reason);
+  if (guest.status === "rejected") console.error("Guest email failed:", guest.reason);
+  return { owner: owner.status === "fulfilled", guest: guest.status === "fulfilled" };
+}
+
+$("#bookingForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const q = quote();
   if (q.nights <= 0) return toast("Check-out must be after check-in");
   if (+$("#bGuests").value > q.room.cap * q.rooms) return toast("Too many guests for this room — add a room or choose a suite");
   const h = state.current;
   const ref = "MS-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-  state.trips.unshift({
+  const booking = {
     ref, hotelId: h.id, name: h.name, img: h.img, dest: h.dest,
     checkIn: bIn.value, checkOut: bOut.value, nights: q.nights, guests: +$("#bGuests").value,
-    room: q.room.name, rooms: q.rooms, totalCad: q.total, cancel: h.cancel, guest: $("#bName").value.trim(),
-  });
+    room: q.room.name, rooms: q.rooms, totalCad: q.total, cancel: h.cancel,
+    guest: $("#bName").value.trim(), email: $("#bEmail").value.trim(),
+    phone: $("#bPhone").value.trim(), notes: $("#bNotes").value.trim(),
+  };
+
+  const btn = $("#bSubmit");
+  btn.disabled = true;
+  btn.textContent = "Confirming & sending email…";
+  let result;
+  try {
+    result = await sendBookingEmails(bookingEmailParams(booking, h, q));
+  } catch (err) {
+    console.error(err);
+    result = { owner: false, guest: false };
+  }
+  btn.disabled = false;
+  btn.textContent = "Confirm booking";
+
+  state.trips.unshift(booking);
   store.set("ms_trips", state.trips);
   updateCounts();
   closeModal();
   e.target.reset();
-  toast(`🎉 Booked! Confirmation ${ref} — see it in My Trips`);
+
+  if (result.skipped) toast(`🎉 Booked! Confirmation ${ref} — see it in My Trips`);
+  else if (result.guest) toast(`🎉 Booked! Confirmation ${ref} has been emailed to ${booking.email}`);
+  else toast(`Booked (${ref}), but we couldn’t send the email. Please check your address or contact us.`);
 });
 
 /* ===== Drawer (trips / wishlist) ===== */
