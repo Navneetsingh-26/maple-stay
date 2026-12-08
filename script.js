@@ -272,9 +272,10 @@ bIn.addEventListener("change", () => {
 
 /* ===== Booking emails (EmailJS — configure in email-config.js) ===== */
 const cad = (v) => new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(v);
+// GUEST_TEMPLATE_ID is optional: if empty, the owner template is used for both emails
 const emailReady = () =>
   typeof emailjs !== "undefined" && typeof EMAIL_CONFIG !== "undefined" &&
-  EMAIL_CONFIG.PUBLIC_KEY && EMAIL_CONFIG.SERVICE_ID && EMAIL_CONFIG.OWNER_TEMPLATE_ID && EMAIL_CONFIG.GUEST_TEMPLATE_ID;
+  EMAIL_CONFIG.PUBLIC_KEY && EMAIL_CONFIG.SERVICE_ID && EMAIL_CONFIG.OWNER_TEMPLATE_ID;
 if (emailReady()) emailjs.init({ publicKey: EMAIL_CONFIG.PUBLIC_KEY });
 
 function bookingEmailParams(b, h, q) {
@@ -333,10 +334,21 @@ function bookingEmailParams(b, h, q) {
 
 async function sendBookingEmails(params) {
   if (!emailReady()) return { skipped: true };
-  const { SERVICE_ID, OWNER_TEMPLATE_ID, GUEST_TEMPLATE_ID, OWNER_EMAIL } = EMAIL_CONFIG;
+  const { SERVICE_ID, OWNER_TEMPLATE_ID, OWNER_EMAIL } = EMAIL_CONFIG;
+  const GUEST_TEMPLATE_ID = EMAIL_CONFIG.GUEST_TEMPLATE_ID || OWNER_TEMPLATE_ID;
   const [owner, guest] = await Promise.allSettled([
-    emailjs.send(SERVICE_ID, OWNER_TEMPLATE_ID, { ...params, to_email: OWNER_EMAIL, to_name: "Maple & Stay", reply_to: params.guest_email }),
-    emailjs.send(SERVICE_ID, GUEST_TEMPLATE_ID, { ...params, to_email: params.guest_email, to_name: params.guest_name, reply_to: OWNER_EMAIL }),
+    emailjs.send(SERVICE_ID, OWNER_TEMPLATE_ID, {
+      ...params, to_email: OWNER_EMAIL, to_name: "Maple & Stay", reply_to: params.guest_email,
+      subject: `New booking ${params.booking_ref} — ${params.hotel_name} (${params.guest_name})`,
+      email_title: "🍁 New booking received",
+      email_intro: `${params.guest_name} just booked ${params.hotel_name}. Reply to this email to contact the guest.`,
+    }),
+    emailjs.send(SERVICE_ID, GUEST_TEMPLATE_ID, {
+      ...params, to_email: params.guest_email, to_name: params.guest_name, reply_to: OWNER_EMAIL,
+      subject: `Your booking is confirmed — ${params.hotel_name} (${params.booking_ref})`,
+      email_title: "🍁 Your stay is confirmed!",
+      email_intro: `Hi ${params.guest_name}, thank you for booking with Maple & Stay. Check-in is from 3:00 PM and check-out is by 11:00 AM. Questions or changes? Just reply to this email.`,
+    }),
   ]);
   if (owner.status === "rejected") console.error("Owner email failed:", owner.reason);
   if (guest.status === "rejected") console.error("Guest email failed:", guest.reason);

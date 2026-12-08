@@ -1,24 +1,57 @@
-# Booking email setup (EmailJS) — about 10 minutes
+# Booking email setup (EmailJS)
 
-When a guest clicks **Confirm booking**, the website sends two emails:
+## ✅ Current setup: ONE template for both emails
 
-1. **To you** (`navneet.sdet@gmail.com`): full booking details. Hitting Reply goes to the guest.
-2. **To the guest**: a booking confirmation. Hitting Reply goes to you.
+The site is already connected to service `service_0kqf6um` and template `template_3l0lrzd`.
+That one template sends **both** emails (to you and to the guest). Open it and set it up like this:
 
-The free EmailJS plan includes 200 emails/month (each booking uses 2).
+**EmailJS → Email Templates → open `template_3l0lrzd` → Settings / Content**
+
+| Field | Value (copy exactly) |
+|---|---|
+| **Subject** | `{{subject}}` |
+| **To Email** | `{{to_email}}` |
+| **From Name** | `Maple & Stay` |
+| **Reply To** | `{{reply_to}}` |
+
+**Content** → Edit Content → **Code Editor** → delete everything and paste:
+
+```html
+<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#14202b">
+  <h2 style="color:#c8102e">{{email_title}}</h2>
+  <p>{{email_intro}}</p>
+  <img src="{{hotel_image}}" alt="{{hotel_name}}" style="width:100%;border-radius:10px;margin:8px 0">
+  <h3 style="margin-bottom:4px">{{hotel_name}}</h3>
+  <p style="margin-top:0;color:#666">📍 {{hotel_location}}</p>
+  <table style="width:100%;border-collapse:collapse;font-size:15px">
+    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Booking reference</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{booking_ref}}</td></tr>
+    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Check-in</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{check_in}} · from 3:00 PM</td></tr>
+    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Check-out</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{check_out}} · by 11:00 AM</td></tr>
+    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Nights</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{nights}}</td></tr>
+    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Room</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{room_type}} · {{guests}} guests</td></tr>
+    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Room charges</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{subtotal}}</td></tr>
+    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Discount</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{discount}}</td></tr>
+    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>{{tax_label}}</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{tax}}</td></tr>
+    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Provincial &amp; local levies</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{levies}}</td></tr>
+    <tr><td style="padding:10px 8px;font-size:17px"><b>Total</b></td><td style="padding:10px 8px;font-size:17px"><b>{{total}}</b></td></tr>
+  </table>
+  <p><b>Cancellation policy:</b> {{cancellation}}</p>
+  <h3>Guest details</h3>
+  <p style="line-height:1.7">{{guest_name}}<br>✉ {{guest_email}}<br>☎ {{guest_phone}}<br>Special requests: {{special_requests}}</p>
+  <p style="color:#666">Maple &amp; Stay · Booked {{booked_at}}<br><a href="{{site_url}}">{{site_url}}</a></p>
+</div>
+```
+
+Click **Save**. Done. The website fills in the subject, heading and greeting differently for you and for the guest.
+
+**Recommended:** EmailJS → Account → Security → add allowed domain `navneetsingh-26.github.io`.
 
 ---
 
-## Step 1: Create an account
-1. Go to **https://www.emailjs.com** and click **Sign Up**. It's free.
-2. Confirm your email address.
+## Optional: two separate templates
 
-## Step 2: Connect your Gmail
-1. In the dashboard, open **Email Services** and click **Add New Service**.
-2. Choose **Gmail**, click **Connect Account** and sign in with `navneet.sdet@gmail.com`.
-3. Allow the **"Send email on your behalf"** permission.
-4. Click **Create Service**.
-5. Copy the **Service ID** (looks like `service_abc123`).
+If you prefer different designs for the owner and guest emails, use the two templates below.
+Put the second template's ID in `GUEST_TEMPLATE_ID` in `email-config.js`.
 
 ## Step 3: Template 1, "New booking (owner)"
 1. Open **Email Templates** and click **Create New Template**.

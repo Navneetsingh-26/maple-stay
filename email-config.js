@@ -8,8 +8,8 @@
 */
 const EMAIL_CONFIG = {
   OWNER_EMAIL: "navneet.sdet@gmail.com",
-  PUBLIC_KEY: "",          // EmailJS → Account → General → Public Key
-  SERVICE_ID: "",          // EmailJS → Email Services → your Gmail service ID
-  OWNER_TEMPLATE_ID: "",   // EmailJS → Email Templates → "New booking (owner)"
-  GUEST_TEMPLATE_ID: "",   // EmailJS → Email Templates → "Booking confirmation (guest)"
+  PUBLIC_KEY: "B5Jkmhl9VSydcgpPs", // EmailJS → Account → General → Public Key
+  SERVICE_ID: "service_0kqf6um",  // EmailJS → Email Services → your Gmail service ID
+  OWNER_TEMPLATE_ID: "template_3l0lrzd", // used for BOTH emails (one shared template)
+  GUEST_TEMPLATE_ID: "",   // optional: a separate guest template; empty = use the one above
 };
