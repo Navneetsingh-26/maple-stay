@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Videos — Maple & Stay</title>
+  <meta name="description" content="Watch short films from the places our guests stay across Canada." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body data-page="videos">
+
+<section class="page-hero" style="--bg:url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1800&q=70&auto=format&fit=crop')">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span>Videos</span></nav>
+    <p class="eyebrow">Watch &amp; wander</p>
+    <h1>See Canada before you go</h1>
+    <p class="hero-sub">Short films from the places our guests stay. Pick a clip, press play and imagine yourself there.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="video-stage reveal">
+      <div class="player-box">
+        <video id="mainVideo" controls playsinline preload="metadata"></video>
+        <div class="player-info">
+          <p class="m-loc" id="vPlace"></p>
+          <h2 id="vTitle"></h2>
+          <p id="vText"></p>
+          <div class="player-links">
+            <a class="btn btn-primary" id="vHotels" href="hotels.html">See hotels</a>
+            <a class="btn btn-ghost dark" id="vGuide" href="destinations.html" target="_blank" rel="noopener">Read the guide ↗</a>
+          </div>
+        </div>
+      </div>
+      <aside class="playlist-box">
+        <h3>Up next</h3>
+        <div id="playlist"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="d-cta">
+  <div class="container d-cta-inner reveal">
+    <div><h2>Liked what you saw?</h2><p>Open a destination guide for photos, things to do and hotels.</p></div>
+    <a class="btn btn-light btn-lg" href="destinations.html">Explore destinations</a>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="email-config.js?v=7"></script>
+<script src="data.js?v=7"></script>
+<script src="common.js?v=7"></script>
+<script src="page.js?v=7"></script>
+</body>
+</html>

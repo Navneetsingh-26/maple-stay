@@ -1,21 +1,11 @@
 /* ===== Maple & Stay — destination guide page ===== */
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const id = new URLSearchParams(location.search).get("d");
 const dest = DESTINATIONS.find((d) => d.id === id);
-if (!dest) location.replace("index.html#destinations");
+if (!dest) location.replace("destinations.html");
 const g = GUIDES[id];
-
-function toast(msg) {
-  const t = $("#toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove("show"), 3000);
-}
 
 /* ----- Meta ----- */
 document.title = `${dest.name}, ${dest.prov} — Travel Guide & Hotels | Maple & Stay`;
@@ -115,7 +105,7 @@ $("#dHotels").innerHTML = hotels.length ? hotels.map((h) => `
           <div class="price">$${h.price} <small>CAD / night</small></div>
           ${h.cancel ? `<span class="cancel">✓ Free cancellation</span>` : `<span class="cancel" style="color:var(--muted)">Non-refundable</span>`}
         </div>
-        <a class="btn btn-primary" href="index.html?hotel=${h.id}">Book now</a>
+        <a class="btn btn-primary" href="hotels.html?hotel=${h.id}">Book now</a>
       </div>
     </div>
   </article>`).join("") : `<p class="empty">Hotels in ${dest.name} are coming soon.</p>`;
@@ -130,7 +120,7 @@ $("#mapLink").href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map
 
 /* ----- CTA + more destinations ----- */
 $("#ctaTitle").textContent = `Ready for ${dest.name}?`;
-$("#ctaBtn").href = `index.html?dest=${id}`;
+$("#ctaBtn").href = `hotels.html?dest=${id}`;
 $("#ctaBtn").textContent = `See all ${dest.name} hotels`;
 $("#moreDest").innerHTML = DESTINATIONS.filter((d) => d.id !== id).map((d) => `
   <a class="md-card" href="destination.html?d=${d.id}">
@@ -146,23 +136,5 @@ $("#shareBtn").addEventListener("click", async () => {
   catch { toast(location.href); }
 });
 
-/* ----- Header + mobile menu ----- */
-const header = $("#header");
-const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 40);
-window.addEventListener("scroll", onScroll, { passive: true });
-onScroll();
-const burger = $("#burger"), navLinks = $("#navLinks");
-burger.addEventListener("click", () => {
-  const open = navLinks.classList.toggle("open");
-  burger.classList.toggle("open", open);
-  header.classList.toggle("menu-open", open);
-});
-$$("#navLinks a").forEach((a) => a.addEventListener("click", () => {
-  navLinks.classList.remove("open"); burger.classList.remove("open"); header.classList.remove("menu-open");
-}));
-
-/* ----- Reveal on scroll ----- */
-const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-  if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); }
-}), { threshold: 0.1 });
-$$(".reveal").forEach((el) => io.observe(el));
+/* ----- Reveal ----- */
+reveal();

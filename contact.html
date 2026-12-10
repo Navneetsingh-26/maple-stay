@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact & FAQ — Maple & Stay</title>
+  <meta name="description" content="Talk to a Maple & Stay travel expert, find answers to common questions and subscribe for deals." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body data-page="contact">
+
+<section class="page-hero" style="--bg:url('https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1800&q=70&auto=format&fit=crop')">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span>Contact</span></nav>
+    <p class="eyebrow">We’re here to help</p>
+    <h1>Contact us</h1>
+    <p class="hero-sub">Planning a trip, changing a booking or just curious? Our bilingual team answers 24/7.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="info-grid">
+      <div class="info reveal"><div class="icon">📞</div><h3>Call us</h3><p>1-800-555-0199<br><small>24 hours, 7 days a week</small></p></div>
+      <div class="info reveal"><div class="icon">✉️</div><h3>Email</h3><p>hello@maplestay.example<br><small>Reply within 24 hours</small></p></div>
+      <div class="info reveal"><div class="icon">💬</div><h3>Languages</h3><p>English &amp; Français<br><small>Support in both, any time</small></p></div>
+      <div class="info reveal"><div class="icon">📍</div><h3>Head office</h3><p>Banff, Alberta, Canada<br><small>Demo address</small></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="message">
+  <div class="container contact-grid">
+    <div class="reveal">
+      <p class="eyebrow">Talk to an expert</p>
+      <h2>Send us a message</h2>
+      <p>Tell us where you’d like to go and when. We’ll suggest hotels, experiences and the best time to visit.</p>
+      <p style="margin-top:22px"><strong>Prefer deals by email?</strong></p>
+      <form class="newsletter" id="newsletter">
+        <input type="email" placeholder="you@example.com" required aria-label="Email address" />
+        <button class="btn btn-primary">Subscribe</button>
+      </form>
+      <p class="form-msg" id="newsMsg" role="status"></p>
+    </div>
+    <form class="contact-form reveal" id="contactForm">
+      <h3>Talk to a travel expert</h3>
+      <div class="two">
+        <input type="text" placeholder="Full name" required aria-label="Full name" />
+        <input type="email" placeholder="Email" required aria-label="Email" />
+      </div>
+      <select aria-label="Topic"><option>Planning a trip</option><option>Existing booking</option><option>Group &amp; events</option><option>Other</option></select>
+      <textarea rows="4" placeholder="How can we help?" required aria-label="Message"></textarea>
+      <button class="btn btn-primary">Send message</button>
+      <p class="form-msg" id="contactMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="container narrow">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Good to know</p>
+      <h2>Frequently asked questions</h2>
+    </div>
+    <div class="faq">
+      <details class="reveal"><summary>Do prices include taxes?</summary><p>Nightly prices are shown before tax. At checkout we add the applicable GST/HST, provincial sales tax and municipal accommodation tax for the hotel’s province so you see the full total before booking.</p></details>
+      <details class="reveal"><summary>Can I cancel my booking?</summary><p>Rooms marked “Free cancellation” can be cancelled at no cost up to 48 hours before check-in. You can cancel from “My Trips” at any time.</p></details>
+      <details class="reveal"><summary>When is the best time to see the northern lights?</summary><p>In Yukon and the Northwest Territories, aurora season runs from late August to mid-April, with the darkest, clearest skies from December to March.</p></details>
+      <details class="reveal"><summary>Do I need a visa to visit Canada?</summary><p>Many visitors need either a visitor visa or an Electronic Travel Authorization (eTA). Check the Government of Canada’s official website before you travel.</p></details>
+      <details class="reveal"><summary>Is French spoken at hotels in Québec?</summary><p>French is the official language of Québec, but staff at nearly all our Montréal and Québec City properties also speak English.</p></details>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="email-config.js?v=7"></script>
+<script src="data.js?v=7"></script>
+<script src="common.js?v=7"></script>
+<script src="page.js?v=7"></script>
+</body>
+</html>

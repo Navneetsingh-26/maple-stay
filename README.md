@@ -1,14 +1,27 @@
 # Maple & Stay
 
-A responsive hotel booking website for Canada (demo). Plain HTML, CSS and JavaScript — no build step.
+A responsive, multi-page hotel booking website for Canada (demo). Plain HTML, CSS and JavaScript — no build step.
 
-- `index.html` — page content and sections
-- `styles.css` — design, colours (`:root`) and responsive layout
+## Pages
+| Page | File |
+|---|---|
+| Home | `index.html` |
+| Destinations | `destinations.html` |
+| Destination guide (one per city) | `destination.html?d=banff` |
+| Hotels | `hotels.html` |
+| Experiences | `experiences.html` |
+| Videos | `videos.html` |
+| Deals | `deals.html` |
+| Contact & FAQ | `contact.html` |
+
+## Code
+- `common.js` — shared by every page: header, footer, booking window, My Trips / Saved, currency, booking emails
+- `page.js` — page-specific code (search, filters, video player, countdown, slider, forms)
 - `data.js` — destinations, hotels and destination guide content (edit this to change info)
-- `script.js` — booking logic, filters, trips & wishlist
+- `destination.js` — the destination guide page
 - `email-config.js` — EmailJS IDs for booking emails (see `EMAIL_SETUP.md`)
-- `destination.html` + `destination.js` — travel guide page for each destination (`destination.html?d=banff`)
+- `styles.css` — design, colours (`:root`) and responsive layout
 
-Run locally: open `index.html` in a browser, or `python3 -m http.server`.
+Run locally: `python3 -m http.server`, then open http://localhost:8000
 
 Photos from Unsplash, videos from Mixkit. Bookings are stored in the browser only — no real reservations are made.

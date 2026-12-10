@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deals — Maple & Stay</title>
+  <meta name="description" content="Winter Escape: 25% off 3+ nights. Promo codes and special offers on Canadian hotels." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body data-page="deals">
+
+<section class="page-hero" style="--bg:url('https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=1800&q=70&auto=format&fit=crop')">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span>Deals</span></nav>
+    <p class="eyebrow">Limited-time offers</p>
+    <h1>Deals &amp; promo codes</h1>
+    <p class="hero-sub">Save on mountain lodges, northern-lights cabins and city stays. Copy a code, then enter it when you book.</p>
+  </div>
+</section>
+
+<section class="deals" id="deal">
+  <div class="container deals-inner">
+    <div class="deal-text reveal">
+      <p class="eyebrow">Limited-time offer</p>
+      <h2>Winter Escape: 25% off 3+ nights</h2>
+      <p>Book a mountain or northern-lights stay of three nights or more before <strong>January 31, 2027</strong> and save. Use code at checkout:</p>
+      <div class="code-row">
+        <code>SNOW25</code>
+        <button class="btn btn-light" data-copy="SNOW25">Copy code</button>
+      </div>
+      <div class="countdown" aria-label="Offer ends in">
+        <div><b id="cdD">00</b><span>days</span></div>
+        <div><b id="cdH">00</b><span>hours</span></div>
+        <div><b id="cdM">00</b><span>min</span></div>
+        <div><b id="cdS">00</b><span>sec</span></div>
+      </div>
+    </div>
+    <img class="deal-img reveal" src="https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=1000&q=70&auto=format&fit=crop" alt="Outdoor bed on a deck overlooking mountains and a lake" loading="lazy" />
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Promo codes</p>
+      <h2>Your codes</h2>
+    </div>
+    <div class="promo-grid">
+      <article class="promo reveal">
+        <span class="pct">25% off</span>
+        <h3>Winter Escape</h3>
+        <p>Stay 3 nights or more. Valid until January 31, 2027.</p>
+        <div class="code-row dark"><code>SNOW25</code><button class="btn btn-primary" data-copy="SNOW25">Copy</button></div>
+      </article>
+      <article class="promo reveal">
+        <span class="pct">10% off</span>
+        <h3>Welcome offer</h3>
+        <p>Your first stay with us, any hotel, any length.</p>
+        <div class="code-row dark"><code>WELCOME10</code><button class="btn btn-primary" data-copy="WELCOME10">Copy</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Great for SNOW25</p>
+      <h2>Winter getaway stays</h2>
+      <p>Mountain and northern hotels where the Winter Escape code saves the most.</p>
+    </div>
+    <div class="hotel-grid" id="dealHotels"></div>
+    <p class="center-cta reveal"><a class="btn btn-primary btn-lg" href="hotels.html">See all hotels →</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container narrow">
+    <div class="section-head reveal"><p class="eyebrow dark">How to redeem</p><h2>Save in three steps</h2></div>
+    <div class="steps">
+      <div class="step reveal"><b>1</b><h3>Pick a hotel</h3><p>Open any hotel and choose your dates.</p></div>
+      <div class="step reveal"><b>2</b><h3>Enter the code</h3><p>Type it in the “Promo code” box.</p></div>
+      <div class="step reveal"><b>3</b><h3>See your savings</h3><p>The discount shows in your price breakdown.</p></div>
+    </div>
+    <p class="fine reveal">Codes can’t be combined. SNOW25 needs a stay of 3 nights or more. Demo offers on a demo website.</p>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="email-config.js?v=7"></script>
+<script src="data.js?v=7"></script>
+<script src="common.js?v=7"></script>
+<script src="page.js?v=7"></script>
+</body>
+</html>

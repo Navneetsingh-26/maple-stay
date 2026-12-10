@@ -1,4 +1,9 @@
-/* ===== Maple & Stay — app logic (data lives in data.js) ===== */
+/* ===== Maple & Stay — shared code used by EVERY page =====
+   Needs (loaded before): email-config.js, data.js
+   Provides: header + footer + booking window + My Trips / Saved drawer,
+             currency switch, hotel cards, booking emails, helpers.
+   Each page sets <body data-page="home|destinations|hotels|experiences|videos|deals|contact">.
+*/
 
 const ROOM_TYPES = [
   { name: "Standard Queen", mult: 1, cap: 2 },
@@ -6,49 +11,161 @@ const ROOM_TYPES = [
   { name: "Family Suite", mult: 1.6, cap: 6 },
   { name: "Signature Suite", mult: 2.1, cap: 4 },
 ];
-
-const PROMOS = { SNOW25: { pct: 0.25, minNights: 3, label: "Winter Escape 25%" }, WELCOME10: { pct: 0.10, minNights: 1, label: "Welcome 10%" } };
+const PROMOS = {
+  SNOW25: { pct: 0.25, minNights: 3, label: "Winter Escape 25%" },
+  WELCOME10: { pct: 0.10, minNights: 1, label: "Welcome 10%" },
+};
 const USD_RATE = 0.72;
 
-/* ===== State ===== */
+/* ===== State & helpers ===== */
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { localStorage.setItem(k, JSON.stringify(v)); },
 };
-let state = {
+const state = {
   dest: "",
   currency: store.get("ms_currency", "CAD"),
   wishlist: store.get("ms_wish", []),
   trips: store.get("ms_trips", []),
   current: null,
 };
-
-/* ===== Helpers ===== */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const money = (cad) => {
-  const v = state.currency === "USD" ? cad * USD_RATE : cad;
-  return new Intl.NumberFormat("en-CA", { style: "currency", currency: state.currency, maximumFractionDigits: 0 }).format(v);
-};
-const money2 = (cad) => {
-  const v = state.currency === "USD" ? cad * USD_RATE : cad;
-  return new Intl.NumberFormat("en-CA", { style: "currency", currency: state.currency }).format(v);
-};
+const fmt = (cur, digits) => (cad) =>
+  new Intl.NumberFormat("en-CA", { style: "currency", currency: cur, ...(digits === 0 ? { maximumFractionDigits: 0 } : {}) })
+    .format(cur === "USD" ? cad * USD_RATE : cad);
+const money = (cad) => fmt(state.currency, 0)(cad);
+const money2 = (cad) => fmt(state.currency)(cad);
+const cad = (v) => new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(v);
 const destOf = (id) => DESTINATIONS.find((d) => d.id === id);
 const iso = (d) => d.toISOString().slice(0, 10);
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const nightsBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
 const fmtDate = (s) => new Date(s + "T12:00").toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+const today = new Date();
 
-function toast(msg) {
+function toast(msg, ms = 3200) {
   const t = $("#toast");
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove("show"), 3200);
+  toast._t = setTimeout(() => t.classList.remove("show"), ms);
 }
 
-/* ===== Header / nav ===== */
+/* Search (dates / guests) is remembered between pages */
+function getSearch() {
+  const s = store.get("ms_search", null);
+  if (s && s.in >= iso(today) && s.out > s.in) return s;
+  return { in: iso(addDays(today, 14)), out: iso(addDays(today, 17)), guests: 2 };
+}
+const saveSearch = (s) => store.set("ms_search", s);
+
+/* ===== Layout: header, footer, booking window, drawer ===== */
+const PAGE = document.body.dataset.page || "home";
+const NAV_ITEMS = [
+  ["destinations", "Destinations", "destinations.html"],
+  ["hotels", "Hotels", "hotels.html"],
+  ["experiences", "Experiences", "experiences.html"],
+  ["videos", "Videos", "videos.html"],
+  ["deals", "Deals", "deals.html"],
+  ["contact", "Contact", "contact.html"],
+];
+
+const headerHTML = `
+<header class="header" id="header">
+  <div class="container nav">
+    <a href="index.html" class="logo"><span class="leaf">🍁</span> Maple<em>&amp;</em>Stay</a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      ${NAV_ITEMS.map(([id, label, href]) => `<a href="${href}" class="${PAGE === id ? "active" : ""}" ${PAGE === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
+      <button class="btn btn-ghost" id="openTrips">My Trips <span class="badge" id="tripCount">0</span></button>
+      <button class="btn btn-ghost" id="openWishlist">♥ Saved <span class="badge" id="wishCount">0</span></button>
+    </nav>
+    <div class="nav-right">
+      <select id="currency" aria-label="Currency"><option value="CAD">CAD $</option><option value="USD">USD $</option></select>
+      <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>`;
+
+const footerHTML = `
+<footer class="footer">
+  <div class="container foot-grid">
+    <div>
+      <a href="index.html" class="logo light"><span class="leaf">🍁</span> Maple<em>&amp;</em>Stay</a>
+      <p>Handpicked stays across Canada, from coast to coast to coast.</p>
+      <p class="small">📞 1-800-555-0199 · ✉ hello@maplestay.example</p>
+    </div>
+    <div><h4>Explore</h4><a href="destinations.html">Destinations</a><a href="hotels.html">Hotels</a><a href="experiences.html">Experiences</a><a href="videos.html">Videos</a><a href="deals.html">Deals</a></div>
+    <div><h4>Support</h4><a href="contact.html#faq">FAQ</a><a href="contact.html">Contact us</a><a href="#" data-trips>My trips</a><a href="#">Accessibility</a></div>
+    <div><h4>Company</h4><a href="#">About</a><a href="#">Careers</a><a href="#">Privacy</a><a href="#">Terms</a></div>
+  </div>
+  <div class="container foot-bottom">
+    <span>© 2026 Maple &amp; Stay. Demo website — bookings are not real.</span>
+    <span>Photos: Unsplash · Videos: Mixkit</span>
+  </div>
+</footer>`;
+
+const modalHTML = `
+<div class="modal" id="hotelModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="modal-close" data-close aria-label="Close">×</button>
+    <div class="gallery">
+      <img id="mMainImg" src="" alt="" />
+      <div class="thumbs" id="mThumbs"></div>
+    </div>
+    <div class="modal-body">
+      <div class="m-info">
+        <p class="m-loc" id="mLoc"></p>
+        <h3 id="mTitle"></h3>
+        <p class="m-rating" id="mRating"></p>
+        <p id="mDesc"></p>
+        <ul class="amenities" id="mAmen"></ul>
+        <p class="m-guide"><a id="mGuide" href="#">Read the destination guide ↗</a></p>
+      </div>
+      <form class="booking" id="bookingForm">
+        <h4>Reserve your stay</h4>
+        <div class="two">
+          <label>Check-in<input type="date" id="bIn" required /></label>
+          <label>Check-out<input type="date" id="bOut" required /></label>
+        </div>
+        <div class="two">
+          <label>Guests<select id="bGuests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+          <label>Rooms<select id="bRooms"><option>1</option><option>2</option><option>3</option></select></label>
+        </div>
+        <label>Room type<select id="bRoom"></select></label>
+        <div class="two">
+          <label>Full name<input type="text" id="bName" required /></label>
+          <label>Email<input type="email" id="bEmail" required autocomplete="email" /></label>
+        </div>
+        <div class="two">
+          <label>Phone<input type="tel" id="bPhone" placeholder="+1 555 123 4567" autocomplete="tel" /></label>
+          <label>Promo code<input type="text" id="bPromo" placeholder="e.g. SNOW25" /></label>
+        </div>
+        <label>Special requests<textarea id="bNotes" rows="2" placeholder="Late arrival, accessibility needs, celebrations…"></textarea></label>
+        <div class="price-box" id="priceBox"></div>
+        <button class="btn btn-primary btn-block" type="submit" id="bSubmit">Confirm booking</button>
+        <p class="tiny">A confirmation will be emailed to you. You won’t be charged — this is a demo site.</p>
+      </form>
+    </div>
+  </div>
+</div>`;
+
+const drawerHTML = `
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h3 id="drawerTitle">My Trips</h3>
+    <button class="modal-close static" id="closeDrawer" aria-label="Close">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="toast" id="toast" role="status"></div>`;
+
+document.body.insertAdjacentHTML("afterbegin", headerHTML);
+document.body.insertAdjacentHTML("beforeend", footerHTML + modalHTML + drawerHTML);
+
+/* ===== Header / mobile menu ===== */
 const header = $("#header");
 const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 40);
 window.addEventListener("scroll", onScroll, { passive: true });
@@ -60,122 +177,58 @@ burger.addEventListener("click", () => {
   burger.classList.toggle("open", open);
   header.classList.toggle("menu-open", open);
 });
-$$("#navLinks a").forEach((a) => a.addEventListener("click", () => {
-  navLinks.classList.remove("open"); burger.classList.remove("open"); header.classList.remove("menu-open");
-}));
+
+/* ===== Hotel cards (any page can mount a grid) ===== */
+const hotelGrids = [];
+function hotelCardHTML(h, i) {
+  const d = destOf(h.dest);
+  const saved = state.wishlist.includes(h.id);
+  return `
+  <article class="hotel" style="animation-delay:${i * 50}ms">
+    <div class="hotel-img">
+      <img src="${img(h.img, 700)}" alt="${h.name}" loading="lazy" />
+      ${h.badge ? `<span class="hotel-badge">${h.badge}</span>` : ""}
+      <button class="heart ${saved ? "on" : ""}" data-wish="${h.id}" aria-label="${saved ? "Remove from" : "Save to"} wishlist">${saved ? "♥" : "♡"}</button>
+    </div>
+    <div class="hotel-body">
+      <div class="hotel-top"><span>📍 ${d.name}, ${d.prov} · ${h.type}</span><span class="rating">${h.rating.toFixed(1)}</span></div>
+      <h3>${h.name}</h3>
+      <div class="hotel-amen">${h.amen.slice(0, 3).map((a) => `<span>${a}</span>`).join("")}</div>
+      <div class="hotel-foot">
+        <div>
+          <div class="price">${money(h.price)} <small>/ night</small></div>
+          ${h.cancel ? `<span class="cancel">✓ Free cancellation</span>` : `<span class="cancel" style="color:var(--muted)">Non-refundable</span>`}
+        </div>
+        <button class="btn btn-primary" data-open="${h.id}">View &amp; book</button>
+      </div>
+    </div>
+  </article>`;
+}
+/* mountHotelGrid(element, () => arrayOfHotels) → returns a render function */
+function mountHotelGrid(el, getList) {
+  const render = () => { el.innerHTML = getList().map(hotelCardHTML).join(""); };
+  hotelGrids.push(render);
+  return render;
+}
+const rerenderGrids = () => hotelGrids.forEach((r) => r());
+
+document.addEventListener("click", (e) => {
+  const w = e.target.closest("[data-wish]");
+  if (w) return toggleWish(+w.dataset.wish);
+  const o = e.target.closest("[data-open]");
+  if (o) openHotel(+o.dataset.open);
+});
 
 /* ===== Currency ===== */
+const onCurrency = []; // pages can add functions to run when currency changes
 const currencySel = $("#currency");
 currencySel.value = state.currency;
 currencySel.addEventListener("change", () => {
   state.currency = currencySel.value;
   store.set("ms_currency", state.currency);
-  updatePriceLabel();
-  renderHotels();
-  if (state.current) updatePrice();
-});
-
-/* ===== Search form ===== */
-const today = new Date();
-const sIn = $("#sIn"), sOut = $("#sOut"), sDest = $("#sDest");
-sIn.min = iso(today);
-sIn.value = iso(addDays(today, 14));
-sOut.value = iso(addDays(today, 17));
-sOut.min = iso(addDays(today, 15));
-sIn.addEventListener("change", () => {
-  sOut.min = iso(addDays(sIn.value, 1));
-  if (sOut.value <= sIn.value) sOut.value = iso(addDays(sIn.value, 2));
-});
-DESTINATIONS.forEach((d) => sDest.insertAdjacentHTML("beforeend", `<option value="${d.id}">${d.name}, ${d.prov}</option>`));
-
-$("#searchForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  setDest(sDest.value);
-  $("#hotels").scrollIntoView();
-  const n = nightsBetween(sIn.value, sOut.value);
-  toast(`Showing stays for ${n} night${n > 1 ? "s" : ""} · ${$("#sGuests").value} guests`);
-});
-
-/* ===== Destinations ===== */
-const destGrid = $("#destGrid");
-// Each card opens the destination's travel guide in a new tab
-destGrid.innerHTML = DESTINATIONS.map((d) => {
-  const count = HOTELS.filter((h) => h.dest === d.id).length;
-  return `
-  <a class="dest reveal" href="destination.html?d=${d.id}" target="_blank" rel="noopener" aria-label="Open the ${d.name} travel guide in a new tab">
-    ${d.tag ? `<span class="tag">${d.tag}</span>` : ""}
-    <img src="${img(d.img, 1000)}" alt="${d.name}, ${d.prov}" loading="lazy" />
-    <div class="dest-text"><h3>${d.name}</h3><p>${d.blurb} · ${count} stay${count !== 1 ? "s" : ""}</p><span class="guide-link">Explore guide ↗</span></div>
-  </a>`;
-}).join("");
-
-/* ===== Filters ===== */
-const chips = $("#destChips");
-chips.innerHTML = `<button class="chip active" data-d="">All</button>` +
-  DESTINATIONS.map((d) => `<button class="chip" data-d="${d.id}">${d.name}</button>`).join("");
-chips.addEventListener("click", (e) => {
-  const c = e.target.closest(".chip");
-  if (c) { setDest(c.dataset.d); sDest.value = c.dataset.d; }
-});
-function setDest(id) {
-  state.dest = id;
-  $$(".chip", chips).forEach((c) => c.classList.toggle("active", c.dataset.d === id));
-  renderHotels();
-}
-
-const fPrice = $("#fPrice"), fPriceOut = $("#fPriceOut");
-const updatePriceLabel = () => (fPriceOut.textContent = money(+fPrice.value) + (fPrice.value == fPrice.max ? "+" : ""));
-fPrice.addEventListener("input", () => { updatePriceLabel(); renderHotels(); });
-["#fRating", "#fType", "#fSort", "#fCancel"].forEach((s) => $(s).addEventListener("change", renderHotels));
-updatePriceLabel();
-
-/* ===== Hotel cards ===== */
-const hotelGrid = $("#hotelGrid");
-function renderHotels() {
-  const max = +fPrice.value, minR = +$("#fRating").value, type = $("#fType").value, sort = $("#fSort").value, cancel = $("#fCancel").checked;
-  let list = HOTELS.filter((h) =>
-    (!state.dest || h.dest === state.dest) &&
-    (max >= +fPrice.max || h.price <= max) &&
-    h.rating >= minR &&
-    (!type || h.type === type) &&
-    (!cancel || h.cancel));
-  if (sort === "low") list.sort((a, b) => a.price - b.price);
-  if (sort === "high") list.sort((a, b) => b.price - a.price);
-  if (sort === "rating") list.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
-
-  $("#resultCount").textContent = `${list.length} stay${list.length !== 1 ? "s" : ""} found${state.dest ? " in " + destOf(state.dest).name : " across Canada"}`;
-  $("#emptyState").hidden = list.length > 0;
-
-  hotelGrid.innerHTML = list.map((h, i) => {
-    const d = destOf(h.dest);
-    const saved = state.wishlist.includes(h.id);
-    return `
-    <article class="hotel" style="animation-delay:${i * 50}ms">
-      <div class="hotel-img">
-        <img src="${img(h.img, 700)}" alt="${h.name}" loading="lazy" />
-        ${h.badge ? `<span class="hotel-badge">${h.badge}</span>` : ""}
-        <button class="heart ${saved ? "on" : ""}" data-wish="${h.id}" aria-label="${saved ? "Remove from" : "Save to"} wishlist">${saved ? "♥" : "♡"}</button>
-      </div>
-      <div class="hotel-body">
-        <div class="hotel-top"><span>📍 ${d.name}, ${d.prov} · ${h.type}</span><span class="rating">${h.rating.toFixed(1)}</span></div>
-        <h3>${h.name}</h3>
-        <div class="hotel-amen">${h.amen.slice(0, 3).map((a) => `<span>${a}</span>`).join("")}</div>
-        <div class="hotel-foot">
-          <div>
-            <div class="price">${money(h.price)} <small>/ night</small></div>
-            ${h.cancel ? `<span class="cancel">✓ Free cancellation</span>` : `<span class="cancel" style="color:var(--muted)">Non-refundable</span>`}
-          </div>
-          <button class="btn btn-primary" data-open="${h.id}">View &amp; book</button>
-        </div>
-      </div>
-    </article>`;
-  }).join("");
-}
-hotelGrid.addEventListener("click", (e) => {
-  const w = e.target.closest("[data-wish]");
-  if (w) return toggleWish(+w.dataset.wish);
-  const o = e.target.closest("[data-open]");
-  if (o) openHotel(+o.dataset.open);
+  onCurrency.forEach((fn) => fn());
+  rerenderGrids();
+  if (state.current) { fillRoomOptions(); updatePrice(); }
 });
 
 /* ===== Wishlist ===== */
@@ -185,13 +238,19 @@ function toggleWish(id) {
   else { state.wishlist.push(id); toast("♥ Saved to your wishlist"); }
   store.set("ms_wish", state.wishlist);
   updateCounts();
-  renderHotels();
+  rerenderGrids();
   if ($("#drawer").classList.contains("open") && drawerMode === "wish") renderDrawer();
 }
 
-/* ===== Modal / booking ===== */
+/* ===== Hotel window + booking ===== */
 const modal = $("#hotelModal");
 const bIn = $("#bIn"), bOut = $("#bOut"), bRoom = $("#bRoom");
+
+function fillRoomOptions() {
+  const keep = bRoom.value;
+  bRoom.innerHTML = ROOM_TYPES.map((r, i) => `<option value="${i}">${r.name} — ${money(state.current.price * r.mult)}/night (sleeps ${r.cap})</option>`).join("");
+  if (keep) bRoom.value = keep;
+}
 
 function openHotel(id) {
   const h = HOTELS.find((x) => x.id === id);
@@ -202,17 +261,21 @@ function openHotel(id) {
   $("#mRating").innerHTML = `<span class="rating">${h.rating.toFixed(1)}</span> &nbsp;Exceptional · ${h.reviews.toLocaleString()} verified reviews`;
   $("#mDesc").textContent = h.desc;
   $("#mAmen").innerHTML = h.amen.map((a) => `<li>${a}</li>`).join("") + (h.cancel ? "<li>Free cancellation up to 48h</li>" : "");
+  $("#mGuide").href = `destination.html?d=${d.id}`;
+  $("#mGuide").textContent = `Read the ${d.name} travel guide ↗`;
 
   const pics = [h.img, d.img, ROOM_IMGS[h.id % ROOM_IMGS.length], ROOM_IMGS[(h.id + 2) % ROOM_IMGS.length]];
   const main = $("#mMainImg");
   main.src = img(pics[0], 1400); main.alt = h.name;
   $("#mThumbs").innerHTML = pics.map((p, i) => `<img src="${img(p, 200)}" data-full="${img(p, 1400)}" class="${i === 0 ? "active" : ""}" alt="Photo ${i + 1} of ${h.name}" />`).join("");
 
-  bRoom.innerHTML = ROOM_TYPES.map((r, i) => `<option value="${i}">${r.name} — ${money(h.price * r.mult)}/night (sleeps ${r.cap})</option>`).join("");
+  bRoom.value = "";
+  fillRoomOptions();
+  const s = getSearch();
   bIn.min = iso(today);
-  bIn.value = sIn.value; bOut.value = sOut.value;
+  bIn.value = s.in; bOut.value = s.out;
   bOut.min = iso(addDays(bIn.value, 1));
-  $("#bGuests").value = $("#sGuests").value;
+  $("#bGuests").value = s.guests;
   $("#bPromo").value = "";
   updatePrice();
 
@@ -271,7 +334,6 @@ bIn.addEventListener("change", () => {
 });
 
 /* ===== Booking emails (EmailJS — configure in email-config.js) ===== */
-const cad = (v) => new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(v);
 // GUEST_TEMPLATE_ID is optional: if empty, the owner template is used for both emails
 const emailReady = () =>
   typeof emailjs !== "undefined" && typeof EMAIL_CONFIG !== "undefined" &&
@@ -327,7 +389,7 @@ function bookingEmailParams(b, h, q) {
     special_requests: b.notes || "None",
     booked_at: new Date().toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }),
     owner_email: EMAIL_CONFIG.OWNER_EMAIL,
-    site_url: location.origin + location.pathname,
+    site_url: location.origin + location.pathname.replace(/[^/]*$/, ""),
     details: lines.join("\n"),
   };
 }
@@ -392,14 +454,10 @@ $("#bookingForm").addEventListener("submit", async (e) => {
 
   if (result.skipped) toast(`🎉 Booked! Confirmation ${ref} — see it in My Trips`);
   else if (result.guest) toast(`🎉 Booked! Confirmation ${ref} has been emailed to ${booking.email}`);
-  else {
-    toast(`Booked (${ref}), but the email couldn’t be sent. Reason: ${result.error || "unknown"}`);
-    toast._t && clearTimeout(toast._t);
-    toast._t = setTimeout(() => $("#toast").classList.remove("show"), 15000);
-  }
+  else toast(`Booked (${ref}), but the email couldn’t be sent. Reason: ${result.error || "unknown"}`, 15000);
 });
 
-/* ===== Drawer (trips / wishlist) ===== */
+/* ===== Drawer (My Trips / Saved) ===== */
 let drawerMode = "trips";
 const drawer = $("#drawer"), drawerBackdrop = $("#drawerBackdrop");
 function openDrawer(mode) {
@@ -457,8 +515,8 @@ $("#drawerBody").addEventListener("click", (e) => {
   const u = e.target.closest("[data-unwish]");
   if (u) toggleWish(+u.dataset.unwish);
 });
-$("#openTrips").addEventListener("click", () => openDrawer("trips"));
-$("#openWishlist").addEventListener("click", () => openDrawer("wish"));
+$("#openTrips").addEventListener("click", () => { navLinks.classList.remove("open"); burger.classList.remove("open"); header.classList.remove("menu-open"); openDrawer("trips"); });
+$("#openWishlist").addEventListener("click", () => { navLinks.classList.remove("open"); burger.classList.remove("open"); header.classList.remove("menu-open"); openDrawer("wish"); });
 $$("[data-trips]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openDrawer("trips"); }));
 $("#closeDrawer").addEventListener("click", closeDrawer);
 drawerBackdrop.addEventListener("click", closeDrawer);
@@ -468,78 +526,14 @@ function updateCounts() {
   $("#tripCount").textContent = state.trips.length;
   $("#wishCount").textContent = state.wishlist.length;
 }
-
-/* ===== Videos: play on hover (desktop) or tap (mobile) ===== */
-$$(".video-card").forEach((card) => {
-  const v = $("video", card);
-  const play = () => { v.play().catch(() => {}); card.classList.add("playing"); };
-  const pause = () => { v.pause(); card.classList.remove("playing"); };
-  card.addEventListener("mouseenter", play);
-  card.addEventListener("mouseleave", pause);
-  card.addEventListener("click", () => (v.paused ? play() : pause()));
-});
-
-/* ===== Deal countdown ===== */
-const dealEnd = new Date("2027-01-31T23:59:59-05:00");
-function tick() {
-  let s = Math.max(0, Math.floor((dealEnd - Date.now()) / 1000));
-  const d = Math.floor(s / 86400); s %= 86400;
-  const h = Math.floor(s / 3600); s %= 3600;
-  const m = Math.floor(s / 60); s %= 60;
-  $("#cdD").textContent = String(d).padStart(2, "0");
-  $("#cdH").textContent = String(h).padStart(2, "0");
-  $("#cdM").textContent = String(m).padStart(2, "0");
-  $("#cdS").textContent = String(s).padStart(2, "0");
-}
-tick(); setInterval(tick, 1000);
-$("#copyCode").addEventListener("click", () => {
-  navigator.clipboard?.writeText("SNOW25").then(() => toast("Code SNOW25 copied"), () => toast("Code: SNOW25"));
-});
-
-/* ===== Testimonial slider ===== */
-const slides = $("#slides"), dots = $("#dots");
-const total = slides.children.length;
-let slide = 0, autoSlide;
-dots.innerHTML = Array.from({ length: total }, (_, i) => `<button aria-label="Review ${i + 1}"></button>`).join("");
-function go(i) {
-  slide = (i + total) % total;
-  slides.style.transform = `translateX(-${slide * 100}%)`;
-  $$("button", dots).forEach((b, j) => b.classList.toggle("active", j === slide));
-}
-const restart = () => { clearInterval(autoSlide); autoSlide = setInterval(() => go(slide + 1), 6000); };
-$("#prevSlide").addEventListener("click", () => { go(slide - 1); restart(); });
-$("#nextSlide").addEventListener("click", () => { go(slide + 1); restart(); });
-dots.addEventListener("click", (e) => { const i = $$("button", dots).indexOf(e.target); if (i > -1) { go(i); restart(); } });
-go(0); restart();
-
-/* ===== Forms ===== */
-$("#newsletter").addEventListener("submit", (e) => {
-  e.preventDefault();
-  $("#newsMsg").textContent = "✓ You’re subscribed! Watch your inbox for Canadian getaways.";
-  e.target.reset();
-});
-$("#contactForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  $("#contactMsg").textContent = "✓ Thanks! A travel expert will reply within 24 hours.";
-  e.target.reset();
-});
-
-/* ===== Reveal on scroll ===== */
-const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-  if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); }
-}), { threshold: 0.12 });
-$$(".reveal").forEach((el) => io.observe(el));
-
-/* ===== Init ===== */
-renderHotels();
 updateCounts();
 
-// Deep links from destination guides: index.html?dest=banff or index.html?hotel=3
-const params = new URLSearchParams(location.search);
-const linkDest = params.get("dest"), linkHotel = +params.get("hotel");
-if (linkDest && destOf(linkDest)) {
-  setDest(linkDest);
-  sDest.value = linkDest;
-  requestAnimationFrame(() => $("#hotels").scrollIntoView());
-}
-if (linkHotel && HOTELS.some((h) => h.id === linkHotel)) openHotel(linkHotel);
+/* ===== Reveal-on-scroll (call reveal() after adding .reveal elements) ===== */
+const revealIO = new IntersectionObserver((entries) => entries.forEach((en) => {
+  if (en.isIntersecting) { en.target.classList.add("visible"); revealIO.unobserve(en.target); }
+}), { threshold: 0.1 });
+const reveal = (root = document) => $$(".reveal:not(.visible)", root).forEach((el) => revealIO.observe(el));
+
+/* ===== Deep link: any page + ?hotel=ID opens that hotel's booking window ===== */
+const _hotelParam = +new URLSearchParams(location.search).get("hotel");
+if (_hotelParam && HOTELS.some((h) => h.id === _hotelParam)) openHotel(_hotelParam);

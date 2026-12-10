@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotels — Maple & Stay</title>
+  <meta name="description" content="Search and book 14 handpicked hotels, lodges, resorts and cabins across Canada." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body data-page="hotels">
+
+<section class="page-hero" style="--bg:url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1800&q=70&auto=format&fit=crop')">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span>Hotels</span></nav>
+    <p class="eyebrow">Handpicked stays</p>
+    <h1>Find your hotel</h1>
+    <p class="hero-sub">Filter by destination, price, rating and type. Taxes are shown up front and most rooms cancel free.</p>
+  </div>
+</section>
+
+<section class="section" id="hotels">
+  <div class="container">
+    <form class="search inline reveal" id="searchForm">
+      <div class="field"><label for="sDest">Where</label><select id="sDest"><option value="">All of Canada</option></select></div>
+      <div class="field"><label for="sIn">Check-in</label><input type="date" id="sIn" required /></div>
+      <div class="field"><label for="sOut">Check-out</label><input type="date" id="sOut" required /></div>
+      <div class="field"><label for="sGuests">Guests</label>
+        <select id="sGuests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <button class="btn btn-primary btn-lg" type="submit">Update results</button>
+    </form>
+
+    <div class="filters reveal">
+      <div class="chips" id="destChips"></div>
+      <div class="filter-row">
+        <label>Max price / night
+          <input type="range" id="fPrice" min="100" max="900" step="25" value="900" />
+          <output id="fPriceOut">$900</output>
+        </label>
+        <label>Min rating
+          <select id="fRating"><option value="0">Any</option><option value="4">4.0+</option><option value="4.5">4.5+</option><option value="4.8">4.8+</option></select>
+        </label>
+        <label>Type
+          <select id="fType"><option value="">All types</option><option>Lodge</option><option>Resort</option><option>Boutique</option><option>Luxury</option><option>Cabin</option></select>
+        </label>
+        <label>Sort
+          <select id="fSort"><option value="rec">Recommended</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Top rated</option></select>
+        </label>
+        <label class="check"><input type="checkbox" id="fCancel" /> Free cancellation</label>
+      </div>
+      <p class="result-count" id="resultCount"></p>
+    </div>
+
+    <div class="hotel-grid" id="hotelGrid"></div>
+    <p class="empty" id="emptyState" hidden>No stays match those filters. Try widening your price range.</p>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="email-config.js?v=7"></script>
+<script src="data.js?v=7"></script>
+<script src="common.js?v=7"></script>
+<script src="page.js?v=7"></script>
+</body>
+</html>

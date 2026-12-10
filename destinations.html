@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Destinations — Maple & Stay</title>
+  <meta name="description" content="Explore 10 Canadian destinations: Banff, Vancouver, Toronto, Montréal, Niagara Falls, Whitehorse, Québec City, Whistler, Jasper and Halifax." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body data-page="destinations">
+
+<section class="page-hero" style="--bg:url('https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=1800&q=70&auto=format&fit=crop')">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span>Destinations</span></nav>
+    <p class="eyebrow">10 places to fall for</p>
+    <h1>Destinations</h1>
+    <p class="hero-sub">Mountains, coastlines, northern lights and cities with character. Open any guide for photos, things to do, weather and hotels.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="filters reveal">
+      <p class="filter-label">Browse by interest</p>
+      <div class="chips" id="destFilter">
+        <button class="chip active" data-tag="">All</button>
+        <button class="chip" data-tag="mountains">🏔️ Mountains</button>
+        <button class="chip" data-tag="cities">🏙️ Cities</button>
+        <button class="chip" data-tag="coast">🌊 Coast</button>
+        <button class="chip" data-tag="nature">🌲 Nature</button>
+        <button class="chip" data-tag="winter">⛷️ Winter &amp; ski</button>
+        <button class="chip" data-tag="aurora">🌌 Northern lights</button>
+      </div>
+      <p class="result-count" id="destCount"></p>
+    </div>
+    <div class="dest-grid flat" id="destGrid"></div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Plan by season</p>
+      <h2>When should you go?</h2>
+      <p>Canada changes completely with the seasons. Here are our favourite picks for each.</p>
+    </div>
+    <div class="season-grid">
+      <article class="season reveal"><div class="s-emoji">❄️</div><h3>Winter · Dec–Mar</h3><p>Skiing, northern lights and carnival season.</p>
+        <ul><li><a href="destination.html?d=whistler" target="_blank" rel="noopener">Whistler</a></li><li><a href="destination.html?d=yukon" target="_blank" rel="noopener">Whitehorse</a></li><li><a href="destination.html?d=quebec" target="_blank" rel="noopener">Québec City</a></li></ul></article>
+      <article class="season reveal"><div class="s-emoji">🌸</div><h3>Spring · Apr–May</h3><p>Fewer crowds, rushing waterfalls and sugar shacks.</p>
+        <ul><li><a href="destination.html?d=niagara" target="_blank" rel="noopener">Niagara Falls</a></li><li><a href="destination.html?d=vancouver" target="_blank" rel="noopener">Vancouver</a></li><li><a href="destination.html?d=quebec" target="_blank" rel="noopener">Québec City</a></li></ul></article>
+      <article class="season reveal"><div class="s-emoji">☀️</div><h3>Summer · Jun–Aug</h3><p>Turquoise lakes, hiking, festivals and midnight sun.</p>
+        <ul><li><a href="destination.html?d=banff" target="_blank" rel="noopener">Banff</a></li><li><a href="destination.html?d=jasper" target="_blank" rel="noopener">Jasper</a></li><li><a href="destination.html?d=montreal" target="_blank" rel="noopener">Montréal</a></li></ul></article>
+      <article class="season reveal"><div class="s-emoji">🍁</div><h3>Autumn · Sep–Nov</h3><p>Fall colours, harvest food and the first aurora.</p>
+        <ul><li><a href="destination.html?d=halifax" target="_blank" rel="noopener">Halifax</a></li><li><a href="destination.html?d=toronto" target="_blank" rel="noopener">Toronto</a></li><li><a href="destination.html?d=yukon" target="_blank" rel="noopener">Whitehorse</a></li></ul></article>
+    </div>
+  </div>
+</section>
+
+<section class="d-cta">
+  <div class="container d-cta-inner reveal">
+    <div><h2>Found your place?</h2><p>Free cancellation on most rooms · Taxes shown up front</p></div>
+    <a class="btn btn-light btn-lg" href="hotels.html">Browse hotels</a>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="email-config.js?v=7"></script>
+<script src="data.js?v=7"></script>
+<script src="common.js?v=7"></script>
+<script src="page.js?v=7"></script>
+</body>
+</html>
