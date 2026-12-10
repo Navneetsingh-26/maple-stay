@@ -316,4 +316,6 @@ const FR = {
   "Bookings": "Réservations", "Orders": "Commandes", "Food order": "Commande de repas", "View my bookings": "Voir mes réservations", "View my orders": "Voir mes commandes",
   "No bookings yet. Find a stay you love and book it — it’ll show up here.": "Aucune réservation pour l’instant. Trouvez un séjour qui vous plaît et réservez-le — il apparaîtra ici.",
   "No orders yet. Order food or reserve a table and it will show up here.": "Aucune commande pour l’instant. Commandez un repas ou réservez une table et ils apparaîtront ici.",
+  /* ---- merged Stays & Orders button ---- */
+  "Stays & Orders": "Séjours et commandes", "Stays": "Séjours", "View my stays": "Voir mes séjours",
 };

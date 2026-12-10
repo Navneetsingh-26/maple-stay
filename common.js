@@ -80,8 +80,7 @@ const headerHTML = `
     <a href="index.html" class="logo"><span class="leaf">🍁</span> Maple<em>&amp;</em>Stay</a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
       ${NAV_ITEMS.map(([id, label, href]) => `<a href="${href}" class="${PAGE === id ? "active" : ""}" ${PAGE === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
-      <button class="btn btn-ghost" id="openTrips">Bookings <span class="badge" id="tripCount">0</span></button>
-      <button class="btn btn-ghost" id="openOrders">Orders <span class="badge" id="orderCount">0</span></button>
+      <button class="btn btn-ghost" id="openActivity">Stays & Orders <span class="badge" id="activityCount">0</span></button>
     </nav>
     <div class="nav-right">
       <button class="lang-btn" id="langBtn" aria-label="${LANG === "fr" ? "Switch to English" : "Passer au français"}" title="${LANG === "fr" ? "English" : "Français"}"><span class="${LANG === "en" ? "on" : ""}">EN</span><span class="${LANG === "fr" ? "on" : ""}">FR</span></button>
@@ -100,7 +99,7 @@ const footerHTML = `
       <p class="small">📞 1-800-555-0199 · ✉ hello@maplestay.example</p>
     </div>
     <div><h4>Explore</h4><a href="destinations.html">Destinations</a><a href="hotels.html">Hotels</a><a href="restaurants.html">Restaurant</a><a href="videos.html">Videos</a><a href="deals.html">Deals</a></div>
-    <div><h4>Support</h4><a href="contact.html#faq">FAQ</a><a href="contact.html">Contact us</a><a href="#" data-trips>Bookings</a><a href="#" data-orders>Orders</a><a href="about.html#accessibility">Accessibility</a></div>
+    <div><h4>Support</h4><a href="contact.html#faq">FAQ</a><a href="contact.html">Contact us</a><a href="#" data-trips>Stays & Orders</a><a href="about.html#accessibility">Accessibility</a></div>
     <div><h4>Company</h4><a href="about.html">About</a><a href="about.html#careers">Careers</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>
   </div>
   <div class="container foot-bottom">
@@ -157,7 +156,7 @@ const modalHTML = `
 const drawerHTML = `
 <aside class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer-head">
-    <h3 id="drawerTitle">Bookings</h3>
+    <h3 id="drawerTitle">Stays & Orders</h3>
     <button class="modal-close static" id="closeDrawer" aria-label="Close">×</button>
   </div>
   <div class="drawer-body" id="drawerBody"></div>
@@ -535,7 +534,7 @@ function showConfirmation(b, h, q, result) {
     <div class="cf-actions">
       <a class="btn btn-primary" href="restaurants.html?order=room">${t("Order food to your room")}</a>
       <button class="btn btn-ghost dark" id="cfCal">${t("Add to calendar")}</button>
-      <button class="btn btn-ghost dark" id="cfTrips">${t("View my bookings")}</button>
+      <button class="btn btn-ghost dark" id="cfTrips">${t("View my stays")}</button>
     </div>`;
   const cf = $("#confirmModal");
   cf.classList.add("open"); cf.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
@@ -595,8 +594,8 @@ function orderCardHTML(o) {
 }
 function renderDrawer() {
   const body = $("#drawerBody");
-  $("#drawerTitle").textContent = t(drawerMode === "trips" ? "Bookings" : "Orders");
-  const tabs = `<div class="dtabs"><button class="${drawerMode === "trips" ? "on" : ""}" data-tab="trips">🏨 ${t("Bookings")} (${state.trips.length})</button><button class="${drawerMode === "orders" ? "on" : ""}" data-tab="orders">🍽️ ${t("Orders")} (${state.orders.length})</button></div>`;
+  $("#drawerTitle").textContent = t("Stays & Orders");
+  const tabs = `<div class="dtabs"><button class="${drawerMode === "trips" ? "on" : ""}" data-tab="trips">🏨 ${t("Stays")} (${state.trips.length})</button><button class="${drawerMode === "orders" ? "on" : ""}" data-tab="orders">🍽️ ${t("Orders")} (${state.orders.length})</button></div>`;
   if (drawerMode === "trips") {
     body.innerHTML = tabs + (state.trips.length ? state.trips.map((tr) => `
       <div class="trip">
@@ -628,8 +627,7 @@ $("#drawerBody").addEventListener("click", (e) => {
   if (tab) { drawerMode = tab.dataset.tab; renderDrawer(); }
 });
 const closeMenu = () => { navLinks.classList.remove("open"); burger.classList.remove("open"); header.classList.remove("menu-open"); };
-$("#openTrips").addEventListener("click", () => { closeMenu(); openDrawer("trips"); });
-$("#openOrders").addEventListener("click", () => { closeMenu(); openDrawer("orders"); });
+$("#openActivity").addEventListener("click", () => { closeMenu(); openDrawer(drawerMode); });
 $$("[data-trips]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openDrawer("trips"); }));
 $$("[data-orders]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openDrawer("orders"); }));
 $("#closeDrawer").addEventListener("click", closeDrawer);
@@ -637,8 +635,7 @@ drawerBackdrop.addEventListener("click", closeDrawer);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); closeDrawer(); closeConfirm(); } });
 
 function updateCounts() {
-  $("#tripCount").textContent = state.trips.length;
-  $("#orderCount").textContent = state.orders.length;
+  $("#activityCount").textContent = state.trips.length + state.orders.length;
 }
 updateCounts();
 
