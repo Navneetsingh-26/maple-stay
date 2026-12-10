@@ -312,4 +312,8 @@ const FR = {
   "Your table is reserved — Maple & Stay Kitchen ({ref})": "Votre table est réservée — Cuisine Maple & Stay ({ref})", "🍽️ Your table is reserved!": "🍽️ Votre table est réservée !",
   "Hi {name}, thank you for reserving a table at Maple & Stay Kitchen. Here are your details.": "Bonjour {name}, merci d’avoir réservé une table à la Cuisine Maple & Stay. Voici les détails.",
   "✓ Thank you, {name}! Table {ref} for {guests} on {date} at {time} is reserved.": "✓ Merci, {name} ! La table {ref} pour {guests} le {date} à {time} est réservée.",
+  /* ---- bookings & orders sidebar ---- */
+  "Bookings": "Réservations", "Orders": "Commandes", "Food order": "Commande de repas", "View my bookings": "Voir mes réservations", "View my orders": "Voir mes commandes",
+  "No bookings yet. Find a stay you love and book it — it’ll show up here.": "Aucune réservation pour l’instant. Trouvez un séjour qui vous plaît et réservez-le — il apparaîtra ici.",
+  "No orders yet. Order food or reserve a table and it will show up here.": "Aucune commande pour l’instant. Commandez un repas ou réservez une table et ils apparaîtront ici.",
 };

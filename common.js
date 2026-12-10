@@ -27,6 +27,7 @@ const state = {
   dest: "",
   currency: store.get("ms_currency", "CAD"),
   wishlist: store.get("ms_wish", []),
+  orders: store.get("ms_orders", []),
   trips: store.get("ms_trips", []),
   current: null,
 };
@@ -79,8 +80,8 @@ const headerHTML = `
     <a href="index.html" class="logo"><span class="leaf">🍁</span> Maple<em>&amp;</em>Stay</a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
       ${NAV_ITEMS.map(([id, label, href]) => `<a href="${href}" class="${PAGE === id ? "active" : ""}" ${PAGE === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
-      <button class="btn btn-ghost" id="openTrips">My Trips <span class="badge" id="tripCount">0</span></button>
-      <button class="btn btn-ghost" id="openWishlist">♥ Saved <span class="badge" id="wishCount">0</span></button>
+      <button class="btn btn-ghost" id="openTrips">Bookings <span class="badge" id="tripCount">0</span></button>
+      <button class="btn btn-ghost" id="openOrders">Orders <span class="badge" id="orderCount">0</span></button>
     </nav>
     <div class="nav-right">
       <button class="lang-btn" id="langBtn" aria-label="${LANG === "fr" ? "Switch to English" : "Passer au français"}" title="${LANG === "fr" ? "English" : "Français"}"><span class="${LANG === "en" ? "on" : ""}">EN</span><span class="${LANG === "fr" ? "on" : ""}">FR</span></button>
@@ -99,7 +100,7 @@ const footerHTML = `
       <p class="small">📞 1-800-555-0199 · ✉ hello@maplestay.example</p>
     </div>
     <div><h4>Explore</h4><a href="destinations.html">Destinations</a><a href="hotels.html">Hotels</a><a href="restaurants.html">Restaurant</a><a href="videos.html">Videos</a><a href="deals.html">Deals</a></div>
-    <div><h4>Support</h4><a href="contact.html#faq">FAQ</a><a href="contact.html">Contact us</a><a href="#" data-trips>My trips</a><a href="about.html#accessibility">Accessibility</a></div>
+    <div><h4>Support</h4><a href="contact.html#faq">FAQ</a><a href="contact.html">Contact us</a><a href="#" data-trips>Bookings</a><a href="#" data-orders>Orders</a><a href="about.html#accessibility">Accessibility</a></div>
     <div><h4>Company</h4><a href="about.html">About</a><a href="about.html#careers">Careers</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>
   </div>
   <div class="container foot-bottom">
@@ -156,7 +157,7 @@ const modalHTML = `
 const drawerHTML = `
 <aside class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer-head">
-    <h3 id="drawerTitle">My Trips</h3>
+    <h3 id="drawerTitle">Bookings</h3>
     <button class="modal-close static" id="closeDrawer" aria-label="Close">×</button>
   </div>
   <div class="drawer-body" id="drawerBody"></div>
@@ -227,13 +228,11 @@ burger.addEventListener("click", () => {
 const hotelGrids = [];
 function hotelCardHTML(h, i) {
   const d = destOf(h.dest);
-  const saved = state.wishlist.includes(h.id);
   return `
   <article class="hotel" style="animation-delay:${i * 50}ms">
     <div class="hotel-img">
       <img src="${img(h.img, 700)}" alt="${h.name}" loading="lazy" />
       ${h.badge ? `<span class="hotel-badge">${h.badge}</span>` : ""}
-      <button class="heart ${saved ? "on" : ""}" data-wish="${h.id}" aria-label="${saved ? t("Remove from wishlist") : t("Save to wishlist")}">${saved ? "♥" : "♡"}</button>
     </div>
     <div class="hotel-body">
       <div class="hotel-top"><span>📍 ${d.name}, ${d.prov} · ${h.type}</span><span class="rating">${h.rating.toFixed(1)}</span></div>
@@ -284,7 +283,7 @@ function toggleWish(id) {
   store.set("ms_wish", state.wishlist);
   updateCounts();
   rerenderGrids();
-  if ($("#drawer").classList.contains("open") && drawerMode === "wish") renderDrawer();
+  
 }
 
 /* ===== Hotel window + booking ===== */
@@ -536,7 +535,7 @@ function showConfirmation(b, h, q, result) {
     <div class="cf-actions">
       <a class="btn btn-primary" href="restaurants.html?order=room">${t("Order food to your room")}</a>
       <button class="btn btn-ghost dark" id="cfCal">${t("Add to calendar")}</button>
-      <button class="btn btn-ghost dark" id="cfTrips">${t("View My Trips")}</button>
+      <button class="btn btn-ghost dark" id="cfTrips">${t("View my bookings")}</button>
     </div>`;
   const cf = $("#confirmModal");
   cf.classList.add("open"); cf.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
@@ -554,7 +553,7 @@ function closeConfirm() {
   cf.classList.remove("open"); cf.setAttribute("aria-hidden", "true"); document.body.style.overflow = "";
 }
 
-/* ===== Drawer (My Trips / Saved) ===== */
+/* ===== Right sidebar: Bookings and Orders history ===== */
 let drawerMode = "trips";
 const drawer = $("#drawer"), drawerBackdrop = $("#drawerBackdrop");
 function openDrawer(mode) {
@@ -567,11 +566,39 @@ function closeDrawer() {
   drawer.classList.remove("open"); drawerBackdrop.classList.remove("open");
   drawer.setAttribute("aria-hidden", "true");
 }
+const placed = (at) => new Date(at).toLocaleString(LOCALE, { dateStyle: "medium", timeStyle: "short" });
+function saveOrder(entry) {
+  state.orders.unshift({ ...entry, at: Date.now() });
+  state.orders = state.orders.slice(0, 50);
+  store.set("ms_orders", state.orders);
+  updateCounts();
+}
+function orderCardHTML(o) {
+  const fi = LANG === "fr" ? 1 : 0;
+  if (o.kind === "table") {
+    return `<div class="trip order"><div class="o-ic">🍽️</div><div>
+      <h4>${t("Table reservation")}</h4>
+      <p>${fmtDate(o.date)} · ${o.time} · ${plural(o.guests, "{n} guest", "{n} guests")}</p>
+      <p>${t(o.mealName)}${o.notes ? ` · ${o.notes}` : ""}</p>
+      <p class="o-meta">${t("Ref {ref}", { ref: o.ref })} · ${placed(o.at)}</p></div></div>`;
+  }
+  const modes = { dinein: ["🍽️", "Dine in"], takeaway: ["🥡", "Take away"], room: ["🛎️", "Room service"] };
+  const [ic, mn] = modes[o.mode] || ["🍽️", "Dine in"];
+  const where = !o.items ? "" : o.mode === "room" ? `${o.hotel} · ${t("Room")} ${o.room} · ${o.time}` : o.mode === "takeaway" ? `${t("Pick-up time")}: ${o.time}`
+    : `${plural(+o.guests || 1, "{n} guest", "{n} guests")}${o.table ? ` · ${t("Table")} ${o.table}` : ""}`;
+  return `<div class="trip order"><div class="o-ic">${ic}</div><div>
+    <h4>${t("Food order")} · ${t(mn)}</h4>
+    ${o.items ? `<ul class="o-items">${o.items.map((x) => `<li>${x.q} × ${x.n[fi]}</li>`).join("")}</ul>` : ""}
+    ${where ? `<p>${where}</p>` : ""}
+    <p><strong>${money2(o.total)}</strong> · ${t("Ref {ref}", { ref: o.ref })}</p>
+    <p class="o-meta">${placed(o.at)}</p></div></div>`;
+}
 function renderDrawer() {
   const body = $("#drawerBody");
+  $("#drawerTitle").textContent = t(drawerMode === "trips" ? "Bookings" : "Orders");
+  const tabs = `<div class="dtabs"><button class="${drawerMode === "trips" ? "on" : ""}" data-tab="trips">🏨 ${t("Bookings")} (${state.trips.length})</button><button class="${drawerMode === "orders" ? "on" : ""}" data-tab="orders">🍽️ ${t("Orders")} (${state.orders.length})</button></div>`;
   if (drawerMode === "trips") {
-    $("#drawerTitle").textContent = t("My Trips");
-    body.innerHTML = state.trips.length ? state.trips.map((tr) => `
+    body.innerHTML = tabs + (state.trips.length ? state.trips.map((tr) => `
       <div class="trip">
         <img src="${img(tr.img, 200)}" alt="" />
         <div>
@@ -581,20 +608,10 @@ function renderDrawer() {
           <p><strong>${money2(tr.totalCad)}</strong> · ${t("Ref {ref}", { ref: tr.ref })}</p>
           <div class="actions"><button data-cancel="${tr.ref}">${tr.cancel ? t("Cancel (free)") : t("Cancel")}</button></div>
         </div>
-      </div>`).join("") : `<p class="empty">${t("No trips yet. Find a stay you love and book it — it’ll show up here.")}</p>`;
+      </div>`).join("") : `<p class="empty">${t("No bookings yet. Find a stay you love and book it — it’ll show up here.")}</p>`);
   } else {
-    $("#drawerTitle").textContent = t("Saved stays");
-    const list = HOTELS.filter((h) => state.wishlist.includes(h.id));
-    body.innerHTML = list.length ? list.map((h) => `
-      <div class="trip">
-        <img src="${img(h.img, 200)}" alt="" />
-        <div>
-          <h4>${h.name}</h4>
-          <p>📍 ${destOf(h.dest).name} · ★ ${h.rating}</p>
-          <p><strong>${money(h.price)}</strong> ${t("/ night")}</p>
-          <div class="actions"><button data-book="${h.id}">${t("Book now")}</button><button data-unwish="${h.id}">${t("Remove")}</button></div>
-        </div>
-      </div>`).join("") : `<p class="empty">${t("Tap the ♡ on any hotel to save it here.")}</p>`;
+    body.innerHTML = tabs + (state.orders.length ? state.orders.map(orderCardHTML).join("")
+      : `<p class="empty">${t("No orders yet. Order food or reserve a table and it will show up here.")}</p><a class="btn btn-primary btn-block" href="restaurants.html">${t("Browse the menu")}</a>`);
   }
 }
 $("#drawerBody").addEventListener("click", (e) => {
@@ -607,22 +624,21 @@ $("#drawerBody").addEventListener("click", (e) => {
     updateCounts(); renderDrawer();
     return toast(t("Booking {ref} cancelled", { ref: tr.ref }));
   }
-  const b = e.target.closest("[data-book]");
-  if (b) { closeDrawer(); return openHotel(+b.dataset.book); }
-  const u = e.target.closest("[data-unwish]");
-  if (u) toggleWish(+u.dataset.unwish);
+  const tab = e.target.closest("[data-tab]");
+  if (tab) { drawerMode = tab.dataset.tab; renderDrawer(); }
 });
 const closeMenu = () => { navLinks.classList.remove("open"); burger.classList.remove("open"); header.classList.remove("menu-open"); };
 $("#openTrips").addEventListener("click", () => { closeMenu(); openDrawer("trips"); });
-$("#openWishlist").addEventListener("click", () => { closeMenu(); openDrawer("wish"); });
+$("#openOrders").addEventListener("click", () => { closeMenu(); openDrawer("orders"); });
 $$("[data-trips]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openDrawer("trips"); }));
+$$("[data-orders]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openDrawer("orders"); }));
 $("#closeDrawer").addEventListener("click", closeDrawer);
 drawerBackdrop.addEventListener("click", closeDrawer);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); closeDrawer(); closeConfirm(); } });
 
 function updateCounts() {
   $("#tripCount").textContent = state.trips.length;
-  $("#wishCount").textContent = state.wishlist.length;
+  $("#orderCount").textContent = state.orders.length;
 }
 updateCounts();
 

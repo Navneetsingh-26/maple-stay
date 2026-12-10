@@ -202,7 +202,7 @@
     const btn = $("#oSubmit"); btn.disabled = true; btn.textContent = t("Sending your order…");
     let res;
     try { res = await sendOrderEmails(o); } catch (err) { res = { guest: false, error: err?.text || err?.message || String(err) }; }
-    const orders = store.get("ms_orders", []); orders.unshift({ ref: o.ref, mode, total: o.total, at: Date.now() }); store.set("ms_orders", orders.slice(0, 20));
+    saveOrder({ kind: "food", ref: o.ref, mode, total: o.total, sub: o.sub, fee: o.fee, tax: o.tax, items: o.items.map((x) => ({ n: x.n, q: x.q, p: x.p })), guests: o.guests, table: o.table, time: o.time, hotel: o.hotel, room: o.room, notes: o.notes });
     Object.keys(cart).forEach((k) => delete cart[k]); save(); sync();
     const when = mode === "dinein" ? t("We will have your table and food ready.") : mode === "takeaway" ? t("Ready for pick-up: {time}.", { time: o.time }) : t("Delivery to room {room}: {time}.", { room: o.room, time: o.time });
     const mailLine = res.guest ? `<p class="cf-mail ok">✉ ${t("A summary was emailed to {email}.", { email: o.email })}</p>`
@@ -217,8 +217,10 @@
           <li class="sum"><span>${t("GST (5%)")}</span><b>${money2(o.tax)}</b></li>
           <li class="sum tot"><span>${t("Total ({cur})", { cur: state.currency })}</span><b>${money2(o.total)}</b></li></ul>
         ${mailLine}
-        <button class="btn btn-primary btn-block" id="doneClose">${t("Done")}</button></div>`;
+        <button class="btn btn-primary btn-block" id="doneClose">${t("Done")}</button>
+        <button class="btn btn-ghost dark btn-block" id="doneOrders">${t("View my orders")}</button></div>`;
     $("#doneClose").addEventListener("click", closeCart);
+    $("#doneOrders").addEventListener("click", () => { closeCart(); openDrawer("orders"); });
   }
 
   /* ----- keep every counter / button in step ----- */

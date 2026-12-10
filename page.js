@@ -427,6 +427,7 @@ if (menuGrid) {
       } catch (err) { res = { guest: false, error: err?.text || err?.message || String(err) }; }
     }
     btn.disabled = false;
+    saveOrder({ kind: "table", ref: r.ref, mealName: MEALS.find((m) => m.id === r.meal).name, date: r.date, time: r.time, guests: r.guests, notes: r.notes });
     const mailLine = res.skipped ? "" : res.guest ? t("A confirmation email was sent to {email}.", { email: r.email }) : t("The email couldn’t be sent. Reason: {reason}", { reason: res.error || "unknown" });
     $("#tableMsg").textContent = `${t("✓ Thank you, {name}! Table {ref} for {guests} on {date} at {time} is reserved.", {
       name: r.name, ref: r.ref, guests: plural(r.guests, "{n} guest", "{n} guests"), date: fmtDate(r.date), time: r.time })} ${mailLine}`;
