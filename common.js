@@ -99,12 +99,11 @@ const footerHTML = `
       <p class="small">📞 1-800-555-0199 · ✉ hello@maplestay.example</p>
     </div>
     <div><h4>Explore</h4><a href="destinations.html">Destinations</a><a href="hotels.html">Hotels</a><a href="experiences.html">Experiences</a><a href="videos.html">Videos</a><a href="deals.html">Deals</a></div>
-    <div><h4>Support</h4><a href="contact.html#faq">FAQ</a><a href="contact.html">Contact us</a><a href="#" data-trips>My trips</a><a href="#">Accessibility</a></div>
-    <div><h4>Company</h4><a href="#">About</a><a href="#">Careers</a><a href="#">Privacy</a><a href="#">Terms</a></div>
+    <div><h4>Support</h4><a href="contact.html#faq">FAQ</a><a href="contact.html">Contact us</a><a href="#" data-trips>My trips</a><a href="about.html#accessibility">Accessibility</a></div>
+    <div><h4>Company</h4><a href="about.html">About</a><a href="about.html#careers">Careers</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>
   </div>
   <div class="container foot-bottom">
     <span>© 2026 Maple &amp; Stay. Demo website — bookings are not real.</span>
-    <span>Photos: Unsplash · Videos: Mixkit</span>
   </div>
 </footer>`;
 
@@ -165,11 +164,43 @@ const drawerHTML = `
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <div class="toast" id="toast" role="status"></div>`;
 
+const widgetsHTML = `
+<button class="to-top" id="toTop" aria-label="Back to top" title="Back to top">↑</button>
+<div class="book-bar" id="bookBar"><span>🍁 Find your perfect stay</span><a class="btn btn-primary" id="bookBarBtn" href="hotels.html">Book now</a></div>
+<div class="cookie-bar" id="cookieBar" role="dialog" aria-label="Privacy notice" hidden>
+  <p>This site saves your language, currency, saved hotels and trips on your device. We use no advertising or tracking cookies.</p>
+  <div><a href="privacy.html">Privacy policy</a><button class="btn btn-primary" id="cookieOk">Got it</button></div>
+</div>`;
 document.body.insertAdjacentHTML("afterbegin", headerHTML);
-document.body.insertAdjacentHTML("beforeend", footerHTML + modalHTML + drawerHTML);
+document.body.insertAdjacentHTML("beforeend", footerHTML + modalHTML + drawerHTML + widgetsHTML);
 translateDOM(); // French: translate everything written above and in the page's HTML
 
 $("#langBtn").addEventListener("click", switchLanguage);
+
+/* ===== Back-to-top, mobile "Book now" bar, privacy notice ===== */
+const toTop = $("#toTop"), bookBar = $("#bookBar"), cookieBar = $("#cookieBar");
+{
+  const d = new URLSearchParams(location.search).get("d");
+  $("#bookBarBtn").href = PAGE === "hotels" ? "#hotels" : d && /destination\.html/.test(location.pathname) ? `hotels.html?dest=${d}` : "hotels.html";
+  if (PAGE === "hotels") $("#bookBarBtn").textContent = t("Search stays");
+  const toggleBars = () => {
+    const y = window.scrollY > 400;
+    toTop.classList.toggle("show", y);
+    bookBar.classList.toggle("show", y && !document.body.classList.contains("no-scroll"));
+  };
+  window.addEventListener("scroll", toggleBars, { passive: true });
+  toggleBars();
+  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  if (!localStorage.getItem("ms_notice")) {
+    cookieBar.hidden = false;
+    document.body.classList.add("has-notice");
+  }
+  $("#cookieOk").addEventListener("click", () => {
+    localStorage.setItem("ms_notice", "1");
+    cookieBar.hidden = true;
+    document.body.classList.remove("has-notice");
+  });
+}
 
 /* ===== Header / mobile menu ===== */
 const header = $("#header");

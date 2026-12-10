@@ -667,3 +667,30 @@ a.dest { display: block; }
 .map-pop .btn{padding:.4rem .8rem;font-size:.8rem;margin-top:.2rem}
 @media(max-width:700px){#hotelMap{height:480px}.lang-btn span{padding:.4rem .5rem}}
 .map-empty[hidden]{display:none}
+
+/* ===== Legal pages, back-to-top, mobile book bar, privacy notice ===== */
+.legal h2{font-size:1.5rem;margin:2.2rem 0 .6rem}
+.legal h2:first-child{margin-top:0}
+.legal p,.legal li{color:var(--ink-2);line-height:1.75}
+.legal ul{padding-left:1.2rem;margin:.4rem 0 1rem}
+.legal li{margin:.3rem 0}
+.to-top{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:1.3rem;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s,transform .25s,bottom .25s;z-index:90}
+.to-top.show{opacity:1;transform:none;pointer-events:auto}
+.to-top:hover{filter:brightness(1.1)}
+.book-bar{display:none}
+.cookie-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,94%);background:#1b2a24;color:#fff;border-radius:16px;padding:16px 20px;display:flex;gap:18px;align-items:center;justify-content:space-between;box-shadow:0 12px 40px rgba(0,0,0,.35);z-index:120}
+.cookie-bar[hidden]{display:none}
+.cookie-bar p{margin:0;font-size:.88rem;line-height:1.5}
+.cookie-bar div{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.cookie-bar a{color:#fff;text-decoration:underline;font-size:.88rem;white-space:nowrap}
+body:has(.modal.open) .book-bar,body:has(.modal.open) .to-top,body:has(.drawer.open) .book-bar{display:none}
+@media(max-width:768px){
+  .book-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:95;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -6px 24px rgba(0,0,0,.15);transform:translateY(110%);transition:transform .3s}
+  .book-bar.show{transform:none}
+  .book-bar span{font-weight:700;font-size:.92rem}
+  .book-bar .btn{padding:.6rem 1.2rem}
+  .to-top.show{bottom:84px}
+  .cookie-bar{flex-direction:column;align-items:stretch;gap:12px;bottom:8px;border-radius:14px}
+  .cookie-bar div{justify-content:space-between}
+  body{padding-bottom:0}
+}
