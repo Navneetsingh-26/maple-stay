@@ -770,3 +770,21 @@ body:has(.modal.open) .book-bar,body:has(.modal.open) .to-top,body:has(.drawer.o
 .order-done{text-align:center;padding:30px 6px;display:grid;gap:8px}
 .order-done .big{font-size:3rem}
 @media(max-width:768px){.order-modes{grid-template-columns:1fr}.cart-btn{bottom:78px;left:12px}.cart-btn.show~.to-top{}}
+
+/* ===== Booking confirmation message ===== */
+.confirm{position:fixed;inset:0;z-index:170;display:none;align-items:center;justify-content:center;padding:16px}
+.confirm.open{display:flex}
+.confirm-box{position:relative;background:#fff;border-radius:22px;width:min(520px,100%);max-height:92vh;overflow-y:auto;padding:34px 30px 28px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:fadeUp .4s both}
+.cf-icon{font-size:3.2rem}
+.confirm h3{font-size:1.8rem;margin:4px 0}
+.cf-sub{color:var(--ink-2);margin:0 0 16px}
+.cf-ref{background:var(--alt);border-radius:14px;padding:12px;display:grid;gap:2px;font-size:.85rem;color:var(--ink-2)}
+.cf-ref strong{font-size:1.5rem;letter-spacing:.1em;color:var(--red)}
+.cf-list{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;text-align:left;margin:18px 0 10px;font-size:.92rem}
+.cf-list dt{color:var(--muted);font-weight:600}
+.cf-list dd{margin:0;font-weight:600}
+.cf-list small{display:block;color:var(--muted);font-weight:400}
+.cf-mail{font-size:.88rem;border-radius:10px;padding:10px 12px;margin:10px 0}
+.cf-mail.ok{background:#e6f4ea;color:#1f6b3f}
+.cf-mail.bad{background:#fff4e5;color:#8a4b00}
+.cf-actions{display:grid;gap:10px;margin-top:14px}

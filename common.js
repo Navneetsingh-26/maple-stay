@@ -162,7 +162,14 @@ const drawerHTML = `
   <div class="drawer-body" id="drawerBody"></div>
 </aside>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
-<div class="toast" id="toast" role="status"></div>`;
+<div class="toast" id="toast" role="status"></div>
+<div class="confirm" id="confirmModal" aria-hidden="true">
+  <div class="modal-backdrop" data-cfclose></div>
+  <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+    <button class="modal-close" data-cfclose aria-label="Close">×</button>
+    <div id="cfBody"></div>
+  </div>
+</div>`;
 
 const widgetsHTML = `
 <button class="to-top" id="toTop" aria-label="Back to top" title="Back to top">↑</button>
@@ -176,6 +183,7 @@ document.body.insertAdjacentHTML("beforeend", footerHTML + modalHTML + drawerHTM
 translateDOM(); // French: translate everything written above and in the page's HTML
 
 $("#langBtn").addEventListener("click", switchLanguage);
+$$("[data-cfclose]").forEach((el) => el.addEventListener("click", () => closeConfirm()));
 
 /* ===== Back-to-top, mobile "Book now" bar, privacy notice ===== */
 const toTop = $("#toTop"), bookBar = $("#bookBar"), cookieBar = $("#cookieBar");
@@ -501,10 +509,50 @@ $("#bookingForm").addEventListener("submit", async (e) => {
   closeModal();
   e.target.reset();
 
-  if (result.skipped) toast(t("🎉 Booked! Confirmation {ref} — see it in My Trips", { ref }));
-  else if (result.guest) toast(t("🎉 Booked! Confirmation {ref} has been emailed to {email}", { ref, email: booking.email }));
-  else toast(t("Booked ({ref}), but the email couldn’t be sent. Reason: {reason}", { ref, reason: result.error || "unknown" }), 15000);
+  showConfirmation(booking, h, q, result);
 });
+
+/* ===== Booking confirmation message (shown on screen right after booking) ===== */
+function showConfirmation(b, h, q, result) {
+  const d = destOf(h.dest);
+  const mail = result.skipped ? ""
+    : result.guest ? `<p class="cf-mail ok">✉ ${t("A confirmation email was sent to {email}.", { email: b.email })}</p>`
+    : `<p class="cf-mail bad">⚠ ${t("Your booking is saved, but the confirmation email couldn’t be sent. Reason: {reason}", { reason: result.error || "unknown" })}</p>`;
+  $("#cfBody").innerHTML = `
+    <div class="cf-icon">✅</div>
+    <h3 id="cfTitle">${t("Booking confirmed!")}</h3>
+    <p class="cf-sub">${t("Thank you, {name}. Your stay is booked.", { name: b.guest })}</p>
+    <div class="cf-ref">${t("Booking reference")}<strong>${b.ref}</strong></div>
+    <dl class="cf-list">
+      <dt>${t("Hotel")}</dt><dd>${h.name}<small>${d.name}, ${d.prov}</small></dd>
+      <dt>${t("Check-in")}</dt><dd>${fmtDate(b.checkIn)} <small>${t("from 3:00 PM")}</small></dd>
+      <dt>${t("Check-out")}</dt><dd>${fmtDate(b.checkOut)} <small>${t("by 11:00 AM")}</small></dd>
+      <dt>${t("Room")}</dt><dd>${b.rooms} × ${t(b.room)} · ${plural(b.nights, "{n} night", "{n} nights")} · ${plural(b.guests, "{n} guest", "{n} guests")}</dd>
+      <dt>${t("Total")}</dt><dd><strong>${money2(q.total)}</strong></dd>
+      <dt>${t("Cancellation")}</dt><dd>${t(h.cancel ? "Free cancellation up to 48 hours before check-in" : "Non-refundable")}</dd>
+    </dl>
+    ${mail}
+    <p class="tiny">${t("Hotel dining: you can order from the Kitchen to your room after you check in.")}</p>
+    <div class="cf-actions">
+      <a class="btn btn-primary" href="restaurants.html?order=room">${t("Order food to your room")}</a>
+      <button class="btn btn-ghost dark" id="cfCal">${t("Add to calendar")}</button>
+      <button class="btn btn-ghost dark" id="cfTrips">${t("View My Trips")}</button>
+    </div>`;
+  const cf = $("#confirmModal");
+  cf.classList.add("open"); cf.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
+  $("#cfTrips").addEventListener("click", () => { closeConfirm(); openDrawer("trips"); });
+  $("#cfCal").addEventListener("click", () => {
+    const day = (s) => s.replace(/-/g, "");
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Maple & Stay//EN", "BEGIN:VEVENT", `UID:${b.ref}@maplestay`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`,
+      `DTSTART;VALUE=DATE:${day(b.checkIn)}`, `DTEND;VALUE=DATE:${day(b.checkOut)}`, `SUMMARY:${h.name} (${b.ref})`, `LOCATION:${d.name}\\, ${d.prov}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = `${b.ref}.ics`; a.click();
+  });
+}
+function closeConfirm() {
+  const cf = $("#confirmModal");
+  cf.classList.remove("open"); cf.setAttribute("aria-hidden", "true"); document.body.style.overflow = "";
+}
 
 /* ===== Drawer (My Trips / Saved) ===== */
 let drawerMode = "trips";
@@ -570,7 +618,7 @@ $("#openWishlist").addEventListener("click", () => { closeMenu(); openDrawer("wi
 $$("[data-trips]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openDrawer("trips"); }));
 $("#closeDrawer").addEventListener("click", closeDrawer);
 drawerBackdrop.addEventListener("click", closeDrawer);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); closeDrawer(); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); closeDrawer(); closeConfirm(); } });
 
 function updateCounts() {
   $("#tripCount").textContent = state.trips.length;

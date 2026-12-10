@@ -299,4 +299,10 @@ const FR = {
   "Sending your order…": "Envoi de votre commande…", "We will have your table and food ready.": "Nous préparerons votre table et votre repas.", "Ready for pick-up: {time}.": "Prêt pour le ramassage : {time}.",
   "Delivery to room {room}: {time}.": "Livraison à la chambre {room} : {time}.", "Order placed!": "Commande passée !", "A summary was emailed to {email}.": "Un résumé a été envoyé à {email}.",
   "The email couldn’t be sent. Reason: {reason}": "Le courriel n’a pas pu être envoyé. Raison : {reason}", "Done": "Terminé", "{n} item": "{n} article", "{n} items": "{n} articles",
+  /* ---- booking confirmation message ---- */
+  "A confirmation email was sent to {email}.": "Un courriel de confirmation a été envoyé à {email}.",
+  "Your booking is saved, but the confirmation email couldn’t be sent. Reason: {reason}": "Votre réservation est enregistrée, mais le courriel de confirmation n’a pas pu être envoyé. Raison : {reason}",
+  "Booking confirmed!": "Réservation confirmée !", "Thank you, {name}. Your stay is booked.": "Merci, {name}. Votre séjour est réservé.",
+  "Hotel dining: you can order from the Kitchen to your room after you check in.": "Repas à l’hôtel : après votre arrivée, vous pourrez commander à la Cuisine et vous faire livrer à votre chambre.",
+  "Order food to your room": "Commander à votre chambre", "Add to calendar": "Ajouter au calendrier", "View My Trips": "Voir Mes voyages",
 };
