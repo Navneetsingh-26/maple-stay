@@ -830,3 +830,10 @@ body:has(.modal.open) .book-bar,body:has(.modal.open) .to-top,body:has(.drawer.o
 .o-tag{display:inline-block;background:var(--red);color:#fff;font:700 .68rem/1 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;margin-bottom:6px}
 .o-tag.res{background:#2f6f4f}
 .o-tag.booked{background:#1f5fa8}
+
+/* footer contact rows */
+.foot-contact{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.foot-contact li{display:flex;align-items:flex-start;gap:10px;font-size:.92rem}
+.foot-contact li span{width:20px;text-align:center;flex-shrink:0}
+.foot-contact a,.foot-contact address{font-style:normal;opacity:.85;margin:0!important;display:inline!important}
+.foot-contact a:hover{opacity:1;text-decoration:underline}

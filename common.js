@@ -97,7 +97,11 @@ const footerHTML = `
     <div>
       <a href="index.html" class="logo light"><span class="leaf">🍁</span> Maple<em>&amp;</em>Stay</a>
       <p>Handpicked stays across Canada, from coast to coast to coast.</p>
-      <p class="small">📞 1-800-555-0199 · ✉ hello@maplestay.example</p>
+      <ul class="foot-contact">
+        <li><span>📞</span><a href="tel:+18005550199">1-800-555-0199</a></li>
+        <li><span>✉️</span><a href="mailto:hello@maplestay.example">hello@maplestay.example</a></li>
+        <li><span>📍</span><address>123 Maple Street, Toronto, ON M5V 2T6, Canada</address></li>
+      </ul>
     </div>
     <div><h4>Explore</h4><a href="destinations.html">Destinations</a><a href="hotels.html">Hotels</a><a href="restaurants.html">Restaurant</a><a href="videos.html">Videos</a><a href="deals.html">Deals</a></div>
     <div><h4>Support</h4><a href="contact.html#faq">FAQ</a><a href="contact.html">Contact us</a><a href="#" data-trips>Stays & Orders</a><a href="about.html#accessibility">Accessibility</a></div>
