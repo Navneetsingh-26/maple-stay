@@ -1,6 +1,6 @@
 /* ===== Maple & Stay — page-specific code =====
    Runs on every page; each block only does something if its elements exist.
-   (Shared code lives in common.js, data in data.js.)
+   (Shared code lives in common.js, data in data.js, French in fr.js / fr-data.js.)
 */
 const params = new URLSearchParams(location.search);
 
@@ -38,7 +38,10 @@ if (searchForm) {
       state.dest = sDest.value;
       applyHotelFilters();
       const n = nightsBetween(cur.in, cur.out);
-      toast(`Showing stays for ${n} night${n > 1 ? "s" : ""} · ${cur.guests} guest${cur.guests > 1 ? "s" : ""}`);
+      toast(t("Showing stays for {nights} · {guests}", {
+        nights: plural(n, "{n} night", "{n} nights"),
+        guests: plural(cur.guests, "{n} guest", "{n} guests"),
+      }));
     } else {
       const q = new URLSearchParams({ in: cur.in, out: cur.out, guests: cur.guests });
       if (sDest.value) q.set("dest", sDest.value);
@@ -57,10 +60,10 @@ const DEST_TAGS = {
 function destCardHTML(d) {
   const count = HOTELS.filter((h) => h.dest === d.id).length;
   return `
-  <a class="dest reveal" href="destination.html?d=${d.id}" target="_blank" rel="noopener" aria-label="Open the ${d.name} travel guide in a new tab">
+  <a class="dest reveal" href="destination.html?d=${d.id}" target="_blank" rel="noopener" aria-label="${t("Open the {name} travel guide in a new tab", { name: d.name })}">
     ${d.tag ? `<span class="tag">${d.tag}</span>` : ""}
     <img src="${img(d.img, 900)}" alt="${d.name}, ${d.prov}" loading="lazy" />
-    <div class="dest-text"><h3>${d.name}</h3><p>${d.blurb} · ${count} stay${count !== 1 ? "s" : ""}</p><span class="guide-link">Explore guide ↗</span></div>
+    <div class="dest-text"><h3>${d.name}</h3><p>${d.blurb} · ${plural(count, "{n} stay", "{n} stays")}</p><span class="guide-link">${t("Explore guide ↗")}</span></div>
   </a>`;
 }
 if (destGrid) {
@@ -70,7 +73,7 @@ if (destGrid) {
     if (tag) list = list.filter((d) => DEST_TAGS[d.id].includes(tag));
     destGrid.innerHTML = list.map(destCardHTML).join("");
     const c = $("#destCount");
-    if (c) c.textContent = `${list.length} destination${list.length !== 1 ? "s" : ""}`;
+    if (c) c.textContent = plural(list.length, "{n} destination", "{n} destinations");
     reveal(destGrid);
   };
   renderDest();
@@ -95,17 +98,18 @@ if (dealHotels) {
   mountHotelGrid(dealHotels, () => HOTELS.filter((h) => dealDests.includes(h.dest)).sort((a, b) => b.rating - a.rating).slice(0, 6))();
 }
 
-/* ---------- Hotels page: filters, sorting, grid ---------- */
+/* ---------- Hotels page: filters, sorting, list + map ---------- */
 const hotelGrid = $("#hotelGrid");
 if (hotelGrid) {
   const chips = $("#destChips");
-  chips.innerHTML = `<button class="chip active" data-d="">All</button>` +
+  chips.innerHTML = `<button class="chip active" data-d="">${t("All")}</button>` +
     DESTINATIONS.map((d) => `<button class="chip" data-d="${d.id}">${d.name}</button>`).join("");
 
   const fPrice = $("#fPrice"), fPriceOut = $("#fPriceOut");
   const updatePriceLabel = () => (fPriceOut.textContent = money(+fPrice.value) + (fPrice.value == fPrice.max ? "+" : ""));
   onCurrency.push(updatePriceLabel);
 
+  let lastList = [];
   const render = mountHotelGrid(hotelGrid, () => {
     const max = +fPrice.value, minR = +$("#fRating").value, type = $("#fType").value, sort = $("#fSort").value, cancel = $("#fCancel").checked;
     const list = HOTELS.filter((h) =>
@@ -117,29 +121,92 @@ if (hotelGrid) {
     if (sort === "low") list.sort((a, b) => a.price - b.price);
     if (sort === "high") list.sort((a, b) => b.price - a.price);
     if (sort === "rating") list.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
-    $("#resultCount").textContent = `${list.length} stay${list.length !== 1 ? "s" : ""} found${state.dest ? " in " + destOf(state.dest).name : " across Canada"}`;
-    $("#emptyState").hidden = list.length > 0;
+    const n = list.length;
+    $("#resultCount").textContent = state.dest
+      ? plural(n, "{n} stay found · {place}", "{n} stays found · {place}").replace("{place}", destOf(state.dest).name)
+      : plural(n, "{n} stay found across Canada", "{n} stays found across Canada");
+    $("#emptyState").hidden = n > 0;
+    lastList = list;
     return list;
   });
 
+  /* ----- Map view (Leaflet + OpenStreetMap) with price pins ----- */
+  let map = null, pinLayer = null, mapOn = false;
+  // Hotels have no exact street address, so pins sit near the destination's centre, spread out slightly.
+  const hotelLatLng = (h) => {
+    const [lat0, lng0] = GUIDES[h.dest].coords;
+    const same = HOTELS.filter((x) => x.dest === h.dest), i = same.indexOf(h);
+    const a = i * 2.1 + 0.7, r = same.length === 1 ? 0.004 : 0.009 + i * 0.004;
+    return [lat0 + r * Math.sin(a), lng0 + (r * Math.cos(a)) / Math.cos((lat0 * Math.PI) / 180)];
+  };
+  const popupHTML = (h) => {
+    const d = destOf(h.dest);
+    return `<div class="map-pop"><img src="${img(h.img, 400)}" alt="" />
+      <div><strong>${h.name}</strong><small>📍 ${d.name} · ★ ${h.rating.toFixed(1)}</small>
+      <b>${money(h.price)} <small>${t("/ night")}</small></b>
+      <button class="btn btn-primary" onclick="openHotel(${h.id})">${t("View & book")}</button></div></div>`;
+  };
+  const updateMap = () => {
+    if (!mapOn || !map) return;
+    pinLayer.clearLayers();
+    const pts = lastList.map((h) => {
+      const ll = hotelLatLng(h);
+      L.marker(ll, {
+        title: h.name,
+        icon: L.divIcon({ className: "price-pin", html: `<span class="${state.wishlist.includes(h.id) ? "saved" : ""}">${money(h.price)}</span>`, iconSize: [0, 0] }),
+      }).bindPopup(popupHTML(h), { maxWidth: 270, minWidth: 230 }).addTo(pinLayer);
+      return ll;
+    });
+    $("#mapEmpty").hidden = pts.length > 0;
+    if (pts.length === 1) map.setView(pts[0], 11);
+    else if (pts.length) map.fitBounds(pts, { padding: [60, 60], maxZoom: 11 });
+  };
+  const setView = (view) => {
+    mapOn = view === "map" && typeof L !== "undefined";
+    $("#viewList").classList.toggle("active", !mapOn);
+    $("#viewMap").classList.toggle("active", mapOn);
+    $("#viewList").setAttribute("aria-pressed", !mapOn);
+    $("#viewMap").setAttribute("aria-pressed", mapOn);
+    hotelGrid.classList.toggle("is-hidden", mapOn);
+    $("#mapWrap").classList.toggle("is-hidden", !mapOn);
+    if (mapOn) {
+      if (!map) {
+        map = L.map("hotelMap", { scrollWheelZoom: false, zoomControl: true }).setView([56, -96], 4);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap contributors" }).addTo(map);
+        pinLayer = L.layerGroup().addTo(map);
+        map.on("click", () => map.scrollWheelZoom.enable()); // click the map once to allow scroll-zoom
+        map.on("mouseout", () => map.scrollWheelZoom.disable());
+      }
+      setTimeout(() => { map.invalidateSize(); updateMap(); }, 50);
+    }
+    const u = new URL(location.href);
+    mapOn ? u.searchParams.set("view", "map") : u.searchParams.delete("view");
+    history.replaceState(null, "", u);
+  };
+  $("#viewList").addEventListener("click", () => setView("list"));
+  $("#viewMap").addEventListener("click", () => setView("map"));
+  onCurrency.push(updateMap);
+
+  const refresh = () => { render(); updateMap(); };
   applyHotelFilters = () => {
     $$(".chip", chips).forEach((c) => c.classList.toggle("active", c.dataset.d === state.dest));
     const sd = $("#sDest"); if (sd) sd.value = state.dest;
-    render();
+    refresh();
   };
   chips.addEventListener("click", (e) => {
     const c = e.target.closest(".chip");
     if (c) { state.dest = c.dataset.d; applyHotelFilters(); }
   });
-  fPrice.addEventListener("input", () => { updatePriceLabel(); render(); });
-  ["#fRating", "#fType", "#fSort", "#fCancel"].forEach((s) => $(s).addEventListener("change", render));
+  fPrice.addEventListener("input", () => { updatePriceLabel(); refresh(); });
+  ["#fRating", "#fType", "#fSort", "#fCancel"].forEach((s) => $(s).addEventListener("change", refresh));
 
   if (params.get("dest") && destOf(params.get("dest"))) state.dest = params.get("dest");
   updatePriceLabel();
   applyHotelFilters();
+  if (params.get("view") === "map") setView("map");
 }
 
-/* ---------- Hotels page: guest feedback slider (auto-scrolling, pause on hover) ---------- */
+/* ---------- Guest feedback slider (hotels page) ---------- */
 const reviewTrack = $("#reviewTrack");
 if (reviewTrack) {
   const initials = (n) => n.split(/[ .]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
@@ -148,12 +215,12 @@ if (reviewTrack) {
     const h = HOTELS.find((x) => x.id === r.hotel);
     return `
     <article class="review" ${dup ? 'aria-hidden="true"' : ""}>
-      <div class="stars" aria-label="${r.stars} out of 5 stars">${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)}</div>
+      <div class="stars" aria-label="${t("{n} out of 5 stars", { n: r.stars })}">${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)}</div>
       <p class="rv-text">“${r.text}”</p>
       <footer>
         <span class="rv-avatar" style="background:hsl(${hues[i % hues.length]} 55% 42%)">${initials(r.name)}</span>
         <div><strong>${r.name}</strong><small>${r.from} · ${r.date}</small>
-        <button class="rv-hotel" data-open="${h.id}" ${dup ? 'tabindex="-1"' : ""}>Stayed at ${h.name}</button></div>
+        <button class="rv-hotel" data-open="${h.id}" ${dup ? 'tabindex="-1"' : ""}>${t("Stayed at {hotel}", { hotel: h.name })}</button></div>
       </footer>
     </article>`;
   };
@@ -185,21 +252,21 @@ if (player) {
   list.innerHTML = VIDEOS.map((v, i) => `
     <button class="pl-item ${i === 0 ? "active" : ""}" data-i="${i}">
       <img src="${img(v.poster, 300)}" alt="" loading="lazy" />
-      <span><strong>${v.title}</strong><small>${v.place}</small></span>
+      <span><strong>${t(v.title)}</strong><small>${t(v.place)}</small></span>
       <b>▶</b>
     </button>`).join("");
   const load = (i, autoplay) => {
     const v = VIDEOS[i];
     player.poster = img(v.poster, 1400);
     player.src = v.src;
-    $("#vTitle").textContent = v.title;
-    $("#vPlace").textContent = `📍 ${v.place}`;
-    $("#vText").textContent = v.text;
+    $("#vTitle").textContent = t(v.title);
+    $("#vPlace").textContent = `📍 ${t(v.place)}`;
+    $("#vText").textContent = t(v.text);
     const dd = destOf(v.dest);
     $("#vGuide").href = `destination.html?d=${dd.id}`;
-    $("#vGuide").textContent = `Read the ${dd.name} guide ↗`;
+    $("#vGuide").textContent = t("Read the {name} guide ↗", { name: dd.name });
     $("#vHotels").href = `hotels.html?dest=${dd.id}`;
-    $("#vHotels").textContent = `See ${dd.name} hotels`;
+    $("#vHotels").textContent = t("See {name} hotels", { name: dd.name });
     $$(".pl-item", list).forEach((el, j) => el.classList.toggle("active", j === i));
     if (autoplay) player.play().catch(() => {});
   };
@@ -224,7 +291,7 @@ if ($("#cdD")) {
 }
 $$("[data-copy]").forEach((b) => b.addEventListener("click", () => {
   const code = b.dataset.copy;
-  navigator.clipboard?.writeText(code).then(() => toast(`Code ${code} copied`), () => toast(`Code: ${code}`));
+  navigator.clipboard?.writeText(code).then(() => toast(t("Code {code} copied", { code })), () => toast(t("Code: {code}", { code })));
 }));
 
 /* ---------- Testimonial slider (home) ---------- */
@@ -233,7 +300,7 @@ if (slides) {
   const dots = $("#dots");
   const total = slides.children.length;
   let slide = 0, autoSlide;
-  dots.innerHTML = Array.from({ length: total }, (_, i) => `<button aria-label="Review ${i + 1}"></button>`).join("");
+  dots.innerHTML = Array.from({ length: total }, (_, i) => `<button aria-label="${t("Review {n}", { n: i + 1 })}"></button>`).join("");
   const go = (i) => {
     slide = (i + total) % total;
     slides.style.transform = `translateX(-${slide * 100}%)`;
@@ -250,13 +317,13 @@ if (slides) {
 const newsletter = $("#newsletter");
 if (newsletter) newsletter.addEventListener("submit", (e) => {
   e.preventDefault();
-  $("#newsMsg").textContent = "✓ You’re subscribed! Watch your inbox for Canadian getaways.";
+  $("#newsMsg").textContent = t("✓ You’re subscribed! Watch your inbox for Canadian getaways.");
   e.target.reset();
 });
 const contactForm = $("#contactForm");
 if (contactForm) contactForm.addEventListener("submit", (e) => {
   e.preventDefault();
-  $("#contactMsg").textContent = "✓ Thanks! A travel expert will reply within 24 hours.";
+  $("#contactMsg").textContent = t("✓ Thanks! A travel expert will reply within 24 hours.");
   e.target.reset();
 });
 

@@ -637,3 +637,33 @@ a.dest { display: block; }
   .review-marquee { -webkit-mask-image: none; mask-image: none; }
   .rv-btn { opacity: 1; }
 }
+
+/* ===== Language switch ===== */
+.nav-right{display:flex;align-items:center;gap:.6rem}
+.lang-btn{display:inline-flex;border:1px solid currentColor;border-radius:999px;overflow:hidden;background:transparent;cursor:pointer;font:700 .72rem/1 'DM Sans',sans-serif;color:inherit;padding:0;opacity:.9}
+.lang-btn span{padding:.45rem .6rem;transition:background .2s,color .2s}
+.lang-btn span.on{background:var(--red);color:#fff}
+
+/* ===== List / Map toggle + map ===== */
+.view-toggle{display:inline-flex;border:1px solid var(--line,#e5ded3);border-radius:999px;overflow:hidden;margin:0 0 1.2rem;background:#fff}
+.view-toggle button{border:0;background:transparent;padding:.6rem 1.2rem;font:600 .9rem 'DM Sans',sans-serif;cursor:pointer;color:inherit}
+.view-toggle button.active{background:var(--red);color:#fff}
+.is-hidden{display:none!important}
+.map-wrap{position:relative}
+#hotelMap{height:620px;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12);z-index:1}
+.map-note{font-size:.82rem;color:var(--muted,#777);margin:.7rem 0 0;text-align:center}
+.map-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:500;background:rgba(255,255,255,.8);border-radius:18px;margin:0;font-weight:600}
+.price-pin{background:none;border:0}
+.price-pin span{position:absolute;transform:translate(-50%,-100%);background:var(--red);color:#fff;font:700 .8rem 'DM Sans',sans-serif;padding:.35rem .65rem;border-radius:999px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.3);border:2px solid #fff;transition:transform .15s}
+.price-pin span:after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--red);border-bottom:0}
+.price-pin span.saved{background:#1f5c3f}
+.price-pin span.saved:after{border-top-color:#1f5c3f}
+.price-pin:hover span{transform:translate(-50%,-100%) scale(1.12)}
+.map-pop{display:flex;gap:.7rem;align-items:stretch;font-family:'DM Sans',sans-serif}
+.map-pop img{width:78px;height:96px;object-fit:cover;border-radius:10px}
+.map-pop div{display:flex;flex-direction:column;gap:.2rem;font-size:.85rem}
+.map-pop small{color:#777;font-weight:400}
+.map-pop b{font-size:1rem}
+.map-pop .btn{padding:.4rem .8rem;font-size:.8rem;margin-top:.2rem}
+@media(max-width:700px){#hotelMap{height:480px}.lang-btn span{padding:.4rem .5rem}}
+.map-empty[hidden]{display:none}

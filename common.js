@@ -1,8 +1,9 @@
 /* ===== Maple & Stay — shared code used by EVERY page =====
-   Needs (loaded before): email-config.js, data.js
+   Needs (loaded before): email-config.js, data.js, i18n.js, fr.js, fr-data.js
    Provides: header + footer + booking window + My Trips / Saved drawer,
-             currency switch, hotel cards, booking emails, helpers.
+             currency + language switch, hotel cards, booking emails, helpers.
    Each page sets <body data-page="home|destinations|hotels|experiences|videos|deals|contact">.
+   All text shown to visitors goes through t("English text") so it can be shown in French.
 */
 
 const ROOM_TYPES = [
@@ -31,25 +32,26 @@ const state = {
 };
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const fmt = (cur, digits) => (cad) =>
-  new Intl.NumberFormat("en-CA", { style: "currency", currency: cur, ...(digits === 0 ? { maximumFractionDigits: 0 } : {}) })
-    .format(cur === "USD" ? cad * USD_RATE : cad);
-const money = (cad) => fmt(state.currency, 0)(cad);
-const money2 = (cad) => fmt(state.currency)(cad);
-const cad = (v) => new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(v);
+const loc = (lang = LANG) => (lang === "fr" ? "fr-CA" : "en-CA");
+const fmt = (cur, digits) => (amount) =>
+  new Intl.NumberFormat(LOCALE, { style: "currency", currency: cur, ...(digits === 0 ? { maximumFractionDigits: 0 } : {}) })
+    .format(cur === "USD" ? amount * USD_RATE : amount);
+const money = (v) => fmt(state.currency, 0)(v);
+const money2 = (v) => fmt(state.currency)(v);
+const cad = (v, lang = LANG) => new Intl.NumberFormat(loc(lang), { style: "currency", currency: "CAD" }).format(v);
 const destOf = (id) => DESTINATIONS.find((d) => d.id === id);
 const iso = (d) => d.toISOString().slice(0, 10);
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const nightsBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
-const fmtDate = (s) => new Date(s + "T12:00").toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+const fmtDate = (s, lang = LANG) => new Date(s + "T12:00").toLocaleDateString(loc(lang), { month: "short", day: "numeric", year: "numeric" });
 const today = new Date();
 
 function toast(msg, ms = 3200) {
-  const t = $("#toast");
-  t.textContent = msg;
-  t.classList.add("show");
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove("show"), ms);
+  toast._t = setTimeout(() => el.classList.remove("show"), ms);
 }
 
 /* Search (dates / guests) is remembered between pages */
@@ -60,7 +62,7 @@ function getSearch() {
 }
 const saveSearch = (s) => store.set("ms_search", s);
 
-/* ===== Layout: header, footer, booking window, drawer ===== */
+/* ===== Layout: header, footer, booking window, drawer (written in English, translated below) ===== */
 const PAGE = document.body.dataset.page || "home";
 const NAV_ITEMS = [
   ["destinations", "Destinations", "destinations.html"],
@@ -81,6 +83,7 @@ const headerHTML = `
       <button class="btn btn-ghost" id="openWishlist">♥ Saved <span class="badge" id="wishCount">0</span></button>
     </nav>
     <div class="nav-right">
+      <button class="lang-btn" id="langBtn" aria-label="${LANG === "fr" ? "Switch to English" : "Passer au français"}" title="${LANG === "fr" ? "English" : "Français"}"><span class="${LANG === "en" ? "on" : ""}">EN</span><span class="${LANG === "fr" ? "on" : ""}">FR</span></button>
       <select id="currency" aria-label="Currency"><option value="CAD">CAD $</option><option value="USD">USD $</option></select>
       <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
     </div>
@@ -121,7 +124,7 @@ const modalHTML = `
         <p class="m-rating" id="mRating"></p>
         <p id="mDesc"></p>
         <ul class="amenities" id="mAmen"></ul>
-        <p class="m-guide"><a id="mGuide" href="#">Read the destination guide ↗</a></p>
+        <p class="m-guide"><a id="mGuide" href="#"></a></p>
       </div>
       <form class="booking" id="bookingForm">
         <h4>Reserve your stay</h4>
@@ -164,6 +167,9 @@ const drawerHTML = `
 
 document.body.insertAdjacentHTML("afterbegin", headerHTML);
 document.body.insertAdjacentHTML("beforeend", footerHTML + modalHTML + drawerHTML);
+translateDOM(); // French: translate everything written above and in the page's HTML
+
+$("#langBtn").addEventListener("click", switchLanguage);
 
 /* ===== Header / mobile menu ===== */
 const header = $("#header");
@@ -188,7 +194,7 @@ function hotelCardHTML(h, i) {
     <div class="hotel-img">
       <img src="${img(h.img, 700)}" alt="${h.name}" loading="lazy" />
       ${h.badge ? `<span class="hotel-badge">${h.badge}</span>` : ""}
-      <button class="heart ${saved ? "on" : ""}" data-wish="${h.id}" aria-label="${saved ? "Remove from" : "Save to"} wishlist">${saved ? "♥" : "♡"}</button>
+      <button class="heart ${saved ? "on" : ""}" data-wish="${h.id}" aria-label="${saved ? t("Remove from wishlist") : t("Save to wishlist")}">${saved ? "♥" : "♡"}</button>
     </div>
     <div class="hotel-body">
       <div class="hotel-top"><span>📍 ${d.name}, ${d.prov} · ${h.type}</span><span class="rating">${h.rating.toFixed(1)}</span></div>
@@ -196,10 +202,10 @@ function hotelCardHTML(h, i) {
       <div class="hotel-amen">${h.amen.slice(0, 3).map((a) => `<span>${a}</span>`).join("")}</div>
       <div class="hotel-foot">
         <div>
-          <div class="price">${money(h.price)} <small>/ night</small></div>
-          ${h.cancel ? `<span class="cancel">✓ Free cancellation</span>` : `<span class="cancel" style="color:var(--muted)">Non-refundable</span>`}
+          <div class="price">${money(h.price)} <small>${t("/ night")}</small></div>
+          ${h.cancel ? `<span class="cancel">✓ ${t("Free cancellation")}</span>` : `<span class="cancel" style="color:var(--muted)">${t("Non-refundable")}</span>`}
         </div>
-        <button class="btn btn-primary" data-open="${h.id}">View &amp; book</button>
+        <button class="btn btn-primary" data-open="${h.id}">${t("View & book")}</button>
       </div>
     </div>
   </article>`;
@@ -234,8 +240,8 @@ currencySel.addEventListener("change", () => {
 /* ===== Wishlist ===== */
 function toggleWish(id) {
   const i = state.wishlist.indexOf(id);
-  if (i > -1) { state.wishlist.splice(i, 1); toast("Removed from saved stays"); }
-  else { state.wishlist.push(id); toast("♥ Saved to your wishlist"); }
+  if (i > -1) { state.wishlist.splice(i, 1); toast(t("Removed from saved stays")); }
+  else { state.wishlist.push(id); toast(t("♥ Saved to your wishlist")); }
   store.set("ms_wish", state.wishlist);
   updateCounts();
   rerenderGrids();
@@ -248,7 +254,7 @@ const bIn = $("#bIn"), bOut = $("#bOut"), bRoom = $("#bRoom");
 
 function fillRoomOptions() {
   const keep = bRoom.value;
-  bRoom.innerHTML = ROOM_TYPES.map((r, i) => `<option value="${i}">${r.name} — ${money(state.current.price * r.mult)}/night (sleeps ${r.cap})</option>`).join("");
+  bRoom.innerHTML = ROOM_TYPES.map((r, i) => `<option value="${i}">${t(r.name)} — ${money(state.current.price * r.mult)}${t("/night")} (${t("sleeps {n}", { n: r.cap })})</option>`).join("");
   if (keep) bRoom.value = keep;
 }
 
@@ -258,16 +264,16 @@ function openHotel(id) {
   state.current = h;
   $("#mLoc").textContent = `📍 ${d.name}, ${d.prov}`;
   $("#mTitle").textContent = h.name;
-  $("#mRating").innerHTML = `<span class="rating">${h.rating.toFixed(1)}</span> &nbsp;Exceptional · ${h.reviews.toLocaleString()} verified reviews`;
+  $("#mRating").innerHTML = `<span class="rating">${h.rating.toFixed(1)}</span> &nbsp;${t("Exceptional · {n} verified reviews", { n: h.reviews.toLocaleString(LOCALE) })}`;
   $("#mDesc").textContent = h.desc;
-  $("#mAmen").innerHTML = h.amen.map((a) => `<li>${a}</li>`).join("") + (h.cancel ? "<li>Free cancellation up to 48h</li>" : "");
+  $("#mAmen").innerHTML = h.amen.map((a) => `<li>${a}</li>`).join("") + (h.cancel ? `<li>${t("Free cancellation up to 48h")}</li>` : "");
   $("#mGuide").href = `destination.html?d=${d.id}`;
-  $("#mGuide").textContent = `Read the ${d.name} travel guide ↗`;
+  $("#mGuide").textContent = t("Read the {name} travel guide ↗", { name: d.name });
 
   const pics = [h.img, d.img, ROOM_IMGS[h.id % ROOM_IMGS.length], ROOM_IMGS[(h.id + 2) % ROOM_IMGS.length]];
   const main = $("#mMainImg");
   main.src = img(pics[0], 1400); main.alt = h.name;
-  $("#mThumbs").innerHTML = pics.map((p, i) => `<img src="${img(p, 200)}" data-full="${img(p, 1400)}" class="${i === 0 ? "active" : ""}" alt="Photo ${i + 1} of ${h.name}" />`).join("");
+  $("#mThumbs").innerHTML = pics.map((p, i) => `<img src="${img(p, 200)}" data-full="${img(p, 1400)}" class="${i === 0 ? "active" : ""}" alt="${t("Photo {i} of {name}", { i: i + 1, name: h.name })}" />`).join("");
 
   bRoom.value = "";
   fillRoomOptions();
@@ -292,9 +298,9 @@ function closeModal() {
 }
 $$("[data-close]", modal).forEach((el) => el.addEventListener("click", closeModal));
 $("#mThumbs").addEventListener("click", (e) => {
-  const t = e.target.closest("img"); if (!t) return;
-  $("#mMainImg").src = t.dataset.full;
-  $$("#mThumbs img").forEach((x) => x.classList.toggle("active", x === t));
+  const th = e.target.closest("img"); if (!th) return;
+  $("#mMainImg").src = th.dataset.full;
+  $$("#mThumbs img").forEach((x) => x.classList.toggle("active", x === th));
 });
 
 function quote() {
@@ -315,15 +321,15 @@ function quote() {
 function updatePrice() {
   const q = quote();
   const guests = +$("#bGuests").value;
-  const capWarn = guests > q.room.cap * q.rooms ? `<div class="row" style="color:var(--red)">⚠ ${q.room.name} sleeps ${q.room.cap} per room — add a room or pick a suite.</div>` : "";
-  if (q.nights <= 0) { $("#priceBox").innerHTML = `<div class="row">Choose a check-out date after check-in.</div>`; return; }
+  const capWarn = guests > q.room.cap * q.rooms ? `<div class="row" style="color:var(--red)">${t("⚠ {room} sleeps {n} per room — add a room or pick a suite.", { room: t(q.room.name), n: q.room.cap })}</div>` : "";
+  if (q.nights <= 0) { $("#priceBox").innerHTML = `<div class="row">${t("Choose a check-out date after check-in.")}</div>`; return; }
   $("#priceBox").innerHTML = `
-    <div class="row"><span>${money2(q.nightly)} × ${q.nights} night${q.nights > 1 ? "s" : ""}${q.rooms > 1 ? ` × ${q.rooms} rooms` : ""}</span><span>${money2(q.sub)}</span></div>
-    ${q.promoOk ? `<div class="row save"><span>${q.promo.label} (${q.code})</span><span>−${money2(q.discount)}</span></div>` : ""}
-    ${q.code && !q.promoOk ? `<div class="row" style="color:var(--muted)"><span>${q.promo ? `Code needs ${q.promo.minNights}+ nights` : "Code not recognised"}</span></div>` : ""}
-    <div class="row"><span>${q.d.hst ? "HST" : "GST"} (${(q.d.gst * 100).toFixed(0)}%)</span><span>${money2(q.gst)}</span></div>
-    ${q.levy ? `<div class="row"><span>Provincial &amp; local levies</span><span>${money2(q.levy)}</span></div>` : ""}
-    <div class="row total"><span>Total (${state.currency})</span><span>${money2(q.total)}</span></div>
+    <div class="row"><span>${money2(q.nightly)} × ${plural(q.nights, "{n} night", "{n} nights")}${q.rooms > 1 ? ` × ${t("{n} rooms", { n: q.rooms })}` : ""}</span><span>${money2(q.sub)}</span></div>
+    ${q.promoOk ? `<div class="row save"><span>${t(q.promo.label)} (${q.code})</span><span>−${money2(q.discount)}</span></div>` : ""}
+    ${q.code && !q.promoOk ? `<div class="row" style="color:var(--muted)"><span>${q.promo ? t("Code needs {n}+ nights", { n: q.promo.minNights }) : t("Code not recognised")}</span></div>` : ""}
+    <div class="row"><span>${t(q.d.hst ? "HST" : "GST")} (${(q.d.gst * 100).toFixed(0)}${LANG === "fr" ? " %" : "%"})</span><span>${money2(q.gst)}</span></div>
+    ${q.levy ? `<div class="row"><span>${t("Provincial & local levies")}</span><span>${money2(q.levy)}</span></div>` : ""}
+    <div class="row total"><span>${t("Total ({cur})", { cur: state.currency })}</span><span>${money2(q.total)}</span></div>
     ${capWarn}`;
 }
 ["#bIn", "#bOut", "#bRoom", "#bRooms", "#bGuests", "#bPromo"].forEach((s) => $(s).addEventListener("input", updatePrice));
@@ -333,83 +339,95 @@ bIn.addEventListener("change", () => {
   updatePrice();
 });
 
-/* ===== Booking emails (EmailJS — configure in email-config.js) ===== */
+/* ===== Booking emails (EmailJS — configure in email-config.js) =====
+   The owner always gets an English email; the guest gets the language they browsed in. */
 // GUEST_TEMPLATE_ID is optional: if empty, the owner template is used for both emails
 const emailReady = () =>
   typeof emailjs !== "undefined" && typeof EMAIL_CONFIG !== "undefined" &&
   EMAIL_CONFIG.PUBLIC_KEY && EMAIL_CONFIG.SERVICE_ID && EMAIL_CONFIG.OWNER_TEMPLATE_ID;
 if (emailReady()) emailjs.init({ publicKey: EMAIL_CONFIG.PUBLIC_KEY });
 
-function bookingEmailParams(b, h, q) {
-  const d = destOf(h.dest);
-  const taxLabel = `${d.hst ? "HST" : "GST"} (${(d.gst * 100).toFixed(0)}%)`;
+function bookingEmailParams(b, h, q, lang = "en") {
+  const T = (k, v) => t(k, v, lang);
+  const place = lang === "en" ? EN_DEST[h.dest] : destOf(h.dest);
+  const taxLabel = `${T(q.d.hst ? "HST" : "GST")} (${(q.d.gst * 100).toFixed(0)}${lang === "fr" ? " %" : "%"})`;
+  const cancellation = T(h.cancel ? "Free cancellation up to 48 hours before check-in" : "Non-refundable");
+  const roomType = `${b.rooms} × ${T(b.room)}`;
   const lines = [
-    `Booking reference: ${b.ref}`,
-    `Hotel: ${h.name} — ${d.name}, ${d.prov}`,
-    `Check-in: ${fmtDate(b.checkIn)} (from 3:00 PM)`,
-    `Check-out: ${fmtDate(b.checkOut)} (by 11:00 AM)`,
-    `Nights: ${b.nights}`,
-    `Room: ${b.rooms} × ${b.room}`,
-    `Guests: ${b.guests}`,
+    `${T("Booking reference")}: ${b.ref}`,
+    `${T("Hotel")}: ${h.name} — ${place.name}, ${place.prov}`,
+    `${T("Check-in")}: ${fmtDate(b.checkIn, lang)} (${T("from 3:00 PM")})`,
+    `${T("Check-out")}: ${fmtDate(b.checkOut, lang)} (${T("by 11:00 AM")})`,
+    `${T("Nights")}: ${b.nights}`,
+    `${T("Room")}: ${roomType}`,
+    `${T("Guests")}: ${b.guests}`,
     ``,
-    `Room charges: ${cad(q.sub)}`,
-    q.promoOk ? `Discount (${q.code}): −${cad(q.discount)}` : null,
-    `${taxLabel}: ${cad(q.gst)}`,
-    q.levy ? `Provincial & local levies: ${cad(q.levy)}` : null,
-    `TOTAL: ${cad(q.total)} CAD`,
+    `${T("Room charges")}: ${cad(q.sub, lang)}`,
+    q.promoOk ? `${T("Discount")} (${q.code}): −${cad(q.discount, lang)}` : null,
+    `${taxLabel}: ${cad(q.gst, lang)}`,
+    q.levy ? `${T("Provincial & local levies")}: ${cad(q.levy, lang)}` : null,
+    `${T("TOTAL")}: ${cad(q.total, lang)} CAD`,
     ``,
-    `Cancellation: ${h.cancel ? "Free cancellation up to 48 hours before check-in" : "Non-refundable"}`,
+    `${T("Cancellation")}: ${cancellation}`,
     ``,
-    `Guest: ${b.guest}`,
-    `Email: ${b.email}`,
-    `Phone: ${b.phone || "—"}`,
-    `Special requests: ${b.notes || "None"}`,
+    `${T("Guest")}: ${b.guest}`,
+    `${T("Email")}: ${b.email}`,
+    `${T("Phone")}: ${b.phone || "—"}`,
+    `${T("Special requests")}: ${b.notes || T("None")}`,
   ].filter((l) => l !== null);
 
   return {
     booking_ref: b.ref,
     hotel_name: h.name,
-    hotel_location: `${d.name}, ${d.prov}`,
+    hotel_location: `${place.name}, ${place.prov}`,
     hotel_image: img(h.img, 600),
-    check_in: fmtDate(b.checkIn),
-    check_out: fmtDate(b.checkOut),
+    check_in: fmtDate(b.checkIn, lang),
+    check_out: fmtDate(b.checkOut, lang),
     nights: b.nights,
-    room_type: `${b.rooms} × ${b.room}`,
+    room_type: roomType,
     guests: b.guests,
-    subtotal: cad(q.sub),
-    discount: q.promoOk ? `−${cad(q.discount)} (${q.code})` : "—",
+    subtotal: cad(q.sub, lang),
+    discount: q.promoOk ? `−${cad(q.discount, lang)} (${q.code})` : "—",
     tax_label: taxLabel,
-    tax: cad(q.gst),
-    levies: cad(q.levy),
-    total: `${cad(q.total)} CAD`,
-    cancellation: h.cancel ? "Free cancellation up to 48 hours before check-in" : "Non-refundable",
+    tax: cad(q.gst, lang),
+    levies: cad(q.levy, lang),
+    total: `${cad(q.total, lang)} CAD`,
+    cancellation,
     guest_name: b.guest,
     guest_email: b.email,
     guest_phone: b.phone || "—",
-    special_requests: b.notes || "None",
-    booked_at: new Date().toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }),
+    special_requests: b.notes || T("None"),
+    guest_language: LANG === "fr" ? "Français" : "English",
+    booked_at: new Date().toLocaleString(loc(lang), { dateStyle: "medium", timeStyle: "short" }),
     owner_email: EMAIL_CONFIG.OWNER_EMAIL,
     site_url: location.origin + location.pathname.replace(/[^/]*$/, ""),
     details: lines.join("\n"),
+    // optional labels so a template can be fully translated: use {{lbl_ref}} etc. in the EmailJS template
+    lbl_ref: T("Booking reference"), lbl_checkin: T("Check-in"), lbl_checkout: T("Check-out"), lbl_nights: T("Nights"),
+    lbl_room: T("Room"), lbl_charges: T("Room charges"), lbl_discount: T("Discount"), lbl_levies: T("Provincial & local levies"),
+    lbl_total: T("Total"), lbl_cancel: T("Cancellation policy:"), lbl_guest: T("Guest details"), lbl_requests: T("Special requests:"),
+    lbl_booked: T("Booked"), checkin_time: T("from 3:00 PM"), checkout_time: T("by 11:00 AM"),
   };
 }
 
-async function sendBookingEmails(params) {
+async function sendBookingEmails(booking, h, q) {
   if (!emailReady()) return { skipped: true };
   const { SERVICE_ID, OWNER_TEMPLATE_ID, OWNER_EMAIL } = EMAIL_CONFIG;
   const GUEST_TEMPLATE_ID = EMAIL_CONFIG.GUEST_TEMPLATE_ID || OWNER_TEMPLATE_ID;
+  const forOwner = bookingEmailParams(booking, h, q, "en");
+  const forGuest = bookingEmailParams(booking, h, q, LANG);
   const [owner, guest] = await Promise.allSettled([
     emailjs.send(SERVICE_ID, OWNER_TEMPLATE_ID, {
-      ...params, to_email: OWNER_EMAIL, to_name: "Maple & Stay", reply_to: params.guest_email,
-      subject: `New booking ${params.booking_ref} — ${params.hotel_name} (${params.guest_name})`,
+      ...forOwner, to_email: OWNER_EMAIL, to_name: "Maple & Stay", reply_to: forOwner.guest_email,
+      subject: `New booking ${forOwner.booking_ref} — ${forOwner.hotel_name} (${forOwner.guest_name})`,
       email_title: "🍁 New booking received",
-      email_intro: `${params.guest_name} just booked ${params.hotel_name}. Reply to this email to contact the guest.`,
+      email_intro: `${forOwner.guest_name} just booked ${forOwner.hotel_name} (guest language: ${forOwner.guest_language}). Reply to this email to contact the guest.`,
     }),
     emailjs.send(SERVICE_ID, GUEST_TEMPLATE_ID, {
-      ...params, to_email: params.guest_email, to_name: params.guest_name, reply_to: OWNER_EMAIL,
-      subject: `Your booking is confirmed — ${params.hotel_name} (${params.booking_ref})`,
-      email_title: "🍁 Your stay is confirmed!",
-      email_intro: `Hi ${params.guest_name}, thank you for booking with Maple & Stay. Check-in is from 3:00 PM and check-out is by 11:00 AM. Questions or changes? Just reply to this email.`,
+      ...forGuest, to_email: forGuest.guest_email, to_name: forGuest.guest_name, reply_to: OWNER_EMAIL,
+      subject: t("Your booking is confirmed — {hotel} ({ref})", { hotel: forGuest.hotel_name, ref: forGuest.booking_ref }),
+      email_title: t("🍁 Your stay is confirmed!"),
+      email_intro: t("Hi {name}, thank you for booking with Maple & Stay. Check-in is from 3:00 PM and check-out is by 11:00 AM. Questions or changes? Just reply to this email.", { name: forGuest.guest_name }),
     }),
   ]);
   if (owner.status === "rejected") console.error("Owner email failed:", owner.reason);
@@ -421,8 +439,8 @@ async function sendBookingEmails(params) {
 $("#bookingForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const q = quote();
-  if (q.nights <= 0) return toast("Check-out must be after check-in");
-  if (+$("#bGuests").value > q.room.cap * q.rooms) return toast("Too many guests for this room — add a room or choose a suite");
+  if (q.nights <= 0) return toast(t("Check-out must be after check-in"));
+  if (+$("#bGuests").value > q.room.cap * q.rooms) return toast(t("Too many guests for this room — add a room or choose a suite"));
   const h = state.current;
   const ref = "MS-" + Math.random().toString(36).slice(2, 8).toUpperCase();
   const booking = {
@@ -435,16 +453,16 @@ $("#bookingForm").addEventListener("submit", async (e) => {
 
   const btn = $("#bSubmit");
   btn.disabled = true;
-  btn.textContent = "Confirming & sending email…";
+  btn.textContent = t("Confirming & sending email…");
   let result;
   try {
-    result = await sendBookingEmails(bookingEmailParams(booking, h, q));
+    result = await sendBookingEmails(booking, h, q);
   } catch (err) {
     console.error(err);
     result = { owner: false, guest: false, error: err?.text || err?.message || String(err) };
   }
   btn.disabled = false;
-  btn.textContent = "Confirm booking";
+  btn.textContent = t("Confirm booking");
 
   state.trips.unshift(booking);
   store.set("ms_trips", state.trips);
@@ -452,9 +470,9 @@ $("#bookingForm").addEventListener("submit", async (e) => {
   closeModal();
   e.target.reset();
 
-  if (result.skipped) toast(`🎉 Booked! Confirmation ${ref} — see it in My Trips`);
-  else if (result.guest) toast(`🎉 Booked! Confirmation ${ref} has been emailed to ${booking.email}`);
-  else toast(`Booked (${ref}), but the email couldn’t be sent. Reason: ${result.error || "unknown"}`, 15000);
+  if (result.skipped) toast(t("🎉 Booked! Confirmation {ref} — see it in My Trips", { ref }));
+  else if (result.guest) toast(t("🎉 Booked! Confirmation {ref} has been emailed to {email}", { ref, email: booking.email }));
+  else toast(t("Booked ({ref}), but the email couldn’t be sent. Reason: {reason}", { ref, reason: result.error || "unknown" }), 15000);
 });
 
 /* ===== Drawer (My Trips / Saved) ===== */
@@ -473,20 +491,20 @@ function closeDrawer() {
 function renderDrawer() {
   const body = $("#drawerBody");
   if (drawerMode === "trips") {
-    $("#drawerTitle").textContent = "My Trips";
-    body.innerHTML = state.trips.length ? state.trips.map((t) => `
+    $("#drawerTitle").textContent = t("My Trips");
+    body.innerHTML = state.trips.length ? state.trips.map((tr) => `
       <div class="trip">
-        <img src="${img(t.img, 200)}" alt="" />
+        <img src="${img(tr.img, 200)}" alt="" />
         <div>
-          <h4>${t.name}</h4>
-          <p>${fmtDate(t.checkIn)} → ${fmtDate(t.checkOut)} · ${t.nights} night${t.nights > 1 ? "s" : ""}</p>
-          <p>${t.rooms} × ${t.room} · ${t.guests} guest${t.guests > 1 ? "s" : ""}</p>
-          <p><strong>${money2(t.totalCad)}</strong> · Ref ${t.ref}</p>
-          <div class="actions"><button data-cancel="${t.ref}">${t.cancel ? "Cancel (free)" : "Cancel"}</button></div>
+          <h4>${tr.name}</h4>
+          <p>${fmtDate(tr.checkIn)} → ${fmtDate(tr.checkOut)} · ${plural(tr.nights, "{n} night", "{n} nights")}</p>
+          <p>${tr.rooms} × ${t(tr.room)} · ${plural(tr.guests, "{n} guest", "{n} guests")}</p>
+          <p><strong>${money2(tr.totalCad)}</strong> · ${t("Ref {ref}", { ref: tr.ref })}</p>
+          <div class="actions"><button data-cancel="${tr.ref}">${tr.cancel ? t("Cancel (free)") : t("Cancel")}</button></div>
         </div>
-      </div>`).join("") : `<p class="empty">No trips yet. Find a stay you love and book it — it’ll show up here.</p>`;
+      </div>`).join("") : `<p class="empty">${t("No trips yet. Find a stay you love and book it — it’ll show up here.")}</p>`;
   } else {
-    $("#drawerTitle").textContent = "Saved stays";
+    $("#drawerTitle").textContent = t("Saved stays");
     const list = HOTELS.filter((h) => state.wishlist.includes(h.id));
     body.innerHTML = list.length ? list.map((h) => `
       <div class="trip">
@@ -494,29 +512,30 @@ function renderDrawer() {
         <div>
           <h4>${h.name}</h4>
           <p>📍 ${destOf(h.dest).name} · ★ ${h.rating}</p>
-          <p><strong>${money(h.price)}</strong> / night</p>
-          <div class="actions"><button data-book="${h.id}">Book now</button><button data-unwish="${h.id}">Remove</button></div>
+          <p><strong>${money(h.price)}</strong> ${t("/ night")}</p>
+          <div class="actions"><button data-book="${h.id}">${t("Book now")}</button><button data-unwish="${h.id}">${t("Remove")}</button></div>
         </div>
-      </div>`).join("") : `<p class="empty">Tap the ♡ on any hotel to save it here.</p>`;
+      </div>`).join("") : `<p class="empty">${t("Tap the ♡ on any hotel to save it here.")}</p>`;
   }
 }
 $("#drawerBody").addEventListener("click", (e) => {
   const c = e.target.closest("[data-cancel]");
   if (c) {
-    const t = state.trips.find((x) => x.ref === c.dataset.cancel);
-    if (!confirm(`Cancel your booking at ${t.name} (${t.ref})?`)) return;
-    state.trips = state.trips.filter((x) => x.ref !== t.ref);
+    const tr = state.trips.find((x) => x.ref === c.dataset.cancel);
+    if (!confirm(t("Cancel your booking at {name} ({ref})?", { name: tr.name, ref: tr.ref }))) return;
+    state.trips = state.trips.filter((x) => x.ref !== tr.ref);
     store.set("ms_trips", state.trips);
     updateCounts(); renderDrawer();
-    return toast(`Booking ${t.ref} cancelled`);
+    return toast(t("Booking {ref} cancelled", { ref: tr.ref }));
   }
   const b = e.target.closest("[data-book]");
   if (b) { closeDrawer(); return openHotel(+b.dataset.book); }
   const u = e.target.closest("[data-unwish]");
   if (u) toggleWish(+u.dataset.unwish);
 });
-$("#openTrips").addEventListener("click", () => { navLinks.classList.remove("open"); burger.classList.remove("open"); header.classList.remove("menu-open"); openDrawer("trips"); });
-$("#openWishlist").addEventListener("click", () => { navLinks.classList.remove("open"); burger.classList.remove("open"); header.classList.remove("menu-open"); openDrawer("wish"); });
+const closeMenu = () => { navLinks.classList.remove("open"); burger.classList.remove("open"); header.classList.remove("menu-open"); };
+$("#openTrips").addEventListener("click", () => { closeMenu(); openDrawer("trips"); });
+$("#openWishlist").addEventListener("click", () => { closeMenu(); openDrawer("wish"); });
 $$("[data-trips]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openDrawer("trips"); }));
 $("#closeDrawer").addEventListener("click", closeDrawer);
 drawerBackdrop.addEventListener("click", closeDrawer);
