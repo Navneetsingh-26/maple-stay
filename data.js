@@ -228,3 +228,18 @@ const GUIDES = {
     temps: [0, 0, 4, 9, 15, 20, 23, 24, 19, 13, 8, 3]
   }
 };
+
+/* ===== Guest feedback shown on the Hotels page (sample reviews) =====
+   hotel = hotel id from HOTELS above · stars = 1–5 */
+const REVIEWS = [
+  { name: "Priya S.", from: "Calgary, AB", hotel: 1, stars: 5, date: "Nov 2026", text: "We woke up to mountains out of the window and a fire already lit in the lounge. Staff remembered our names by the second day." },
+  { name: "Marc-André L.", from: "Montréal, QC", hotel: 9, stars: 5, date: "Feb 2026", text: "The aurora dome was the trip of a lifetime. They woke us at 2 a.m. when the lights came out. Absolutely magical." },
+  { name: "Emily R.", from: "Boston, USA", hotel: 10, stars: 5, date: "Jan 2026", text: "Old Québec in the snow felt like a storybook. Breakfast in the castle dining room was worth the trip alone." },
+  { name: "James T.", from: "Toronto, ON", hotel: 3, stars: 5, date: "Aug 2026", text: "Harbour views, a spotless room and the best pillows I’ve ever slept on. Booking and taxes were clear from the start." },
+  { name: "Sofia M.", from: "Vancouver, BC", hotel: 11, stars: 5, date: "Jan 2026", text: "Ski-in, ski-out really means it. We clipped in at the door and the hot tubs after a long day were perfect." },
+  { name: "Daniel K.", from: "London, UK", hotel: 7, stars: 5, date: "Jun 2026", text: "Romantic, quiet and so full of character. Walked to every restaurant in Old Montréal. Would book again tomorrow." },
+  { name: "Aisha B.", from: "Ottawa, ON", hotel: 14, stars: 5, date: "Oct 2026", text: "The thermal pools overlooking Mount Rundle are unreal. I have never felt so relaxed. The spa team was wonderful." },
+  { name: "Liam O.", from: "Halifax, NS", hotel: 13, stars: 5, date: "Sep 2026", text: "Lobster rolls downstairs and sailboats outside the window. Friendly staff and a great price for the location." },
+  { name: "Hannah W.", from: "Seattle, USA", hotel: 12, stars: 5, date: "Jul 2026", text: "Paddled the lake at sunrise, then stargazed from the deck at night. Quiet, clean and perfectly peaceful." },
+  { name: "Carlos V.", from: "Mexico City", hotel: 8, stars: 5, date: "May 2026", text: "Our kids loved the waterpark and we loved the view of the falls from the balcony. The family suite was huge." },
+];

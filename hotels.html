@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body data-page="hotels">
 
@@ -58,10 +58,30 @@
   </div>
 </section>
 
+<section class="section alt feedback" id="feedback">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Guest feedback</p>
+      <h2>Loved by travellers</h2>
+      <p>What guests say about their stays. Hover to pause, or use the arrows.</p>
+    </div>
+    <div class="rating-summary reveal">
+      <div class="rs-score"><strong>5.0</strong><span class="stars" aria-hidden="true">★★★★★</span></div>
+      <p><b id="reviewCount">10</b> five-star reviews</p>
+    </div>
+  </div>
+  <div class="review-marquee" id="reviewMarquee" aria-label="Guest reviews">
+    <button class="rv-btn rv-prev" id="rvPrev" aria-label="Scroll reviews back">‹</button>
+    <div class="review-track" id="reviewTrack"></div>
+    <button class="rv-btn rv-next" id="rvNext" aria-label="Scroll reviews forward">›</button>
+  </div>
+  <p class="fine">Sample reviews for this demo website.</p>
+</section>
+
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
-<script src="email-config.js?v=7"></script>
-<script src="data.js?v=7"></script>
-<script src="common.js?v=7"></script>
-<script src="page.js?v=7"></script>
+<script src="email-config.js?v=8"></script>
+<script src="data.js?v=8"></script>
+<script src="common.js?v=8"></script>
+<script src="page.js?v=8"></script>
 </body>
 </html>

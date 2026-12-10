@@ -139,6 +139,40 @@ if (hotelGrid) {
   applyHotelFilters();
 }
 
+/* ---------- Hotels page: guest feedback slider (auto-scrolling, pause on hover) ---------- */
+const reviewTrack = $("#reviewTrack");
+if (reviewTrack) {
+  const initials = (n) => n.split(/[ .]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+  const hues = [8, 28, 150, 200, 260, 330];
+  const card = (r, i, dup) => {
+    const h = HOTELS.find((x) => x.id === r.hotel);
+    return `
+    <article class="review" ${dup ? 'aria-hidden="true"' : ""}>
+      <div class="stars" aria-label="${r.stars} out of 5 stars">${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)}</div>
+      <p class="rv-text">“${r.text}”</p>
+      <footer>
+        <span class="rv-avatar" style="background:hsl(${hues[i % hues.length]} 55% 42%)">${initials(r.name)}</span>
+        <div><strong>${r.name}</strong><small>${r.from} · ${r.date}</small>
+        <button class="rv-hotel" data-open="${h.id}" ${dup ? 'tabindex="-1"' : ""}>Stayed at ${h.name}</button></div>
+      </footer>
+    </article>`;
+  };
+  // the list is shown twice so the loop never shows a gap
+  reviewTrack.innerHTML = REVIEWS.map((r, i) => card(r, i, false)).join("") + REVIEWS.map((r, i) => card(r, i, true)).join("");
+  $("#reviewCount").textContent = REVIEWS.length;
+
+  const box = $("#reviewMarquee");
+  const nudge = (dir) => {
+    box.classList.add("paused");
+    reviewTrack.style.animationPlayState = "paused";
+    box.scrollBy({ left: dir * 340, behavior: "smooth" });
+    clearTimeout(nudge._t);
+    nudge._t = setTimeout(() => { box.classList.remove("paused"); reviewTrack.style.animationPlayState = ""; }, 4000);
+  };
+  $("#rvPrev").addEventListener("click", () => nudge(-1));
+  $("#rvNext").addEventListener("click", () => nudge(1));
+}
+
 /* ---------- Videos page ---------- */
 const player = $("#mainVideo");
 if (player) {
