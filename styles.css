@@ -788,3 +788,8 @@ body:has(.modal.open) .book-bar,body:has(.modal.open) .to-top,body:has(.drawer.o
 .cf-mail.ok{background:#e6f4ea;color:#1f6b3f}
 .cf-mail.bad{background:#fff4e5;color:#8a4b00}
 .cf-actions{display:grid;gap:10px;margin-top:14px}
+.done-items{list-style:none;margin:6px 0;padding:0;text-align:left;font-size:.92rem}
+.done-items li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.done-items .sum{border-bottom:0;color:var(--ink-2);padding:3px 0}
+.done-items .tot{font-size:1.05rem;color:var(--ink);border-top:2px solid var(--line);margin-top:4px;padding-top:9px}
+.order-done .cf-mail{text-align:left}

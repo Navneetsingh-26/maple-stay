@@ -390,13 +390,46 @@ if (menuGrid) {
   const SLOTS = { breakfast: ["7:00", "7:30", "8:00", "8:30", "9:00", "9:30", "10:00"], brunch: ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00"], lunch: ["11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30"], dinner: ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00"] };
   const fillSlots = () => { $("#tTime").innerHTML = SLOTS[$("#tMeal").value].map((s) => `<option>${s}</option>`).join(""); };
   $("#tMeal").addEventListener("change", fillSlots); fillSlots();
-  $("#tableForm").addEventListener("submit", (e) => {
+  $("#tableForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = new Date(tDate.value + "T12:00");
     if ($("#tMeal").value === "brunch" && ![0, 6].includes(d.getDay())) { $("#tableMsg").textContent = t("Brunch is served on Saturdays and Sundays only. Please pick a weekend date."); return; }
-    $("#tableMsg").textContent = t("✓ Thank you, {name}! Your request for {guests} on {date} at {time} has been received. (Demo: no real table is held.)", {
-      name: $("#tName").value.trim(), guests: plural(+$("#tGuests").value, "{n} guest", "{n} guests"), date: fmtDate(tDate.value), time: $("#tTime").value,
-    });
+    const r = {
+      ref: "TB-" + Math.random().toString(36).slice(2, 8).toUpperCase(), name: $("#tName").value.trim(), email: $("#tEmail").value.trim(),
+      meal: $("#tMeal").value, date: tDate.value, time: $("#tTime").value, guests: +$("#tGuests").value, notes: $("#tNotes").value.trim(),
+    };
+    const btn = $("#tableForm button[type=submit]"); btn.disabled = true;
+    let res = { skipped: true };
+    if (emailReady()) {
+      const mealName = (lang) => t(MEALS.find((m) => m.id === r.meal).name, null, lang);
+      const lines = (lang) => { const T = (k, v) => t(k, v, lang); return [
+        `${T("Reservation reference")}: ${r.ref}`, `${T("Meal")}: ${mealName(lang)}`, `${T("Date")}: ${fmtDate(r.date, lang)}`, `${T("Time")}: ${r.time}`,
+        `${T("Guests")}: ${r.guests}`, ``, `${T("Guest")}: ${r.name}`, `${T("Email")}: ${r.email}`, `${T("Notes")}: ${r.notes || T("None")}`].join("\n"); };
+      const params = (lang) => { const T = (k, v) => t(k, v, lang); return {
+        booking_ref: r.ref, hotel_name: `${T("Maple & Stay Kitchen")} — ${T("Table reservation")}`, hotel_location: T("Hotel lobby"), hotel_image: img("photo-1517248135467-4c7edcad34c4", 600),
+        check_in: fmtDate(r.date, lang), check_out: "—", nights: "—", room_type: mealName(lang), guests: r.guests, subtotal: "—", discount: "—", tax_label: "—", tax: "—", levies: "—",
+        total: `${fmtDate(r.date, lang)} · ${r.time} · ${plural(r.guests, "{n} guest", "{n} guests", lang)}`, cancellation: T("To change or cancel your reservation, reply to this email."),
+        guest_name: r.name, guest_email: r.email, guest_phone: "—", special_requests: r.notes || T("None"), guest_language: LANG === "fr" ? "Français" : "English",
+        booked_at: new Date().toLocaleString(loc(lang), { dateStyle: "medium", timeStyle: "short" }), owner_email: EMAIL_CONFIG.OWNER_EMAIL,
+        site_url: location.origin + location.pathname.replace(/[^/]*$/, ""), details: lines(lang) }; };
+      const { SERVICE_ID, OWNER_TEMPLATE_ID, OWNER_EMAIL } = EMAIL_CONFIG, GT = EMAIL_CONFIG.GUEST_TEMPLATE_ID || OWNER_TEMPLATE_ID;
+      try {
+        const [o, g] = await Promise.allSettled([
+          emailjs.send(SERVICE_ID, OWNER_TEMPLATE_ID, { ...params("en"), to_email: OWNER_EMAIL, to_name: "Maple & Stay", reply_to: r.email,
+            subject: `New table reservation ${r.ref} — ${r.name}, ${r.guests} guests`, email_title: "🍽️ New table reservation",
+            email_intro: `${r.name} reserved a table (guest language: ${LANG === "fr" ? "Français" : "English"}). Reply to this email to contact the guest.` }),
+          emailjs.send(SERVICE_ID, GT, { ...params(LANG), to_email: r.email, to_name: r.name, reply_to: OWNER_EMAIL,
+            subject: t("Your table is reserved — Maple & Stay Kitchen ({ref})", { ref: r.ref }), email_title: t("🍽️ Your table is reserved!"),
+            email_intro: t("Hi {name}, thank you for reserving a table at Maple & Stay Kitchen. Here are your details.", { name: r.name }) }),
+        ]);
+        const why = (x) => (x.status === "rejected" ? x.reason?.text || x.reason?.message || String(x.reason) : "");
+        res = { guest: g.status === "fulfilled", error: why(g) || why(o) };
+      } catch (err) { res = { guest: false, error: err?.text || err?.message || String(err) }; }
+    }
+    btn.disabled = false;
+    const mailLine = res.skipped ? "" : res.guest ? t("A confirmation email was sent to {email}.", { email: r.email }) : t("The email couldn’t be sent. Reason: {reason}", { reason: res.error || "unknown" });
+    $("#tableMsg").textContent = `${t("✓ Thank you, {name}! Table {ref} for {guests} on {date} at {time} is reserved.", {
+      name: r.name, ref: r.ref, guests: plural(r.guests, "{n} guest", "{n} guests"), date: fmtDate(r.date), time: r.time })} ${mailLine}`;
     e.target.reset(); tDate.value = iso(addDays(today, 1)); fillSlots();
   });
 }

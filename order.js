@@ -204,10 +204,18 @@
     const orders = store.get("ms_orders", []); orders.unshift({ ref: o.ref, mode, total: o.total, at: Date.now() }); store.set("ms_orders", orders.slice(0, 20));
     Object.keys(cart).forEach((k) => delete cart[k]); save(); sync();
     const when = mode === "dinein" ? t("We will have your table and food ready.") : mode === "takeaway" ? t("Ready for pick-up: {time}.", { time: o.time }) : t("Delivery to room {room}: {time}.", { room: o.room, time: o.time });
+    const mailLine = res.guest ? `<p class="cf-mail ok">✉ ${t("A summary was emailed to {email}.", { email: o.email })}</p>`
+      : res.skipped ? "" : `<p class="cf-mail bad">⚠ ${t("The email couldn’t be sent. Reason: {reason}", { reason: res.error || "unknown" })}</p>`;
     $("#cartBody").innerHTML = `
       <div class="order-done"><div class="big">✅</div><h3>${t("Order placed!")}</h3>
-        <p><b>${t("Ref {ref}", { ref: o.ref })}</b></p><p>${when}</p>
-        <p class="tiny">${res.guest ? t("A summary was emailed to {email}.", { email: o.email }) : res.skipped ? "" : t("The email couldn’t be sent. Reason: {reason}", { reason: res.error || "unknown" })}</p>
+        <div class="cf-ref">${t("Order reference")}<strong>${o.ref}</strong></div>
+        <p>${when}</p>
+        <ul class="done-items">${o.items.map((x) => `<li><span>${x.q} × ${x.n[fi]}</span><b>${money2(x.p * x.q)}</b></li>`).join("")}
+          <li class="sum"><span>${t("Subtotal")}</span><b>${money2(o.sub)}</b></li>
+          ${o.fee ? `<li class="sum"><span>${t("Room service fee")}</span><b>${money2(o.fee)}</b></li>` : ""}
+          <li class="sum"><span>${t("GST (5%)")}</span><b>${money2(o.tax)}</b></li>
+          <li class="sum tot"><span>${t("Total ({cur})", { cur: state.currency })}</span><b>${money2(o.total)}</b></li></ul>
+        ${mailLine}
         <button class="btn btn-primary btn-block" id="doneClose">${t("Done")}</button></div>`;
     $("#doneClose").addEventListener("click", closeCart);
   }

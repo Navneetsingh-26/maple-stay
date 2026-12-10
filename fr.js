@@ -305,4 +305,11 @@ const FR = {
   "Booking confirmed!": "Réservation confirmée !", "Thank you, {name}. Your stay is booked.": "Merci, {name}. Votre séjour est réservé.",
   "Hotel dining: you can order from the Kitchen to your room after you check in.": "Repas à l’hôtel : après votre arrivée, vous pourrez commander à la Cuisine et vous faire livrer à votre chambre.",
   "Order food to your room": "Commander à votre chambre", "Add to calendar": "Ajouter au calendrier", "View My Trips": "Voir Mes voyages",
+  /* ---- table reservation emails ---- */
+  "Tell us when you would like to eat. We will email your confirmation.": "Dites-nous quand vous souhaitez manger. Nous vous enverrons une confirmation par courriel.",
+  "Table reservation": "Réservation de table", "Reservation reference": "Numéro de réservation de table", "Meal": "Repas", "Date": "Date", "Time": "Heure", "Notes": "Remarques",
+  "To change or cancel your reservation, reply to this email.": "Pour modifier ou annuler votre réservation, répondez à ce courriel.",
+  "Your table is reserved — Maple & Stay Kitchen ({ref})": "Votre table est réservée — Cuisine Maple & Stay ({ref})", "🍽️ Your table is reserved!": "🍽️ Votre table est réservée !",
+  "Hi {name}, thank you for reserving a table at Maple & Stay Kitchen. Here are your details.": "Bonjour {name}, merci d’avoir réservé une table à la Cuisine Maple & Stay. Voici les détails.",
+  "✓ Thank you, {name}! Table {ref} for {guests} on {date} at {time} is reserved.": "✓ Merci, {name} ! La table {ref} pour {guests} le {date} à {time} est réservée.",
 };
