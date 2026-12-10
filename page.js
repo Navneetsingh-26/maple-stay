@@ -357,10 +357,12 @@ if (menuGrid) {
           <div class="dish-top"><h3>${it.n[fi]}</h3><b>${money2(it.p)}</b></div>
           <p>${it.d[fi]}</p>
           <div class="dish-tags"><span class="dish-meal">${t(MEALS.find((m) => m.id === it.meal).name)}</span><span class="dish-cuisine">${t(it.cuisine)}</span>${dietBadges(it)}</div>
+          <div class="dish-add" data-key="${it.n[0]}"></div>
         </div>
       </article>`).join("");
     $("#menuEmpty").hidden = list.length > 0;
     $("#menuCount").textContent = plural(list.length, "{n} dish", "{n} dishes");
+    if (window.syncDishButtons) syncDishButtons();
   };
   $("#mealTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-meal]"); if (b) { f.meal = b.dataset.meal; renderMenu(); } });
   $("#cuisineChips").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (b) { f.cuisine = b.dataset.c; renderMenu(); } });

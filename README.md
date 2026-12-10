@@ -35,3 +35,4 @@ Photos from Unsplash, videos from Mixkit. Bookings are stored in the browser onl
 ## Map view
 The Hotels page has a List / Map toggle (Leaflet + OpenStreetMap). Pins show each hotel's nightly price
 near its destination (hotels have no exact street address). Open it directly with `hotels.html?view=map`.
+- Ordering (dine in / take away / room service) lives in `order.js`; orders are emailed through EmailJS like bookings.
