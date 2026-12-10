@@ -604,11 +604,11 @@ function renderDrawer() {
       <div class="trip">
         <img src="${img(tr.img, 200)}" alt="" />
         <div>
+          <span class="o-tag booked">${t("Booked")}</span>
           <h4>${tr.name}</h4>
           <p>${fmtDate(tr.checkIn)} → ${fmtDate(tr.checkOut)} · ${plural(tr.nights, "{n} night", "{n} nights")}</p>
           <p>${tr.rooms} × ${t(tr.room)} · ${plural(tr.guests, "{n} guest", "{n} guests")}</p>
           <p><strong>${money2(tr.totalCad)}</strong> · ${t("Ref {ref}", { ref: tr.ref })}</p>
-          <div class="actions"><button data-cancel="${tr.ref}">${tr.cancel ? t("Cancel (free)") : t("Cancel")}</button></div>
         </div>
       </div>`).join("") : `<p class="empty">${t("No bookings yet. Find a stay you love and book it — it’ll show up here.")}</p>`);
   } else {

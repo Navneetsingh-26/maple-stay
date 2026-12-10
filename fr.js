@@ -319,4 +319,5 @@ const FR = {
   /* ---- merged Stays & Orders button ---- */
   "Stays & Orders": "Séjours et commandes", "Stays": "Séjours", "View my stays": "Voir mes séjours",
   "Order": "Commande", "Reservation": "Réservation",
+  "Booked": "Réservé",
 };
