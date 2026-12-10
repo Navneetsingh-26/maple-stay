@@ -171,8 +171,9 @@
   }
   async function sendOrderEmails(o) {
     if (!emailReady()) return { skipped: true };
-    const { SERVICE_ID, OWNER_TEMPLATE_ID, OWNER_EMAIL } = EMAIL_CONFIG;
-    const GUEST_TEMPLATE_ID = EMAIL_CONFIG.GUEST_TEMPLATE_ID || OWNER_TEMPLATE_ID;
+    const { SERVICE_ID, OWNER_EMAIL } = EMAIL_CONFIG;
+    const OWNER_TEMPLATE_ID = EMAIL_CONFIG.FOOD_TEMPLATE_ID || EMAIL_CONFIG.OWNER_TEMPLATE_ID;
+    const GUEST_TEMPLATE_ID = OWNER_TEMPLATE_ID;
     const ow = orderParams(o, "en"), gu = orderParams(o, LANG);
     const modeEn = MODES.find((m) => m.id === o.mode).name;
     const [a, b] = await Promise.allSettled([

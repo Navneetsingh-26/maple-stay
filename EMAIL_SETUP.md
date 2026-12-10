@@ -123,3 +123,16 @@ This stops anyone else from using your keys on another website.
 ---
 
 **Plain-text option:** every email also gets a `{{details}}` variable containing all booking details as plain text. You can use it instead of the HTML above.
+
+
+---
+
+## Restaurant emails (food orders + table reservations)
+
+These use their **own** template so they look different from hotel bookings.
+
+1. EmailJS → Email Templates → **Create New Template** → choose the **Code Editor** option.
+2. Paste the whole of [food-email-template.html](food-email-template.html).
+3. Settings: Subject `{{subject}}` · To Email `{{to_email}}` · From Name `Maple & Stay Kitchen` · Reply To `{{reply_to}}`.
+4. Save, copy the new Template ID (looks like `template_abc1234`).
+5. In `email-config.js` put it in `FOOD_TEMPLATE_ID`, then commit and push.

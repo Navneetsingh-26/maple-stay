@@ -412,7 +412,7 @@ if (menuGrid) {
         guest_name: r.name, guest_email: r.email, guest_phone: "—", special_requests: r.notes || T("None"), guest_language: LANG === "fr" ? "Français" : "English",
         booked_at: new Date().toLocaleString(loc(lang), { dateStyle: "medium", timeStyle: "short" }), owner_email: EMAIL_CONFIG.OWNER_EMAIL,
         site_url: location.origin + location.pathname.replace(/[^/]*$/, ""), details: lines(lang) }; };
-      const { SERVICE_ID, OWNER_TEMPLATE_ID, OWNER_EMAIL } = EMAIL_CONFIG, GT = EMAIL_CONFIG.GUEST_TEMPLATE_ID || OWNER_TEMPLATE_ID;
+      const { SERVICE_ID, OWNER_EMAIL } = EMAIL_CONFIG, OWNER_TEMPLATE_ID = EMAIL_CONFIG.FOOD_TEMPLATE_ID || EMAIL_CONFIG.OWNER_TEMPLATE_ID, GT = OWNER_TEMPLATE_ID;
       try {
         const [o, g] = await Promise.allSettled([
           emailjs.send(SERVICE_ID, OWNER_TEMPLATE_ID, { ...params("en"), to_email: OWNER_EMAIL, to_name: "Maple & Stay", reply_to: r.email,

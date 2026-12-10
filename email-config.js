@@ -12,4 +12,5 @@ const EMAIL_CONFIG = {
   SERVICE_ID: "service_0kqf6um",  // EmailJS → Email Services → your Gmail service ID
   OWNER_TEMPLATE_ID: "template_3l0lrzd", // used for BOTH emails (one shared template)
   GUEST_TEMPLATE_ID: "",   // optional: a separate guest template; empty = use the one above
+  FOOD_TEMPLATE_ID: "",    // restaurant: food orders + table reservations (both emails). Empty = use the hotel template
 };
