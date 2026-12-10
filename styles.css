@@ -802,3 +802,28 @@ body:has(.modal.open) .book-bar,body:has(.modal.open) .to-top,body:has(.drawer.o
 .o-ic{width:56px;height:56px;border-radius:14px;background:var(--alt);display:grid;place-items:center;font-size:1.8rem;flex-shrink:0}
 .o-items{margin:4px 0;padding-left:18px;font-size:.88rem;color:var(--ink-2)}
 .o-meta{color:var(--muted);font-size:.8rem}
+
+/* ===== Header polish: one consistent look for nav + right-hand controls ===== */
+.header .nav{gap:28px}
+.nav-links{gap:30px;font-size:.95rem;letter-spacing:.01em}
+.nav-links>a{padding:8px 0;opacity:.92}
+.nav-links>a:hover,.nav-links>a.active{opacity:1}
+.nav-links>a::after{bottom:0}
+.nav-right{gap:10px}
+.activity-btn,.lang-btn,#currency{height:40px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:999px;font:600 .85rem 'DM Sans',sans-serif;color:inherit;cursor:pointer;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);opacity:1;transition:background .2s,border-color .2s,transform .2s}
+.activity-btn:hover,.lang-btn:hover,#currency:hover{background:rgba(255,255,255,.26)}
+.activity-btn{gap:8px;padding:0 14px 0 12px}
+.activity-btn .badge{margin:0;min-width:22px;text-align:center;padding:2px 7px}
+.lang-btn{padding:3px;gap:2px}
+.lang-btn span{padding:0 11px;height:32px;display:inline-flex;align-items:center;border-radius:999px}
+#currency{padding:0 12px;appearance:none;-webkit-appearance:none;padding-right:26px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.header.scrolled .activity-btn,.header.scrolled .lang-btn,.header.scrolled #currency{background-color:#fff;border-color:var(--line)}
+.header.scrolled .activity-btn:hover,.header.scrolled .lang-btn:hover,.header.scrolled #currency:hover{background-color:var(--alt)}
+.mobile-only{display:none}
+@media(max-width:1180px){.activity-btn.desktop-only span{display:none}.activity-btn.desktop-only{padding:0 10px}}
+@media(max-width:900px){
+  .desktop-only{display:none!important}
+  .mobile-only{display:inline-flex;background:var(--alt);border-color:var(--line);color:var(--ink);width:100%;justify-content:center}
+  .nav-links>a{font-size:1.05rem}
+}

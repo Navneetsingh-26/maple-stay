@@ -80,9 +80,10 @@ const headerHTML = `
     <a href="index.html" class="logo"><span class="leaf">🍁</span> Maple<em>&amp;</em>Stay</a>
     <nav class="nav-links" id="navLinks" aria-label="Main">
       ${NAV_ITEMS.map(([id, label, href]) => `<a href="${href}" class="${PAGE === id ? "active" : ""}" ${PAGE === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
-      <button class="btn btn-ghost" id="openActivity">Stays & Orders <span class="badge" id="activityCount">0</span></button>
+      <button class="activity-btn mobile-only" data-activity><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 7h14a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm4-3h6a1 1 0 0 1 1 1v2H8V5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Stays & Orders</span> <b class="badge activity-count">0</b></button>
     </nav>
     <div class="nav-right">
+      <button class="activity-btn desktop-only" id="openActivity" data-activity aria-label="Stays & Orders" title="Stays & Orders"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 7h14a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm4-3h6a1 1 0 0 1 1 1v2H8V5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Stays & Orders</span> <b class="badge activity-count">0</b></button>
       <button class="lang-btn" id="langBtn" aria-label="${LANG === "fr" ? "Switch to English" : "Passer au français"}" title="${LANG === "fr" ? "English" : "Français"}"><span class="${LANG === "en" ? "on" : ""}">EN</span><span class="${LANG === "fr" ? "on" : ""}">FR</span></button>
       <select id="currency" aria-label="Currency"><option value="CAD">CAD $</option><option value="USD">USD $</option></select>
       <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
@@ -627,7 +628,7 @@ $("#drawerBody").addEventListener("click", (e) => {
   if (tab) { drawerMode = tab.dataset.tab; renderDrawer(); }
 });
 const closeMenu = () => { navLinks.classList.remove("open"); burger.classList.remove("open"); header.classList.remove("menu-open"); };
-$("#openActivity").addEventListener("click", () => { closeMenu(); openDrawer(drawerMode); });
+$$("[data-activity]").forEach((b) => b.addEventListener("click", () => { closeMenu(); openDrawer(drawerMode); }));
 $$("[data-trips]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openDrawer("trips"); }));
 $$("[data-orders]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openDrawer("orders"); }));
 $("#closeDrawer").addEventListener("click", closeDrawer);
@@ -635,7 +636,7 @@ drawerBackdrop.addEventListener("click", closeDrawer);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); closeDrawer(); closeConfirm(); } });
 
 function updateCounts() {
-  $("#activityCount").textContent = state.trips.length + state.orders.length;
+  $$(".activity-count").forEach((b) => { b.textContent = state.trips.length + state.orders.length; });
 }
 updateCounts();
 
