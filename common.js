@@ -577,6 +577,7 @@ function orderCardHTML(o) {
   const fi = LANG === "fr" ? 1 : 0;
   if (o.kind === "table") {
     return `<div class="trip order"><div class="o-ic">🍽️</div><div>
+      <span class="o-tag res">${t("Reservation")}</span>
       <h4>${t("Table reservation")}</h4>
       <p>${fmtDate(o.date)} · ${o.time} · ${plural(o.guests, "{n} guest", "{n} guests")}</p>
       <p>${t(o.mealName)}${o.notes ? ` · ${o.notes}` : ""}</p>
@@ -587,6 +588,7 @@ function orderCardHTML(o) {
   const where = !o.items ? "" : o.mode === "room" ? `${o.hotel} · ${t("Room")} ${o.room} · ${o.time}` : o.mode === "takeaway" ? `${t("Pick-up time")}: ${o.time}`
     : `${plural(+o.guests || 1, "{n} guest", "{n} guests")}${o.table ? ` · ${t("Table")} ${o.table}` : ""}`;
   return `<div class="trip order"><div class="o-ic">${ic}</div><div>
+    <span class="o-tag">${t("Order")}</span>
     <h4>${t("Food order")} · ${t(mn)}</h4>
     ${o.items ? `<ul class="o-items">${o.items.map((x) => `<li>${x.q} × ${x.n[fi]}</li>`).join("")}</ul>` : ""}
     ${where ? `<p>${where}</p>` : ""}

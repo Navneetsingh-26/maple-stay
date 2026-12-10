@@ -827,3 +827,5 @@ body:has(.modal.open) .book-bar,body:has(.modal.open) .to-top,body:has(.drawer.o
   .mobile-only{display:inline-flex;background:var(--alt);border-color:var(--line);color:var(--ink);width:100%;justify-content:center}
   .nav-links>a{font-size:1.05rem}
 }
+.o-tag{display:inline-block;background:var(--red);color:#fff;font:700 .68rem/1 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;margin-bottom:6px}
+.o-tag.res{background:#2f6f4f}

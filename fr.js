@@ -318,4 +318,5 @@ const FR = {
   "No orders yet. Order food or reserve a table and it will show up here.": "Aucune commande pour l’instant. Commandez un repas ou réservez une table et ils apparaîtront ici.",
   /* ---- merged Stays & Orders button ---- */
   "Stays & Orders": "Séjours et commandes", "Stays": "Séjours", "View my stays": "Voir mes séjours",
+  "Order": "Commande", "Reservation": "Réservation",
 };
