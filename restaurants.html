@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurant & Café — Maple & Stay</title>
+  <meta name="description" content="Breakfast, brunch, lunch, dinner, café treats and drinks. Canadian favourites and food from around the world at Maple & Stay Kitchen." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=13" />
+</head>
+<body data-page="restaurants">
+
+<section class="page-hero" style="--bg:url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1800&q=70&auto=format&fit=crop')">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span>Restaurant</span></nav>
+    <p class="eyebrow">Maple & Stay Kitchen</p>
+    <h1>Eat well, all day</h1>
+    <p class="hero-sub">Breakfast, brunch, lunch, dinner, café treats and drinks. Canadian favourites and flavours from around the world.</p>
+    <div class="d-hero-cta"><a class="btn btn-primary btn-lg" href="#menu">See the menu</a><a class="btn btn-ghost light btn-lg" href="#reserve">Reserve a table</a></div>
+  </div>
+</section>
+
+<section class="section" id="menu">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Our menu</p>
+      <h2>Something for every hour</h2>
+      <p>Pick a meal, then narrow it down by cuisine or diet. Prices are in the currency you choose at the top.</p>
+    </div>
+
+    <div class="meal-tabs reveal" id="mealTabs" role="tablist" aria-label="Meal"></div>
+
+    <div class="menu-filters reveal">
+      <label class="menu-search"><span class="sr-only">Search the menu</span><input type="search" id="menuSearch" placeholder="Search dishes, e.g. salmon" /></label>
+      <div class="chips" id="cuisineChips" aria-label="Cuisine"></div>
+      <div class="chips diet" id="dietChips" aria-label="Diet"></div>
+    </div>
+
+    <p class="result-count" id="menuCount"></p>
+    <div class="menu-grid" id="menuGrid"></div>
+    <p class="empty" id="menuEmpty" hidden>No dishes match. Try another meal or clear a filter.</p>
+    <p class="fine">Please tell us about any allergies when you order. Dishes marked gluten-free are made without gluten ingredients but are prepared in a shared kitchen.</p>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Opening hours</p>
+      <h2>When we are open</h2>
+    </div>
+    <div class="hours-grid" id="hoursGrid"></div>
+  </div>
+</section>
+
+<section class="section" id="reserve">
+  <div class="container narrow">
+    <div class="section-head reveal">
+      <p class="eyebrow dark">Book a table</p>
+      <h2>Reserve your table</h2>
+      <p>Tell us when you would like to eat. This is a demo form, so no real table is held.</p>
+    </div>
+    <form class="table-form reveal" id="tableForm">
+      <div class="two"><label>Full name<input type="text" id="tName" required /></label><label>Email<input type="email" id="tEmail" required autocomplete="email" /></label></div>
+      <div class="two"><label>Date<input type="date" id="tDate" required /></label><label>Meal<select id="tMeal"></select></label></div>
+      <div class="two"><label>Time<select id="tTime"></select></label><label>Guests<select id="tGuests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label></div>
+      <label>Notes<textarea id="tNotes" rows="2" placeholder="Allergies, birthday, high chair…"></textarea></label>
+      <button class="btn btn-primary btn-lg" type="submit">Reserve table</button>
+      <p class="form-msg" id="tableMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section class="d-cta">
+  <div class="container d-cta-inner reveal">
+    <div><h2>Staying with us?</h2><p>Add a hotel to your trip and eat at the Kitchen.</p></div>
+    <a class="btn btn-light btn-lg" href="hotels.html">Browse hotels</a>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="email-config.js?v=13"></script>
+<script src="data.js?v=13"></script>
+<script src="i18n.js?v=13"></script>
+<script src="fr.js?v=13"></script>
+<script src="fr-data.js?v=13"></script>
+<script src="food.js?v=13"></script>
+<script src="common.js?v=13"></script>
+<script src="page.js?v=13"></script>
+</body>
+</html>

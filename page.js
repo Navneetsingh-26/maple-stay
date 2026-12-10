@@ -327,5 +327,77 @@ if (contactForm) contactForm.addEventListener("submit", (e) => {
   e.target.reset();
 });
 
+/* ---------- Restaurant page: menu tabs, filters, hours, table form ---------- */
+const menuGrid = $("#menuGrid");
+if (menuGrid) {
+  const fi = LANG === "fr" ? 1 : 0;
+  const DIETS = [["v", "Vegetarian", "🌿"], ["vg", "Vegan", "🌱"], ["gf", "Gluten-free", "🌾"]];
+  const f = { meal: new URLSearchParams(location.search).get("meal") || "all", cuisine: "", diet: new Set(), q: "" };
+  if (f.meal !== "all" && !MEALS.some((m) => m.id === f.meal)) f.meal = "all";
+
+  $("#mealTabs").innerHTML = [{ id: "all", icon: "🍴", name: "All day" }, ...MEALS].map((m) =>
+    `<button role="tab" class="meal-tab" data-meal="${m.id}"><span>${m.icon}</span>${t(m.name)}</button>`).join("");
+  $("#cuisineChips").innerHTML = ["", ...CUISINES].map((c) => `<button class="chip" data-c="${c}">${c ? t(c) : t("All cuisines")}</button>`).join("");
+  $("#dietChips").innerHTML = DIETS.map(([k, n, i]) => `<button class="chip" data-diet="${k}">${i} ${t(n)}</button>`).join("");
+
+  const dietBadges = (it) => it.diet.map((k) => { const d = DIETS.find((x) => x[0] === k); return `<span class="diet-tag" title="${t(d[1])}">${d[2]} ${t(d[1])}</span>`; }).join("");
+  const renderMenu = () => {
+    $$(".meal-tab").forEach((b) => { const on = b.dataset.meal === f.meal; b.classList.toggle("active", on); b.setAttribute("aria-selected", on); });
+    $$("#cuisineChips .chip").forEach((b) => b.classList.toggle("active", b.dataset.c === f.cuisine));
+    $$("#dietChips .chip").forEach((b) => b.classList.toggle("active", f.diet.has(b.dataset.diet)));
+    const q = f.q.trim().toLowerCase();
+    const list = MENU.filter((it) =>
+      (f.meal === "all" || it.meal === f.meal) && (!f.cuisine || it.cuisine === f.cuisine) &&
+      [...f.diet].every((k) => it.diet.includes(k)) &&
+      (!q || (it.n[fi] + " " + it.d[fi] + " " + it.n[0]).toLowerCase().includes(q)));
+    menuGrid.innerHTML = list.map((it, i) => `
+      <article class="dish" style="animation-delay:${Math.min(i, 12) * 35}ms">
+        <div class="dish-e" aria-hidden="true">${it.e}</div>
+        <div class="dish-body">
+          <div class="dish-top"><h3>${it.n[fi]}</h3><b>${money2(it.p)}</b></div>
+          <p>${it.d[fi]}</p>
+          <div class="dish-tags"><span class="dish-meal">${t(MEALS.find((m) => m.id === it.meal).name)}</span><span class="dish-cuisine">${t(it.cuisine)}</span>${dietBadges(it)}</div>
+        </div>
+      </article>`).join("");
+    $("#menuEmpty").hidden = list.length > 0;
+    $("#menuCount").textContent = plural(list.length, "{n} dish", "{n} dishes");
+  };
+  $("#mealTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-meal]"); if (b) { f.meal = b.dataset.meal; renderMenu(); } });
+  $("#cuisineChips").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (b) { f.cuisine = b.dataset.c; renderMenu(); } });
+  $("#dietChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-diet]"); if (!b) return;
+    f.diet.has(b.dataset.diet) ? f.diet.delete(b.dataset.diet) : f.diet.add(b.dataset.diet);
+    renderMenu();
+  });
+  $("#menuSearch").addEventListener("input", (e) => { f.q = e.target.value; renderMenu(); });
+  onCurrency.push(renderMenu);
+  renderMenu();
+
+  /* opening hours */
+  $("#hoursGrid").innerHTML = MEALS.map((m) => `
+    <button class="hour reveal" data-goto="${m.id}"><span class="hour-i">${m.icon}</span><h3>${t(m.name)}</h3><p class="hour-t">${m.hours}</p><small>${t(m.days)}</small></button>`).join("");
+  $("#hoursGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-goto]"); if (!b) return;
+    f.meal = b.dataset.goto; renderMenu(); $("#menu").scrollIntoView({ behavior: "smooth" });
+  });
+
+  /* table reservation (demo) */
+  const tDate = $("#tDate");
+  tDate.min = iso(today); tDate.value = iso(addDays(today, 1));
+  $("#tMeal").innerHTML = MEALS.filter((m) => ["breakfast", "brunch", "lunch", "dinner"].includes(m.id)).map((m) => `<option value="${m.id}">${t(m.name)}</option>`).join("");
+  const SLOTS = { breakfast: ["7:00", "7:30", "8:00", "8:30", "9:00", "9:30", "10:00"], brunch: ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00"], lunch: ["11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30"], dinner: ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00"] };
+  const fillSlots = () => { $("#tTime").innerHTML = SLOTS[$("#tMeal").value].map((s) => `<option>${s}</option>`).join(""); };
+  $("#tMeal").addEventListener("change", fillSlots); fillSlots();
+  $("#tableForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const d = new Date(tDate.value + "T12:00");
+    if ($("#tMeal").value === "brunch" && ![0, 6].includes(d.getDay())) { $("#tableMsg").textContent = t("Brunch is served on Saturdays and Sundays only. Please pick a weekend date."); return; }
+    $("#tableMsg").textContent = t("✓ Thank you, {name}! Your request for {guests} on {date} at {time} has been received. (Demo: no real table is held.)", {
+      name: $("#tName").value.trim(), guests: plural(+$("#tGuests").value, "{n} guest", "{n} guests"), date: fmtDate(tDate.value), time: $("#tTime").value,
+    });
+    e.target.reset(); tDate.value = iso(addDays(today, 1)); fillSlots();
+  });
+}
+
 /* ---------- Finish ---------- */
 reveal();

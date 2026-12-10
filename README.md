@@ -9,7 +9,7 @@ A responsive, multi-page hotel booking website for Canada (demo). Plain HTML, CS
 | Destinations | `destinations.html` |
 | Destination guide (one per city) | `destination.html?d=banff` |
 | Hotels | `hotels.html` |
-| Experiences | `experiences.html` |
+| Restaurant & café | `restaurants.html` (menu data in `food.js`) |
 | Videos | `videos.html` |
 | Deals | `deals.html` |
 | Contact & FAQ | `contact.html` |

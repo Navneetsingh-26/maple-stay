@@ -2,7 +2,7 @@
    Needs (loaded before): email-config.js, data.js, i18n.js, fr.js, fr-data.js
    Provides: header + footer + booking window + My Trips / Saved drawer,
              currency + language switch, hotel cards, booking emails, helpers.
-   Each page sets <body data-page="home|destinations|hotels|experiences|videos|deals|contact">.
+   Each page sets <body data-page="home|destinations|hotels|restaurants|videos|deals|contact">.
    All text shown to visitors goes through t("English text") so it can be shown in French.
 */
 
@@ -67,7 +67,7 @@ const PAGE = document.body.dataset.page || "home";
 const NAV_ITEMS = [
   ["destinations", "Destinations", "destinations.html"],
   ["hotels", "Hotels", "hotels.html"],
-  ["experiences", "Experiences", "experiences.html"],
+  ["restaurants", "Restaurant", "restaurants.html"],
   ["videos", "Videos", "videos.html"],
   ["deals", "Deals", "deals.html"],
   ["contact", "Contact", "contact.html"],
@@ -98,7 +98,7 @@ const footerHTML = `
       <p>Handpicked stays across Canada, from coast to coast to coast.</p>
       <p class="small">📞 1-800-555-0199 · ✉ hello@maplestay.example</p>
     </div>
-    <div><h4>Explore</h4><a href="destinations.html">Destinations</a><a href="hotels.html">Hotels</a><a href="experiences.html">Experiences</a><a href="videos.html">Videos</a><a href="deals.html">Deals</a></div>
+    <div><h4>Explore</h4><a href="destinations.html">Destinations</a><a href="hotels.html">Hotels</a><a href="restaurants.html">Restaurant</a><a href="videos.html">Videos</a><a href="deals.html">Deals</a></div>
     <div><h4>Support</h4><a href="contact.html#faq">FAQ</a><a href="contact.html">Contact us</a><a href="#" data-trips>My trips</a><a href="about.html#accessibility">Accessibility</a></div>
     <div><h4>Company</h4><a href="about.html">About</a><a href="about.html#careers">Careers</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>
   </div>
