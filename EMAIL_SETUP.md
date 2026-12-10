@@ -16,31 +16,9 @@ That one template sends **both** emails (to you and to the guest). Open it and s
 
 **Content** → Edit Content → **Code Editor** → delete everything and paste:
 
-```html
-<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#14202b">
-  <h2 style="color:#c8102e">{{email_title}}</h2>
-  <p>{{email_intro}}</p>
-  <img src="{{hotel_image}}" alt="{{hotel_name}}" style="width:100%;border-radius:10px;margin:8px 0">
-  <h3 style="margin-bottom:4px">{{hotel_name}}</h3>
-  <p style="margin-top:0;color:#666">📍 {{hotel_location}}</p>
-  <table style="width:100%;border-collapse:collapse;font-size:15px">
-    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Booking reference</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{booking_ref}}</td></tr>
-    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Check-in</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{check_in}} · from 3:00 PM</td></tr>
-    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Check-out</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{check_out}} · by 11:00 AM</td></tr>
-    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Nights</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{nights}}</td></tr>
-    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Room</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{room_type}} · {{guests}} guests</td></tr>
-    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Room charges</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{subtotal}}</td></tr>
-    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Discount</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{discount}}</td></tr>
-    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>{{tax_label}}</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{tax}}</td></tr>
-    <tr><td style="padding:8px;border-bottom:1px solid #eee"><b>Provincial &amp; local levies</b></td><td style="padding:8px;border-bottom:1px solid #eee">{{levies}}</td></tr>
-    <tr><td style="padding:10px 8px;font-size:17px"><b>Total</b></td><td style="padding:10px 8px;font-size:17px"><b>{{total}}</b></td></tr>
-  </table>
-  <p><b>Cancellation policy:</b> {{cancellation}}</p>
-  <h3>Guest details</h3>
-  <p style="line-height:1.7">{{guest_name}}<br>✉ {{guest_email}}<br>☎ {{guest_phone}}<br>Special requests: {{special_requests}}</p>
-  <p style="color:#666">Maple &amp; Stay · Booked {{booked_at}}<br><a href="{{site_url}}">{{site_url}}</a></p>
-</div>
-```
+Open **[email-template.html](email-template.html)** in this folder, copy everything, and paste it into the Code Editor.
+It works for hotel bookings AND food orders, and shows the right words in English or French
+(the website builds the booking lines in the guest's language and sends them as `{{details}}`).
 
 Click **Save**. Done. The website fills in the subject, heading and greeting differently for you and for the guest.
 
