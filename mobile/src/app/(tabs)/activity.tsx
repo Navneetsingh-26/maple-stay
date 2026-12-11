@@ -18,7 +18,9 @@ export default function Activity() {
   const fi = lang === "fr" ? 1 : 0;
   const when = (at: number) => new Date(at).toLocaleString(lang === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium", timeStyle: "short" });
 
+  const open = (ref: string) => { tap(); router.push({ pathname: "/booking/[ref]", params: { ref } }); };
   const TripCard = ({ tr }: { tr: Trip }) => (
+    <Pressable onPress={() => open(tr.ref)} accessibilityRole="button" accessibilityLabel={`${tr.name} ${tr.ref}`}>
     <Card style={st.item}>
       <Image source={{ uri: img(tr.img, 300) }} style={st.thumb} contentFit="cover" />
       <View style={{ flex: 1 }}>
@@ -27,12 +29,15 @@ export default function Activity() {
         <Text style={st.line}>{fmtDate(tr.checkIn)} → {fmtDate(tr.checkOut)} · {plural(tr.nights, "{n} night", "{n} nights")}</Text>
         <Text style={st.line}>{tr.rooms} × {t(tr.room)} · {plural(tr.guests, "{n} guest", "{n} guests")}</Text>
         <Text style={st.total}>{money2(tr.totalCad)} <Text style={st.ref}>· {t("Ref {ref}", { ref: tr.ref })}</Text></Text>
+        <Text style={st.more}>{t("View details")} ›</Text>
       </View>
     </Card>
+    </Pressable>
   );
   const OrderCard = ({ o }: { o: Order }) => {
     if (o.kind === "table") {
       return (
+        <Pressable onPress={() => open(o.ref)} accessibilityRole="button" accessibilityLabel={`${t("Table reservation")} ${o.ref}`}>
         <Card style={st.item}>
           <View style={st.ico}><Text style={{ fontSize: 28 }}>🍽️</Text></View>
           <View style={{ flex: 1 }}>
@@ -41,12 +46,15 @@ export default function Activity() {
             <Text style={st.line}>{o.date ? fmtDate(o.date) : ""} · {o.time} · {plural(Number(o.guests) || 1, "{n} guest", "{n} guests")}</Text>
             <Text style={st.line}>{o.mealName ? t(o.mealName) : ""}{o.notes ? ` · ${o.notes}` : ""}</Text>
             <Text style={st.ref}>{t("Ref {ref}", { ref: o.ref })} · {when(o.at)}</Text>
+            <Text style={st.more}>{t("View details")} ›</Text>
           </View>
         </Card>
+        </Pressable>
       );
     }
     const mode = o.mode ?? "dinein";
     return (
+      <Pressable onPress={() => open(o.ref)} accessibilityRole="button" accessibilityLabel={`${t("Food order")} ${o.ref}`}>
       <Card style={st.item}>
         <View style={st.ico}><Text style={{ fontSize: 28 }}>{MODE_ICON[mode]}</Text></View>
         <View style={{ flex: 1 }}>
@@ -56,8 +64,10 @@ export default function Activity() {
           {mode === "room" ? <Text style={st.line}>{o.hotel} · {t("Room")} {o.room} · {o.time}</Text> : mode === "takeaway" ? <Text style={st.line}>{t("Pick-up time")}: {o.time}</Text> : null}
           <Text style={st.total}>{o.total != null ? money2(o.total) : ""} <Text style={st.ref}>· {t("Ref {ref}", { ref: o.ref })}</Text></Text>
           <Text style={st.ref}>{when(o.at)}</Text>
+          <Text style={st.more}>{t("View details")} ›</Text>
         </View>
       </Card>
+      </Pressable>
     );
   };
 
@@ -93,5 +103,6 @@ const st = themed(() => ({
   name: { fontSize: 17, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif, marginTop: 6 },
   line: { fontSize: 13, color: colors.ink2, marginTop: 3 },
   total: { fontSize: 15, fontWeight: "800", color: colors.ink, marginTop: 6 },
+  more: { fontSize: 13, fontWeight: "800", color: colors.red, marginTop: 8 },
   ref: { fontSize: 12, color: colors.muted, fontWeight: "500", marginTop: 3 },
 }));

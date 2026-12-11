@@ -25,6 +25,8 @@ export type Order = {
   kind: "food" | "table"; ref: string; at: number;
   mode?: "dinein" | "takeaway" | "room"; total?: number; items?: OrderItem[]; guests?: number | string; table?: string; time?: string; hotel?: string; room?: string; notes?: string;
   mealName?: string; date?: string; guestList?: { name: string; diet: string }[];
+  /** Extra details kept for the detail screen (absent on older orders). */
+  modeName?: string; sub?: number; fee?: number; tax?: number; name?: string; email?: string; phone?: string;
 };
 
 const defaultSearch = (): Search => ({ in: iso(addDays(new Date(), 14)), out: iso(addDays(new Date(), 17)), guests: 2 });

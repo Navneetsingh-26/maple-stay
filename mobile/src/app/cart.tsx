@@ -78,7 +78,7 @@ export default function Cart() {
       name: name.trim(), email: email.trim(), phone: phone.trim(), notes: notes.trim(),
       guests: mode === "dinein" ? String(guests) : undefined, time: mode === "dinein" ? undefined : time, hotel: mode === "room" ? hotel.trim() : undefined, room: mode === "room" ? room.trim() : undefined, table: mode === "dinein" && table.trim() ? table.trim() : undefined,
     };
-    addOrder({ kind: "food", ref: o.ref, at: Date.now(), mode, total, items: o.items, guests, table: o.table, time: o.time, hotel: o.hotel, room: o.room, notes: o.notes });
+    addOrder({ kind: "food", ref: o.ref, at: Date.now(), mode, modeName, total, sub, fee, tax, items: o.items, guests, table: o.table, time: o.time, hotel: o.hotel, room: o.room, notes: o.notes, name: o.name, email: o.email, phone: o.phone });
     if (notif.orders) notifyOrderPlaced(o.ref, t("Order received"), t("Your order {ref} was placed. Thank you!", { ref: o.ref }));
     let res = { owner: false, guest: false, error: "" };
     try { res = await sendFoodEmails({ t, cad, fmtDate, lang }, o); } catch (x) { res.error = String((x as Error)?.message ?? x); }

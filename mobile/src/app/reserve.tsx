@@ -62,7 +62,7 @@ export default function Reserve() {
     setBusy(true);
     const mealName = MEALS.find((m) => m.id === meal)!.name;
     const r = { ref: "TB-" + Math.random().toString(36).slice(2, 8).toUpperCase(), mealName, date, time, guests, name: name.trim(), email: email.trim(), phone: phone.trim(), notes: notes.trim(), guestList };
-    addOrder({ kind: "table", ref: r.ref, at: Date.now(), mealName, date, time, guests, notes: r.notes, guestList });
+    addOrder({ kind: "table", ref: r.ref, at: Date.now(), mealName, date, time, guests, notes: r.notes, guestList, name: r.name, email: r.email, phone: r.phone });
     if (notif.orders) notifyOrderPlaced(r.ref, t("Table reserved"), t("Your table {ref} is reserved. See you soon!", { ref: r.ref }));
     let res = { owner: false, guest: false, error: "" };
     try { res = await sendTableEmails({ t, cad, fmtDate, lang }, r); } catch (x) { res.error = String((x as Error)?.message ?? x); }
