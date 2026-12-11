@@ -21,7 +21,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: { fontSize: 11, fontWeight: "700" },
         tabBarStyle: {
-          backgroundColor: "rgba(255,255,255,0.97)",
+          backgroundColor: colors.bar,
           borderTopColor: colors.line,
           borderTopWidth: StyleSheet.hairlineWidth,
           height: 74 + insets.bottom,

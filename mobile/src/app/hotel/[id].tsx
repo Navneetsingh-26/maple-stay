@@ -5,14 +5,14 @@ import { router, useLocalSearchParams } from "expo-router";
 import React, { useState } from "react";
 import { FlatList, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, Card, Chip, IconButton, Screen, SectionHeader, Tag } from "../../components/ui";
+import { Button, Card, Chip, HeartButton, IconButton, Screen, SectionHeader, Tag } from "../../components/ui";
 import { ROOM_IMGS, getDestinations, getGuides, getHotels, getReviews, img } from "../../lib/data";
 import { useApp } from "../../store";
-import { colors, fonts, radius, space } from "../../theme";
+import { colors, fonts, radius, space, themed } from "../../theme";
 
 export default function HotelDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t, lang, money, plural } = useApp();
+  const { t, lang, money, plural, favHotels, toggleFavHotel } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [page, setPage] = useState(0);
@@ -75,6 +75,8 @@ export default function HotelDetail() {
 
       <View style={[st.back, { top: insets.top + 8 }]}><IconButton name="chevron-back" label={t("Back")} onPress={() => router.back()} /></View>
 
+      <View style={[st.fav, { top: insets.top + 8 }]}><HeartButton active={favHotels.includes(h.id)} onPress={() => toggleFavHotel(h.id)} label={t("Favorites")} style={{ width: 42, height: 42, borderRadius: 21 }} /></View>
+
       <View style={[st.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         <View>
           <Text style={st.barPrice}>{money(h.price)}</Text>
@@ -86,7 +88,7 @@ export default function HotelDetail() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   dots: { position: "absolute", bottom: 34, alignSelf: "center", flexDirection: "row", gap: 6 },
   dotI: { width: 7, height: 7, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.55)" },
   dotOn: { width: 20, backgroundColor: "#fff" },
@@ -99,8 +101,9 @@ const st = StyleSheet.create({
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   amen: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.card, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line },
   amenText: { fontSize: 13, fontWeight: "600", color: colors.ink2 },
+  fav: { position: "absolute", right: space.lg },
   back: { position: "absolute", left: space.lg },
   bar: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: space.lg, paddingTop: 12, backgroundColor: "rgba(255,255,255,0.98)", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   barPrice: { fontSize: 22, fontWeight: "800", color: colors.ink },
   barSub: { fontSize: 11, color: colors.muted, marginTop: 1 },
-});
+}));

@@ -3,10 +3,10 @@ import { router } from "expo-router";
 import React, { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Card, Empty, Tag, TopBar, tap } from "../../components/ui";
+import { Card, Empty, IconButton, Tag, TopBar, tap } from "../../components/ui";
 import { img } from "../../lib/data";
 import { useApp, type Order, type Trip } from "../../store";
-import { colors, fonts, radius, space } from "../../theme";
+import { colors, fonts, radius, space, themed } from "../../theme";
 
 const MODE_ICON = { dinein: "🍽️", takeaway: "🥡", room: "🛎️" } as const;
 const MODE_NAME = { dinein: "Dine in", takeaway: "Take away", room: "Room service" } as const;
@@ -63,7 +63,7 @@ export default function Activity() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <TopBar subtitle={t("Your history")} title={t("Stays & Orders")} />
+      <TopBar subtitle={t("Your history")} title={t("Stays & Orders")} right={<IconButton name="settings-outline" label={t("Settings")} onPress={() => router.push("/settings")} />} />
       <View style={st.seg}>
         {([["stays", `🏨 ${t("Stays")} (${trips.length})`], ["orders", `🍽️ ${t("Orders")} (${orders.length})`]] as const).map(([k, label]) => (
           <Pressable key={k} onPress={() => { tap(); setTab(k); }} style={[st.segBtn, tab === k && st.segOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}>
@@ -82,16 +82,16 @@ export default function Activity() {
   );
 }
 
-const st = StyleSheet.create({
-  seg: { flexDirection: "row", marginHorizontal: space.lg, backgroundColor: "#efe9e1", borderRadius: radius.pill, padding: 4, marginBottom: 6 },
+const st = themed(() => ({
+  seg: { flexDirection: "row", marginHorizontal: space.lg, backgroundColor: colors.seg, borderRadius: radius.pill, padding: 4, marginBottom: 6 },
   segBtn: { flex: 1, height: 40, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   segOn: { backgroundColor: colors.red },
   segText: { fontWeight: "800", fontSize: 14, color: colors.ink2 },
   item: { flexDirection: "row", gap: 12, marginBottom: 12, alignItems: "flex-start", padding: 14 },
-  thumb: { width: 84, height: 100, borderRadius: 14, backgroundColor: "#e8e3dc" },
+  thumb: { width: 84, height: 100, borderRadius: 14, backgroundColor: colors.sunken },
   ico: { width: 60, height: 60, borderRadius: 16, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center" },
   name: { fontSize: 17, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif, marginTop: 6 },
   line: { fontSize: 13, color: colors.ink2, marginTop: 3 },
   total: { fontSize: 15, fontWeight: "800", color: colors.ink, marginTop: 6 },
   ref: { fontSize: 12, color: colors.muted, fontWeight: "500", marginTop: 3 },
-});
+}));

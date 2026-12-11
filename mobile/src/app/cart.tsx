@@ -7,8 +7,9 @@ import { StepBar } from "../components/steps";
 import { Button, Card, Chip, Field, Row, Stepper } from "../components/ui";
 import { MENU } from "../lib/data";
 import { sendFoodEmails, type FoodOrder } from "../lib/email";
+import { notifyOrderPlaced } from "../lib/notify";
 import { useApp } from "../store";
-import { colors, fonts, radius, space } from "../theme";
+import { colors, fonts, radius, space, themed } from "../theme";
 
 const GST = 0.05, ROOM_FEE = 4;
 const MODES = [
@@ -20,7 +21,7 @@ const TIMES = ["As soon as possible", "In 30 minutes", "In 1 hour", "In 2 hours"
 
 export default function Cart() {
   const app = useApp();
-  const { t, lang, cart, setQty, clearCart, money2, cad, fmtDate, addOrder } = app;
+  const { t, lang, cart, setQty, clearCart, money2, cad, fmtDate, addOrder, profile, notif } = app;
   const insets = useSafeAreaInsets();
   const [mode, setMode] = useState<(typeof MODES)[number]["id"]>("dinein");
   const [guests, setGuests] = useState(2);
@@ -28,9 +29,9 @@ export default function Cart() {
   const [time, setTime] = useState(TIMES[0]);
   const [hotel, setHotel] = useState("");
   const [room, setRoom] = useState("");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  const [name, setName] = useState(profile.name);
+  const [email, setEmail] = useState(profile.email);
+  const [phone, setPhone] = useState(profile.phone);
   const [notes, setNotes] = useState("");
   const [err, setErr] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -78,6 +79,7 @@ export default function Cart() {
       guests: mode === "dinein" ? String(guests) : undefined, time: mode === "dinein" ? undefined : time, hotel: mode === "room" ? hotel.trim() : undefined, room: mode === "room" ? room.trim() : undefined, table: mode === "dinein" && table.trim() ? table.trim() : undefined,
     };
     addOrder({ kind: "food", ref: o.ref, at: Date.now(), mode, total, items: o.items, guests, table: o.table, time: o.time, hotel: o.hotel, room: o.room, notes: o.notes });
+    if (notif.orders) notifyOrderPlaced(o.ref, t("Order received"), t("Your order {ref} was placed. Thank you!", { ref: o.ref }));
     let res = { owner: false, guest: false, error: "" };
     try { res = await sendFoodEmails({ t, cad, fmtDate, lang }, o); } catch (x) { res.error = String((x as Error)?.message ?? x); }
     clearCart();
@@ -197,7 +199,7 @@ export default function Cart() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   grab: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: colors.line, marginTop: 8 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.lg, paddingTop: 14, paddingBottom: 6 },
   title: { fontSize: 26, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif },
@@ -215,5 +217,5 @@ const st = StyleSheet.create({
   inlineLabel: { fontSize: 15, fontWeight: "700", color: colors.ink },
   hr: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginVertical: 6 },
   h2: { fontSize: 20, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif, marginBottom: 14 },
-  bar: { gap: 10, position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space.lg, paddingTop: 12, backgroundColor: "rgba(255,255,255,0.98)", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, flexDirection: "row" },
-});
+  bar: { gap: 10, position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space.lg, paddingTop: 12, backgroundColor: colors.bar, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, flexDirection: "row" },
+}));

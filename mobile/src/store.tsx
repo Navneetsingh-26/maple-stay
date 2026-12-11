@@ -1,12 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform, useColorScheme } from "react-native";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import dictFr from "./data/dict-fr.json";
 import { USD_RATE } from "./config";
 import { FR_EXTRA } from "./lib/fr-extra";
 import { addDays, iso } from "./lib/pricing";
+import { applyScheme, type Scheme } from "./theme";
 
 export type Lang = "en" | "fr";
 export type Currency = "CAD" | "USD";
+export type Appearance = "system" | "light" | "dark";
+export type Profile = { name: string; email: string; phone: string };
+export type NotifPrefs = { bookings: boolean; orders: boolean; deals: boolean };
 export type Search = { in: string; out: string; guests: number };
 
 export type Trip = {
@@ -17,7 +22,7 @@ export type OrderItem = { n: [string, string]; q: number; p: number };
 export type Order = {
   kind: "food" | "table"; ref: string; at: number;
   mode?: "dinein" | "takeaway" | "room"; total?: number; items?: OrderItem[]; guests?: number | string; table?: string; time?: string; hotel?: string; room?: string; notes?: string;
-  mealName?: string; date?: string;
+  mealName?: string; date?: string; guestList?: { name: string; diet: string }[];
 };
 
 const defaultSearch = (): Search => ({ in: iso(addDays(new Date(), 14)), out: iso(addDays(new Date(), 17)), guests: 2 });
@@ -25,6 +30,11 @@ const defaultSearch = (): Search => ({ in: iso(addDays(new Date(), 14)), out: is
 type Ctx = {
   ready: boolean;
   lang: Lang; setLang: (l: Lang) => void;
+  appearance: Appearance; setAppearance: (a: Appearance) => void; scheme: Scheme;
+  profile: Profile; setProfile: (p: Partial<Profile>) => void;
+  favHotels: number[]; favDishes: string[]; toggleFavHotel: (id: number) => void; toggleFavDish: (key: string) => void;
+  notif: NotifPrefs; setNotif: (p: Partial<NotifPrefs>) => void;
+  clearHistory: () => void; resetAll: () => void;
   currency: Currency; setCurrency: (c: Currency) => void;
   t: (key: string, vars?: Record<string, string | number>, lang?: Lang) => string;
   plural: (n: number, one: string, many: string) => string;
@@ -54,10 +64,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [search, setSearchS] = useState<Search>(defaultSearch());
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [appearance, setAppearanceS] = useState<Appearance>("system");
+  const [profile, setProfileS] = useState<Profile>({ name: "", email: "", phone: "" });
+  const [favHotels, setFavHotels] = useState<number[]>([]);
+  const [favDishes, setFavDishes] = useState<string[]>([]);
+  const [notif, setNotifS] = useState<NotifPrefs>({ bookings: false, orders: false, deals: false });
+  const sys = useColorScheme();
+  const scheme: Scheme = appearance === "system" ? (sys === "dark" ? "dark" : "light") : appearance;
+  applyScheme(scheme); // synchronous so this render's styles already use the right palette
   const loaded = useRef(false);
 
   useEffect(() => {
     (async () => {
+      const [ap, pr, fh, fd, no] = await Promise.all([
+        load<Appearance>("ms_appearance", "system"), load<Profile>("ms_profile", { name: "", email: "", phone: "" }),
+        load<number[]>("ms_favh", []), load<string[]>("ms_favd", []), load<NotifPrefs>("ms_notif", { bookings: false, orders: false, deals: false }),
+      ]);
+      setAppearanceS(ap); setProfileS(pr); setFavHotels(fh); setFavDishes(fd); setNotifS(no);
       const [l, c, tr, or, se, ca] = await Promise.all([
         load<Lang>("ms_lang", "en"), load<Currency>("ms_currency", "CAD"), load<Trip[]>("ms_trips", []),
         load<Order[]>("ms_orders", []), load<Search | null>("ms_search", null), load<Record<string, number>>("ms_cart", {}),
@@ -81,6 +104,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return n;
   }), []);
   const clearCart = useCallback(() => setCart({}), []);
+  const setAppearance = useCallback((a: Appearance) => { setAppearanceS(a); save("ms_appearance", a); }, []);
+  const setProfile = useCallback((p: Partial<Profile>) => setProfileS((prev) => { const n = { ...prev, ...p }; save("ms_profile", n); return n; }), []);
+  const toggleFavHotel = useCallback((id: number) => setFavHotels((p) => { const n = p.includes(id) ? p.filter((x) => x !== id) : [id, ...p]; save("ms_favh", n); return n; }), []);
+  const toggleFavDish = useCallback((k: string) => setFavDishes((p) => { const n = p.includes(k) ? p.filter((x) => x !== k) : [k, ...p]; save("ms_favd", n); return n; }), []);
+  const setNotif = useCallback((p: Partial<NotifPrefs>) => setNotifS((prev) => { const n = { ...prev, ...p }; save("ms_notif", n); return n; }), []);
+  const clearHistory = useCallback(() => { setTrips([]); setOrders([]); save("ms_trips", []); save("ms_orders", []); }, []);
+  const resetAll = useCallback(() => {
+    AsyncStorage.multiRemove(["ms_lang", "ms_currency", "ms_trips", "ms_orders", "ms_search", "ms_cart", "ms_appearance", "ms_profile", "ms_favh", "ms_favd", "ms_notif"]).catch(() => {});
+    setLangS("en"); setCurrencyS("CAD"); setTrips([]); setOrders([]); setSearchS(defaultSearch()); setCart({});
+    setAppearanceS("system"); setProfileS({ name: "", email: "", phone: "" }); setFavHotels([]); setFavDishes([]); setNotifS({ bookings: false, orders: false, deals: false });
+  }, []);
 
   const value = useMemo<Ctx>(() => {
     const t: Ctx["t"] = (key, vars, l = lang) => {
@@ -104,10 +138,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       try { return new Date(s + "T12:00").toLocaleDateString(loc(l), { month: "short", day: "numeric", year: "numeric" }); } catch { return s; }
     };
     return {
+      appearance, setAppearance, scheme, profile, setProfile, favHotels, favDishes, toggleFavHotel, toggleFavDish, notif, setNotif, clearHistory, resetAll,
       ready, lang, setLang, currency, setCurrency, t, plural, money: fmt(currency, 0), money2: fmt(currency), cad, fmtDate,
       trips, addTrip, orders, addOrder, search, setSearch, cart, setQty, clearCart,
     };
-  }, [ready, lang, currency, trips, orders, search, cart, setLang, setCurrency, addTrip, addOrder, setSearch, setQty, clearCart]);
+  }, [appearance, scheme, profile, favHotels, favDishes, notif, setAppearance, setProfile, toggleFavHotel, toggleFavDish, setNotif, clearHistory, resetAll, ready, lang, currency, trips, orders, search, cart, setLang, setCurrency, addTrip, addOrder, setSearch, setQty, clearCart]);
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }

@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Card, Row } from "../components/ui";
 import { useApp } from "../store";
-import { colors, fonts, space } from "../theme";
+import { colors, fonts, space, themed } from "../theme";
 
 /** Confirmation screen for hotel bookings, food orders and table reservations. */
 export default function Done() {
@@ -44,7 +44,7 @@ export default function Done() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   check: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.green, alignItems: "center", justifyContent: "center", alignSelf: "center" },
   h1: { fontSize: 30, fontWeight: "800", textAlign: "center", color: colors.ink, fontFamily: fonts.serif, marginTop: 20 },
   sub: { textAlign: "center", color: colors.muted, marginTop: 6, fontSize: 15 },
@@ -54,4 +54,4 @@ const st = StyleSheet.create({
   mail: { flexDirection: "row", gap: 10, alignItems: "flex-start", padding: 14, borderRadius: 16, marginTop: space.lg },
   mailText: { flex: 1, fontSize: 13, lineHeight: 19, fontWeight: "600" },
   bar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space.lg, paddingTop: 12, backgroundColor: "rgba(255,255,255,0.98)", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, flexDirection: "row" },
-});
+}));

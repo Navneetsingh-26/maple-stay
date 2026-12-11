@@ -8,21 +8,22 @@ import { Button, Card, Chip, Field, Row, Stepper } from "../../components/ui";
 import { getDestinations, getHotels } from "../../lib/data";
 import { sendBookingEmails } from "../../lib/email";
 import { PROMOS, ROOM_TYPES, quote } from "../../lib/pricing";
+import { scheduleBookingReminder } from "../../lib/notify";
 import { useApp, type Trip } from "../../store";
-import { colors, fonts, radius, space } from "../../theme";
+import { colors, fonts, radius, space, themed } from "../../theme";
 
 export default function Book() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const app = useApp();
-  const { t, lang, search, setSearch, money, money2, cad, fmtDate, plural, addTrip } = app;
+  const { t, lang, search, setSearch, money, money2, cad, fmtDate, plural, addTrip, profile, notif } = app;
   const insets = useSafeAreaInsets();
   const h = getHotels(lang).find((x) => String(x.id) === id);
   const [roomIdx, setRoomIdx] = useState(0);
   const [rooms, setRooms] = useState(1);
   const [promo, setPromo] = useState("");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  const [name, setName] = useState(profile.name);
+  const [email, setEmail] = useState(profile.email);
+  const [phone, setPhone] = useState(profile.phone);
   const [notes, setNotes] = useState("");
   const [err, setErr] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -62,6 +63,7 @@ export default function Book() {
       guest: name.trim(), email: email.trim(), phone: phone.trim(), notes: notes.trim(), at: Date.now(),
     };
     addTrip(trip);
+    if (notif.bookings) scheduleBookingReminder(trip, t("Your stay is tomorrow"), t("{hotel} — check-in is tomorrow. Safe travels!", { hotel: h.name }));
     let res = { owner: false, guest: false, error: "" };
     try { res = await sendBookingEmails({ t, cad, fmtDate, lang }, trip, h, d, q); } catch (x) { res.error = String((x as Error)?.message ?? x); }
     setBusy(false);
@@ -147,7 +149,7 @@ export default function Book() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   grab: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: colors.line, marginTop: 8 },
   head: { flexDirection: "row", alignItems: "center", paddingHorizontal: space.lg, paddingTop: 14, paddingBottom: 6 },
   title: { fontSize: 24, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif },
@@ -161,5 +163,5 @@ const st = StyleSheet.create({
   fine: { fontSize: 12, color: colors.muted, textAlign: "center", marginTop: 14 },
   h2: { fontSize: 20, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif, marginBottom: 14 },
   fine2: { fontSize: 12, color: colors.muted, marginTop: 10 },
-  bar: { gap: 10, position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space.lg, paddingTop: 12, backgroundColor: "rgba(255,255,255,0.98)", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, flexDirection: "row" },
-});
+  bar: { gap: 10, position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space.lg, paddingTop: 12, backgroundColor: colors.bar, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, flexDirection: "row" },
+}));

@@ -117,14 +117,14 @@ export async function sendFoodEmails(f: Fmt, o: FoodOrder): Promise<SendResult> 
   );
 }
 
-export type TableBooking = { ref: string; mealName: string; date: string; time: string; guests: number; name: string; email: string; phone: string; notes: string };
+export type TableBooking = { ref: string; mealName: string; date: string; time: string; guests: number; name: string; email: string; phone: string; notes: string; guestList?: { name: string; diet: string }[] };
 export async function sendTableEmails(f: Fmt, r: TableBooking): Promise<SendResult> {
   const mk = (lang: Lang): Params => {
     const T = (k: string, v?: Record<string, string | number>) => f.t(k, v, lang);
     const dash = "—";
     const details = [
       `${T("Reservation reference")}: ${r.ref}`, `${T("Meal")}: ${T(r.mealName)}`, `${T("Date")}: ${f.fmtDate(r.date, lang)}`, `${T("Time")}: ${r.time}`,
-      `${T("Guests")}: ${r.guests}`, ``, `${T("Guest")}: ${r.name}`, `${T("Email")}: ${r.email}`, `${T("Phone")}: ${r.phone || dash}`, `${T("Special requests")}: ${r.notes || T("None")}`,
+      `${T("Guests")}: ${r.guests}`, ...(r.guestList && r.guestList.length > 1 ? r.guestList.map((g, i) => `  ${i + 1}. ${g.name}${g.diet ? ` (${g.diet})` : ""}`) : []), ``, `${T("Guest")}: ${r.name}`, `${T("Email")}: ${r.email}`, `${T("Phone")}: ${r.phone || dash}`, `${T("Special requests")}: ${r.notes || T("None")}`,
     ].join("\n");
     return {
       booking_ref: r.ref, hotel_name: `${T("Maple & Stay Kitchen")} — ${T("Table reservation")}`, hotel_location: T("Hotel lobby"),

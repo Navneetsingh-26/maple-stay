@@ -8,7 +8,7 @@ import { Screen, SectionHeader, TopBar, tap } from "../../components/ui";
 import { getHotels } from "../../lib/data";
 import { PROMOS } from "../../lib/pricing";
 import { useApp } from "../../store";
-import { colors, fonts, radius, space } from "../../theme";
+import { colors, fonts, radius, space, themed } from "../../theme";
 
 const COPY = { SNOW25: ["❄️", "Winter Escape", "Save 25% on stays of 3 nights or more."], WELCOME10: ["🍁", "Welcome offer", "10% off your first booking, any length."] } as const;
 
@@ -47,11 +47,11 @@ export default function Deals() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   deal: { borderRadius: radius.lg, padding: 22, overflow: "hidden" },
   title: { color: "#fff", fontSize: 26, fontWeight: "800", fontFamily: fonts.serif, marginTop: 6 },
   text: { color: "rgba(255,255,255,0.9)", fontSize: 14, marginTop: 6, lineHeight: 20 },
   code: { marginTop: 16, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "rgba(255,255,255,0.22)", paddingHorizontal: 16, height: 42, borderRadius: radius.pill },
   codeText: { color: "#fff", fontWeight: "800", letterSpacing: 1.5, fontSize: 15 },
   hint: { color: "#fff", marginTop: 8, fontSize: 12, fontWeight: "600" },
-});
+}));

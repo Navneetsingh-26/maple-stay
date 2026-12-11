@@ -6,13 +6,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Chip, Empty, Stepper, TopBar, tap } from "../../components/ui";
 import { CUISINES, MEALS, MENU, type Dish } from "../../lib/data";
 import { useApp } from "../../store";
-import { colors, fonts, radius, shadow, space } from "../../theme";
+import { colors, fonts, radius, shadow, space, themed } from "../../theme";
 
 export const dishKey = (d: Dish) => d.n[0];
 const DIETS = [["v", "Vegetarian"], ["vg", "Vegan"], ["gf", "Gluten-free"]] as const;
 
 export default function Food() {
-  const { t, lang, money, money2, cart, setQty, plural } = useApp();
+  const { t, lang, money, money2, cart, setQty, plural, favDishes, toggleFavDish } = useApp();
   const insets = useSafeAreaInsets();
   const [meal, setMeal] = useState("breakfast");
   const [cuisine, setCuisine] = useState("");
@@ -40,7 +40,7 @@ export default function Food() {
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View>
-            <View style={st.search}><Ionicons name="search" size={18} color={colors.muted} /><TextInput value={q} onChangeText={setQ} placeholder={t("Search dishes")} placeholderTextColor="#a3acb5" style={st.searchInput} returnKeyType="search" clearButtonMode="while-editing" /></View>
+            <View style={st.search}><Ionicons name="search" size={18} color={colors.muted} /><TextInput value={q} onChangeText={setQ} placeholder={t("Search dishes")} placeholderTextColor={colors.placeholder} style={st.searchInput} returnKeyType="search" clearButtonMode="while-editing" /></View>
             {!q ? (
               <>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg }} contentContainerStyle={{ paddingHorizontal: space.lg }}>
@@ -64,7 +64,12 @@ export default function Food() {
             <View style={st.dish}>
               <View style={st.emoji}><Text style={{ fontSize: 34 }}>{d.e}</Text></View>
               <View style={{ flex: 1 }}>
-                <Text style={st.dName}>{d.n[fi]}</Text>
+                <View style={st.dTop}>
+                  <Text style={[st.dName, { flex: 1 }]}>{d.n[fi]}</Text>
+                  <Pressable onPress={() => { tap(); toggleFavDish(dishKey(d)); }} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("Favorites")} accessibilityState={{ selected: favDishes.includes(dishKey(d)) }}>
+                    <Ionicons name={favDishes.includes(dishKey(d)) ? "heart" : "heart-outline"} size={19} color={favDishes.includes(dishKey(d)) ? colors.red : colors.muted} />
+                  </Pressable>
+                </View>
                 <Text style={st.dDesc} numberOfLines={2}>{d.d[fi]}</Text>
                 <View style={st.dFoot}>
                   <Text style={st.dPrice}>{money2(d.p)}</Text>
@@ -90,7 +95,7 @@ export default function Food() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   reserve: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.redSoft, alignItems: "center", justifyContent: "center" },
   reserveText: { color: colors.red, fontWeight: "800", fontSize: 13 },
   search: { flexDirection: "row", alignItems: "center", gap: 8, height: 46, backgroundColor: colors.card, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, marginBottom: 12 },
@@ -98,6 +103,7 @@ const st = StyleSheet.create({
   hours: { fontSize: 13, color: colors.muted, fontWeight: "600", marginTop: 10, marginBottom: 6 },
   dish: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 12, marginBottom: 10, ...shadow },
   emoji: { width: 68, height: 68, borderRadius: 18, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center" },
+  dTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   dName: { fontSize: 16, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif },
   dDesc: { fontSize: 12, color: colors.muted, marginTop: 2, lineHeight: 17 },
   dFoot: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
@@ -108,4 +114,4 @@ const st = StyleSheet.create({
   cartCount: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.red, alignItems: "center", justifyContent: "center" },
   cartCountText: { color: "#fff", fontWeight: "800" },
   cartText: { color: "#fff", fontWeight: "800", fontSize: 16, paddingHorizontal: 8 },
-});
+}));

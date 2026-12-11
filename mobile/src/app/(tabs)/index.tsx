@@ -10,7 +10,7 @@ import { Card, Screen, SectionHeader, tap } from "../../components/ui";
 import { getDestinations, getHotels, getReviews, img } from "../../lib/data";
 import { addDays, nightsBetween } from "../../lib/pricing";
 import { useApp } from "../../store";
-import { colors, fonts, radius, space } from "../../theme";
+import { colors, fonts, radius, space, themed } from "../../theme";
 
 export default function Home() {
   const { t, lang, search, fmtDate, plural, trips } = useApp();
@@ -89,7 +89,7 @@ export default function Home() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   heroTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: space.lg },
   logo: { color: "#fff", fontSize: 24, fontWeight: "800", fontFamily: fonts.serif },
   heroText: { position: "absolute", left: space.lg, right: space.lg, bottom: 54 },
@@ -109,4 +109,4 @@ const st = StyleSheet.create({
   promoCode: { color: "#fff", marginTop: 12, fontWeight: "800", backgroundColor: "rgba(255,255,255,0.2)", alignSelf: "flex-start", paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, overflow: "hidden" },
   reviewText: { fontSize: 14, lineHeight: 21, color: colors.ink2, marginTop: 8, fontStyle: "italic" },
   reviewName: { marginTop: 10, fontWeight: "800", color: colors.ink, fontSize: 13 },
-});
+}));

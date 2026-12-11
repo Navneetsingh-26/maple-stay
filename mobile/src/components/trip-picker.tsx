@@ -3,7 +3,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { addDays, iso, nightsBetween } from "../lib/pricing";
 import { useApp } from "../store";
-import { colors, radius } from "../theme";
+import { colors, radius, themed } from "../theme";
 import { Stepper, tap } from "./ui";
 
 /** Check-in date, number of nights and guests — big, thumb-friendly controls (no web-style date inputs). */
@@ -50,7 +50,7 @@ export function TripPicker({ checkIn, checkOut, guests, onChange, showGuests = t
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   box: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 16 },
   row: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 12 },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
@@ -58,4 +58,4 @@ const st = StyleSheet.create({
   value: { fontSize: 16, fontWeight: "700", color: colors.ink, marginTop: 2 },
   muted: { fontWeight: "500", color: colors.muted, fontSize: 13 },
   arrow: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
-});
+}));

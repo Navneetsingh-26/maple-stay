@@ -8,7 +8,7 @@ import { TripPicker } from "../../components/trip-picker";
 import { Chip, Empty, TopBar, tap } from "../../components/ui";
 import { getDestinations, getHotels } from "../../lib/data";
 import { useApp } from "../../store";
-import { colors, radius, space } from "../../theme";
+import { colors, radius, space, themed } from "../../theme";
 
 const SORTS = [["rec", "Recommended"], ["low", "Price: low to high"], ["high", "Price: high to low"], ["rating", "Top rated"]] as const;
 const PRICES = [0, 300, 450, 600];
@@ -79,11 +79,11 @@ export default function Hotels() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   filterBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
   dot: { position: "absolute", top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.red, alignItems: "center", justifyContent: "center" },
   dotText: { color: "#fff", fontSize: 10, fontWeight: "800" },
   panel: { marginHorizontal: space.lg, marginTop: 4, marginBottom: 6, padding: 14, backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line },
   pl: { fontSize: 11, fontWeight: "800", letterSpacing: 0.8, color: colors.muted, textTransform: "uppercase", marginTop: 8, marginBottom: 8 },
   count: { paddingHorizontal: space.lg, marginVertical: 10, color: colors.muted, fontWeight: "700", fontSize: 13 },
-});
+}));

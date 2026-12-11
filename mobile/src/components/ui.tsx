@@ -3,7 +3,7 @@ import * as Haptics from "expo-haptics";
 import React from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, fonts, radius, shadow, space } from "../theme";
+import { colors, fonts, radius, shadow, space, themed } from "../theme";
 
 export const tap = () => { if (Platform.OS !== "web") Haptics.selectionAsync().catch(() => {}); };
 
@@ -42,7 +42,7 @@ export function IconButton({ name, onPress, label, badge, dark }: { name: keyof 
 
 export function Button({ title, onPress, variant = "primary", icon, disabled, loading, style }: { title: string; onPress: () => void; variant?: "primary" | "ghost" | "dark" | "soft"; icon?: keyof typeof Ionicons.glyphMap; disabled?: boolean; loading?: boolean; style?: StyleProp<ViewStyle> }) {
   const bg = variant === "primary" ? colors.red : variant === "dark" ? colors.ink : variant === "soft" ? colors.redSoft : "transparent";
-  const fg = variant === "primary" || variant === "dark" ? "#fff" : variant === "soft" ? colors.red : colors.ink;
+  const fg = variant === "primary" ? "#fff" : variant === "dark" ? colors.onInk : variant === "soft" ? colors.red : colors.ink;
   return (
     <Pressable
       accessibilityRole="button"
@@ -59,14 +59,22 @@ export function Button({ title, onPress, variant = "primary", icon, disabled, lo
 export function Chip({ label, active, onPress, icon }: { label: string; active?: boolean; onPress: () => void; icon?: string }) {
   return (
     <Pressable onPress={() => { tap(); onPress(); }} style={[s.chip, active && { backgroundColor: colors.ink, borderColor: colors.ink }]} accessibilityRole="button" accessibilityState={{ selected: !!active }}>
-      <Text style={[s.chipText, active && { color: "#fff" }]}>{icon ? `${icon} ` : ""}{label}</Text>
+      <Text style={[s.chipText, active && { color: colors.onInk }]}>{icon ? `${icon} ` : ""}{label}</Text>
+    </Pressable>
+  );
+}
+
+export function HeartButton({ active, onPress, label, style }: { active: boolean; onPress: () => void; label: string; style?: StyleProp<ViewStyle> }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: active }} onPress={() => { tap(); onPress(); }} hitSlop={8} style={({ pressed }) => [s.heart, pressed && { opacity: 0.6 }, style]}>
+      <Ionicons name={active ? "heart" : "heart-outline"} size={20} color={active ? colors.red : colors.ink} />
     </Pressable>
   );
 }
 
 export function Tag({ label, tone = "red" }: { label: string; tone?: "red" | "green" | "blue" | "gold" | "dark" }) {
   const map = { red: colors.red, green: colors.green, blue: colors.blue, gold: colors.gold, dark: colors.ink };
-  return <View style={[s.tag, { backgroundColor: map[tone] }]}><Text style={s.tagText}>{label.toUpperCase()}</Text></View>;
+  return <View style={[s.tag, { backgroundColor: map[tone] }]}><Text style={[s.tagText, tone === "dark" && { color: colors.onInk }]}>{label.toUpperCase()}</Text></View>;
 }
 
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
@@ -96,7 +104,7 @@ export function Field({ label, error, ...rest }: TextInputProps & { label: strin
   return (
     <View style={{ marginBottom: space.md }}>
       <Text style={s.fieldLabel}>{label}</Text>
-      <TextInput placeholderTextColor="#a3acb5" style={[s.input, rest.multiline && { height: 84, textAlignVertical: "top", paddingTop: 12 }, error ? { borderColor: colors.red } : null]} {...rest} />
+      <TextInput placeholderTextColor={colors.placeholder} style={[s.input, rest.multiline && { height: 84, textAlignVertical: "top", paddingTop: 12 }, error ? { borderColor: colors.red } : null]} {...rest} />
       {error ? <Text style={s.fieldError}>{error}</Text> : null}
     </View>
   );
@@ -122,7 +130,7 @@ export function Empty({ icon, title, text, action, onAction }: { icon: keyof typ
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => ({
   topbar: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: space.lg, paddingBottom: 12, backgroundColor: colors.bg },
   topSub: { fontSize: 12, fontWeight: "700", letterSpacing: 1, color: colors.red, textTransform: "uppercase" },
   topTitle: { fontSize: 26, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif },
@@ -133,6 +141,7 @@ const s = StyleSheet.create({
   btnText: { fontSize: 16, fontWeight: "700" },
   chip: { paddingHorizontal: 16, height: 38, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center", marginRight: 8 },
   chipText: { fontSize: 14, fontWeight: "600", color: colors.ink2 },
+  heart: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.card, alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   tag: { alignSelf: "flex-start", paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.pill },
   tagText: { color: "#fff", fontSize: 10, fontWeight: "800", letterSpacing: 0.8 },
   sectionHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", paddingHorizontal: space.lg, marginTop: space.xl, marginBottom: space.md },
@@ -152,4 +161,4 @@ const s = StyleSheet.create({
   emptyIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.redSoft, alignItems: "center", justifyContent: "center", marginBottom: 16 },
   emptyTitle: { fontSize: 20, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif, textAlign: "center" },
   emptyText: { fontSize: 14, color: colors.muted, textAlign: "center", marginTop: 6, lineHeight: 20 },
-});
+}));

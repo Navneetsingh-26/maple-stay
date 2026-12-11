@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { colors, space } from "../theme";
+import { colors, space, themed } from "../theme";
 
 /** Numbered progress indicator for multi-step flows (booking, food order). */
 export function StepBar({ steps, step }: { steps: string[]; step: number }) {
@@ -22,7 +22,7 @@ export function StepBar({ steps, step }: { steps: string[]; step: number }) {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   steps: { flexDirection: "row", paddingHorizontal: space.lg, paddingTop: 12 },
   item: { flex: 1, alignItems: "center", gap: 4 },
   dot: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.line, alignItems: "center", justifyContent: "center" },
@@ -31,4 +31,4 @@ const st = StyleSheet.create({
   label: { fontSize: 11, fontWeight: "700", color: colors.muted },
   track: { height: 3, backgroundColor: colors.line, marginHorizontal: space.lg, marginTop: 10, borderRadius: 2, overflow: "hidden" },
   fill: { height: 3, backgroundColor: colors.red },
-});
+}));
