@@ -63,6 +63,7 @@ export const FR_EXTRA: Record<string, string> = {
   "Couldn’t create the receipt. Please try again.": "Impossible de créer le reçu. Veuillez réessayer.",
   "Thank you for choosing Maple & Stay.": "Merci d’avoir choisi Maple & Stay.",
   "Ordered": "Commandé",
+  "Delivery": "Livraison",
   "Stay details": "Détails du séjour",
   "Reservation details": "Détails de la réservation",
   "Order details": "Détails de la commande",
