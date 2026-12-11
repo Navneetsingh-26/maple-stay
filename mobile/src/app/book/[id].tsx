@@ -93,9 +93,19 @@ export default function Book() {
         {step === 1 ? (
           <>
             <Text style={st.h2}>{t("Choose your room")}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              {ROOM_TYPES.map((r, i) => <Chip key={r.name} label={`${t(r.name)} · ${money(h.price * r.mult)}`} active={roomIdx === i} onPress={() => setRoomIdx(i)} />)}
-            </ScrollView>
+            {ROOM_TYPES.map((r, i) => (
+              <Pressable key={r.name} onPress={() => setRoomIdx(i)} style={[st.room, roomIdx === i && st.roomOn]} accessibilityRole="radio" accessibilityState={{ selected: roomIdx === i }}>
+                <View style={[st.radio, roomIdx === i && st.radioOn]}>{roomIdx === i ? <View style={st.radioDot} /> : null}</View>
+                <View style={{ flex: 1 }}>
+                  <Text style={st.roomName}>{t(r.name)}</Text>
+                  <Text style={st.roomSub}>{t("Sleeps up to {n} guests per room", { n: r.cap })}</Text>
+                </View>
+                <View style={{ alignItems: "flex-end" }}>
+                  <Text style={st.roomPrice}>{money(h.price * r.mult)}</Text>
+                  <Text style={st.roomSub}>/ {t("night")}</Text>
+                </View>
+              </Pressable>
+            ))}
             <View style={st.inline}><Text style={st.inlineLabel}>{t("Rooms")}</Text><Stepper value={rooms} min={1} max={5} onChange={setRooms} /></View>
             <Text style={st.fine2}>{t("Sleeps up to {n} guests per room", { n: q.room.cap })}</Text>
             {err.guests ? <Text style={st.err}>{err.guests}</Text> : null}
@@ -150,6 +160,14 @@ export default function Book() {
 }
 
 const st = themed(() => ({
+  room: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, marginBottom: 10, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.card },
+  roomOn: { borderColor: colors.red, backgroundColor: colors.bg },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
+  radioOn: { borderColor: colors.red },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.red },
+  roomName: { fontSize: 16, fontWeight: "800", color: colors.ink },
+  roomSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  roomPrice: { fontSize: 17, fontWeight: "800", color: colors.ink },
   grab: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: colors.line, marginTop: 8 },
   head: { flexDirection: "row", alignItems: "center", paddingHorizontal: space.lg, paddingTop: 14, paddingBottom: 6 },
   title: { fontSize: 24, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif },
