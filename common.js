@@ -98,7 +98,6 @@ const NAV_ITEMS = [
   ["home", "Home", "index.html"],
   ["hotels", "Hotels", "hotels.html"],
   ["restaurants", "Restaurant", "restaurants.html"],
-  ["videos", "Videos", "videos.html"],
   ["about", "About", "about.html"],
   ["contact", "Contact", "contact.html"],
 ];
@@ -134,7 +133,7 @@ const footerHTML = `
         <li><span>📍</span><address>123 Maple Street, Toronto, ON M5V 2T6, Canada</address></li>
       </ul>
     </div>
-    <div><h4>Explore</h4><a href="destinations.html">Destinations</a><a href="hotels.html">Hotels</a><a href="restaurants.html">Restaurant</a><a href="videos.html">Videos</a><a href="deals.html">Deals</a></div>
+    <div><h4>Explore</h4><a href="destinations.html">Destinations</a><a href="hotels.html">Hotels</a><a href="restaurants.html">Restaurant</a><a href="deals.html">Deals</a></div>
     <div><h4>Support</h4><a href="contact.html#faq">FAQ</a><a href="contact.html">Contact us</a><a href="#" data-trips>Stays & Orders</a><a href="about.html#accessibility">Accessibility</a><a href="#" data-install hidden>Install app</a></div>
     <div><h4>Company</h4><a href="about.html">About</a><a href="about.html#careers">Careers</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>
   </div>
