@@ -64,7 +64,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [search, setSearchS] = useState<Search>(defaultSearch());
   const [cart, setCart] = useState<Record<string, number>>({});
-  const [appearance, setAppearanceS] = useState<Appearance>("system");
+  const [appearance, setAppearanceS] = useState<Appearance>("light");
   const [profile, setProfileS] = useState<Profile>({ name: "", email: "", phone: "" });
   const [favHotels, setFavHotels] = useState<number[]>([]);
   const [favDishes, setFavDishes] = useState<string[]>([]);
@@ -77,7 +77,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     (async () => {
       const [ap, pr, fh, fd, no] = await Promise.all([
-        load<Appearance>("ms_appearance", "system"), load<Profile>("ms_profile", { name: "", email: "", phone: "" }),
+        load<Appearance>("ms_appearance", "light"), load<Profile>("ms_profile", { name: "", email: "", phone: "" }),
         load<number[]>("ms_favh", []), load<string[]>("ms_favd", []), load<NotifPrefs>("ms_notif", { bookings: false, orders: false }),
       ]);
       setAppearanceS(ap); setProfileS(pr); setFavHotels(fh); setFavDishes(fd); setNotifS(no);
@@ -113,7 +113,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const resetAll = useCallback(() => {
     AsyncStorage.multiRemove(["ms_lang", "ms_currency", "ms_trips", "ms_orders", "ms_search", "ms_cart", "ms_appearance", "ms_profile", "ms_favh", "ms_favd", "ms_notif"]).catch(() => {});
     setLangS("en"); setCurrencyS("CAD"); setTrips([]); setOrders([]); setSearchS(defaultSearch()); setCart({});
-    setAppearanceS("system"); setProfileS({ name: "", email: "", phone: "" }); setFavHotels([]); setFavDishes([]); setNotifS({ bookings: false, orders: false });
+    setAppearanceS("light"); setProfileS({ name: "", email: "", phone: "" }); setFavHotels([]); setFavDishes([]); setNotifS({ bookings: false, orders: false });
   }, []);
 
   const value = useMemo<Ctx>(() => {
