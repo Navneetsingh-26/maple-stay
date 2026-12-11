@@ -69,6 +69,7 @@ export default function Book() {
       ref: "MS-" + Math.random().toString(36).slice(2, 8).toUpperCase(), hotelId: h.id, name: h.name, img: h.img, dest: h.dest,
       checkIn: search.in, checkOut: search.out, nights: q.nights, guests: search.guests, room: q.room.name, rooms, totalCad: q.total, cancel: h.cancel,
       guest: name.trim(), email: email.trim(), phone: phone.trim(), notes: notes.trim(), at: Date.now(),
+      price: { nightly: q.nightly, sub: q.sub, discount: q.promoOk ? q.discount : 0, code: q.promoOk ? q.code : "", gst: q.gst, levy: q.levy, taxLabel: `${d.hst ? "HST" : "GST"} (${(d.gst * 100).toFixed(0)}%)` },
       others: extra.map((g) => ({ name: g.name.trim(), email: g.email.trim(), phone: g.phone.trim() })),
     };
     addTrip(trip);

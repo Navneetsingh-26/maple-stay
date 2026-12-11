@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ReceiptButton } from "../components/ReceiptButton";
 import { Button, Card, Row } from "../components/ui";
 import { useApp } from "../store";
 import { colors, fonts, space, themed } from "../theme";
@@ -28,6 +29,8 @@ export default function Done() {
           {lines.length ? <View style={{ marginTop: 8 }}>{lines.map((l, i) => <Text key={i} style={st.item}>{l}</Text>)}</View> : null}
           {p.total ? <View style={{ marginTop: 10 }}><Row label={t("Total")} value={p.total} bold /></View> : null}
         </Card>
+
+        {p.ref ? <ReceiptButton refId={String(p.ref)} variant="primary" style={{ marginTop: space.lg }} /> : null}
 
         <View style={[st.mail, p.mail === "ok" ? { backgroundColor: colors.greenSoft } : { backgroundColor: "#fff4e5" }]}>
           <Ionicons name={p.mail === "ok" ? "mail" : "alert-circle"} size={22} color={p.mail === "ok" ? colors.green : "#b26a00"} />

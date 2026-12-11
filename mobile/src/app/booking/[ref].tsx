@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ReceiptButton } from "../../components/ReceiptButton";
 import { Button, Card, Row, Tag, tap } from "../../components/ui";
 import { getDestinations, getHotels, img } from "../../lib/data";
 import { useApp, type Order, type Trip } from "../../store";
@@ -31,15 +32,16 @@ export default function BookingDetails() {
         {trip ? <StayView tr={trip} /> : order ? <OrderView o={order} /> : (
           <Text style={st.muted}>{t("We couldn’t find this booking.")}</Text>
         )}
+        {trip || order ? <ReceiptButton refId={String(ref)} variant="primary" style={{ marginTop: space.md }} /> : null}
       </ScrollView>
     </View>
   );
 }
 
-function When({ at }: { at: number }) {
+function When({ at, label }: { at: number; label?: string }) {
   const { t, lang } = useApp();
   const s = new Date(at).toLocaleString(lang === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium", timeStyle: "short" });
-  return <Row label={t("Booked on")} value={s} />;
+  return <Row label={label ?? t("Booked on")} value={s} />;
 }
 
 function Contact({ name, email, phone }: { name?: string; email?: string; phone?: string }) {
@@ -178,7 +180,7 @@ function OrderView({ o }: { o: Order }) {
         {mode === "takeaway" && o.time ? <Row label={t("Pick-up time")} value={o.time} /> : null}
         {mode === "room" ? <Row label={t("Delivery")} value={`${o.hotel ?? ""} · ${t("Room")} ${o.room ?? ""}`} /> : null}
         {mode === "room" && o.time ? <Row label={t("Time")} value={o.time} /> : null}
-        <When at={o.at} />
+        <When at={o.at} label={t("Ordered on")} />
       </Card>
 
       <Contact name={o.name} email={o.email} phone={o.phone} />

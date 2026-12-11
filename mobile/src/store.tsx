@@ -19,6 +19,8 @@ export type Trip = {
   guests: number; room: string; rooms: number; totalCad: number; cancel: boolean; guest: string; email: string; phone: string; notes: string; at: number;
   /** Additional guests beyond the primary booker (optional; older trips don't have it). */
   others?: { name: string; email: string; phone: string }[];
+  /** Price breakdown for receipts (absent on older trips). */
+  price?: { nightly: number; sub: number; discount: number; code: string; gst: number; levy: number; taxLabel: string };
 };
 export type OrderItem = { n: [string, string]; q: number; p: number };
 export type Order = {
