@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { DialogHost } from "../components/DialogHost";
 import { AppProvider, useApp } from "../store";
 import { colors } from "../theme";
 
@@ -30,6 +31,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AppProvider>
         <Routes />
+        <DialogHost />
       </AppProvider>
     </SafeAreaProvider>
   );
