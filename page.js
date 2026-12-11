@@ -90,7 +90,7 @@ if (destGrid) {
 /* ---------- Featured hotels on home / deals page ---------- */
 const featHotels = $("#featHotels");
 if (featHotels) {
-  mountHotelGrid(featHotels, () => [...HOTELS].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews).slice(0, 4))();
+  mountHotelGrid(featHotels, () => [...HOTELS].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews).slice(0, 6))();
 }
 const dealHotels = $("#dealHotels");
 if (dealHotels) {
