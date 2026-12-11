@@ -99,7 +99,7 @@ const NAV_ITEMS = [
   ["hotels", "Hotels", "hotels.html"],
   ["restaurants", "Restaurant", "restaurants.html"],
   ["videos", "Videos", "videos.html"],
-  ["deals", "Deals", "deals.html"],
+  ["about", "About", "about.html"],
   ["contact", "Contact", "contact.html"],
 ];
 
@@ -227,7 +227,7 @@ const widgetsHTML = `
     ["home", "index.html", "Home", "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"],
     ["hotels", "hotels.html", "Hotels", "M3 19V6M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-7v5M7.5 12.2a1.4 1.4 0 1 0 .01 0"],
     ["restaurants", "restaurants.html", "Restaurant", "M7 3v7M4 3v4a3 3 0 0 0 6 0V3M7 10v11M17 3c-2.2 1.8-3 4-3 7h3v11"],
-    ["deals", "deals.html", "Deals", "M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"],
+    ["about", "about.html", "About", "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 7.5h.01"],
   ].map(([id, href, label, d]) => `<a href="${href}" class="${PAGE === id ? "on" : ""}" ${PAGE === id ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${label}</span></a>`).join("")}
   <button data-activity><i><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 7h14a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm4-3h6a1 1 0 0 1 1 1v2H8V5a1 1 0 0 1 1-1z"/></svg><b class="badge activity-count">0</b></i><span>Stays &amp; Orders</span></button>
 </nav>
