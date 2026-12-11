@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React from "react";
-import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Card, Chip, Field, TopBar } from "../../components/ui";
+import { showAlert } from "../../lib/dialog";
 import { cancelAllReminders, ensurePermission } from "../../lib/notify";
 import { useApp, type Appearance } from "../../store";
 import { colors, fonts, space, themed } from "../../theme";
@@ -44,16 +45,18 @@ export default function Settings() {
 
   const toggle = async (k: "bookings" | "orders", on: boolean) => {
     if (on && !(await ensurePermission())) {
-      Alert.alert(t("Notifications are off"), Platform.OS === "web" ? t("Notifications aren't available in the web demo.") : t("Allow notifications for this app in your device settings to turn this on."));
+      showAlert(t("Notifications are off"), Platform.OS === "web" ? t("Notifications aren't available in the web demo.") : t("Allow notifications for this app in your device settings to turn this on."));
       return;
     }
     setNotif({ [k]: on });
   };
   const share = () => Share.share({ message: `${t("Check out Maple & Stay — hotels and dining across Canada.")} ${SITE}` }).catch(() => {});
-  const confirmClear = () => Alert.alert(t("Clear history?"), t("This removes all stays and orders saved on this device."), [
+  const confirmClear = () => trips.length + orders.length === 0
+    ? showAlert(t("No history"), t("You have no stays or orders to clear yet."))
+    : showAlert(t("Clear history?"), t("This removes all stays and orders saved on this device."), [
     { text: t("Cancel"), style: "cancel" }, { text: t("Clear"), style: "destructive", onPress: () => { clearHistory(); cancelAllReminders(); } },
   ]);
-  const confirmReset = () => Alert.alert(t("Reset app data?"), t("This clears your profile, favorites, history and preferences on this device."), [
+  const confirmReset = () => showAlert(t("Reset app data?"), t("This clears your profile, favorites, history and preferences on this device."), [
     { text: t("Cancel"), style: "cancel" }, { text: t("Reset"), style: "destructive", onPress: () => { resetAll(); cancelAllReminders(); } },
   ]);
   const modes: [Appearance, string][] = [["system", t("System")], ["light", t("Light")], ["dark", t("Dark")]];

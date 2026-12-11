@@ -54,6 +54,8 @@ export const FR_EXTRA: Record<string, string> = {
   "Details": "Coordonnées",
   "Review": "Récapitulatif",
   "Next": "Suivant",
+  "No history": "Aucun historique",
+  "You have no stays or orders to clear yet.": "Vous n’avez encore aucun séjour ni aucune commande à effacer.",
   "Save profile": "Enregistrer le profil",
   "Profile saved": "Profil enregistré",
   "{n} stay": "{n} séjour",
