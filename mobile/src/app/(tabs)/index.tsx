@@ -6,7 +6,7 @@ import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DestinationCard, HotelCard } from "../../components/cards";
-import { Card, IconButton, Screen, SectionHeader, tap } from "../../components/ui";
+import { Card, Screen, SectionHeader, tap } from "../../components/ui";
 import { getDestinations, getHotels, getReviews, img } from "../../lib/data";
 import { addDays, nightsBetween } from "../../lib/pricing";
 import { useApp } from "../../store";
@@ -26,7 +26,6 @@ export default function Home() {
         <LinearGradient colors={["rgba(0,0,0,0.45)", "rgba(0,0,0,0.15)", "rgba(0,0,0,0.75)"]} style={StyleSheet.absoluteFill} />
         <View style={[st.heroTop, { paddingTop: insets.top + 8 }]}>
           <Text style={st.logo}>🍁 Maple<Text style={{ color: "#ff6b81" }}>&</Text>Stay</Text>
-          <IconButton name="settings-outline" label={t("Settings")} onPress={() => router.push("/settings")} dark />
         </View>
         <View style={st.heroText}>
           <Text style={st.kicker}>{t("From the Rockies to the Atlantic")}</Text>
