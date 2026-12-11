@@ -1,8 +1,8 @@
-import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StepBar } from "../../components/steps";
 import { TripPicker } from "../../components/trip-picker";
 import { Button, Card, Chip, Field, Row, Stepper } from "../../components/ui";
 import { getDestinations, getHotels } from "../../lib/data";
@@ -78,17 +78,7 @@ export default function Book() {
         </View>
         <Pressable onPress={() => router.back()} hitSlop={10}><Text style={st.close}>{t("Close")}</Text></Pressable>
       </View>
-      <View style={st.steps}>
-        {STEPS.map((label, i) => (
-          <View key={label} style={st.stepItem}>
-            <View style={[st.dot, i <= step && st.dotOn]}>
-              {i < step ? <Ionicons name="checkmark" size={14} color="#fff" /> : <Text style={[st.dotNum, i <= step && { color: "#fff" }]}>{i + 1}</Text>}
-            </View>
-            <Text style={[st.stepLabel, i === step && { color: colors.ink }]} numberOfLines={1}>{label}</Text>
-          </View>
-        ))}
-      </View>
-      <View style={st.track}><View style={[st.fill, { width: `${((step + 1) / STEPS.length) * 100}%` }]} /></View>
+      <StepBar steps={STEPS} step={step} />
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: 140 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {step === 0 ? (
           <>
@@ -169,14 +159,6 @@ const st = StyleSheet.create({
   err: { color: colors.red, fontSize: 12, marginTop: 6 },
   hr: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginVertical: 6 },
   fine: { fontSize: 12, color: colors.muted, textAlign: "center", marginTop: 14 },
-  steps: { flexDirection: "row", paddingHorizontal: space.lg, paddingTop: 12 },
-  stepItem: { flex: 1, alignItems: "center", gap: 4 },
-  dot: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.line, alignItems: "center", justifyContent: "center" },
-  dotOn: { backgroundColor: colors.red },
-  dotNum: { fontSize: 12, fontWeight: "800", color: colors.muted },
-  stepLabel: { fontSize: 11, fontWeight: "700", color: colors.muted },
-  track: { height: 3, backgroundColor: colors.line, marginHorizontal: space.lg, marginTop: 10, borderRadius: 2, overflow: "hidden" },
-  fill: { height: 3, backgroundColor: colors.red },
   h2: { fontSize: 20, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif, marginBottom: 14 },
   fine2: { fontSize: 12, color: colors.muted, marginTop: 10 },
   bar: { gap: 10, position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space.lg, paddingTop: 12, backgroundColor: "rgba(255,255,255,0.98)", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, flexDirection: "row" },
