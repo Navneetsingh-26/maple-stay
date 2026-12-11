@@ -81,10 +81,11 @@ const headerHTML = `
     <nav class="nav-links" id="navLinks" aria-label="Main">
       ${NAV_ITEMS.map(([id, label, href]) => `<a href="${href}" class="${PAGE === id ? "active" : ""}" ${PAGE === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
       <button class="activity-btn mobile-only" data-activity><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 7h14a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm4-3h6a1 1 0 0 1 1 1v2H8V5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Stays & Orders</span> <b class="badge activity-count">0</b></button>
+      <div class="menu-lang mobile-only"><span>🌐 Language</span><button class="lang-btn" aria-label="${LANG === "fr" ? "Switch to English" : "Passer au français"}"><span class="${LANG === "en" ? "on" : ""}">EN</span><span class="${LANG === "fr" ? "on" : ""}">FR</span></button></div>
     </nav>
     <div class="nav-right">
       <button class="activity-btn desktop-only" id="openActivity" data-activity aria-label="Stays & Orders" title="Stays & Orders"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 7h14a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm4-3h6a1 1 0 0 1 1 1v2H8V5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Stays & Orders</span> <b class="badge activity-count">0</b></button>
-      <button class="lang-btn" id="langBtn" aria-label="${LANG === "fr" ? "Switch to English" : "Passer au français"}" title="${LANG === "fr" ? "English" : "Français"}"><span class="${LANG === "en" ? "on" : ""}">EN</span><span class="${LANG === "fr" ? "on" : ""}">FR</span></button>
+      <button class="lang-btn desktop-only" id="langBtn" aria-label="${LANG === "fr" ? "Switch to English" : "Passer au français"}" title="${LANG === "fr" ? "English" : "Français"}"><span class="${LANG === "en" ? "on" : ""}">EN</span><span class="${LANG === "fr" ? "on" : ""}">FR</span></button>
       <select id="currency" aria-label="Currency"><option value="CAD">CAD $</option><option value="USD">USD $</option></select>
       <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
     </div>
@@ -187,7 +188,7 @@ document.body.insertAdjacentHTML("afterbegin", headerHTML);
 document.body.insertAdjacentHTML("beforeend", footerHTML + modalHTML + drawerHTML + widgetsHTML);
 translateDOM(); // French: translate everything written above and in the page's HTML
 
-$("#langBtn").addEventListener("click", switchLanguage);
+$$(".lang-btn").forEach((b) => b.addEventListener("click", switchLanguage));
 $$("[data-cfclose]").forEach((el) => el.addEventListener("click", () => closeConfirm()));
 
 /* ===== Back-to-top, mobile "Book now" bar, privacy notice ===== */

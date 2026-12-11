@@ -320,4 +320,5 @@ const FR = {
   "Stays & Orders": "Séjours et commandes", "Stays": "Séjours", "View my stays": "Voir mes séjours",
   "Order": "Commande", "Reservation": "Réservation",
   "Booked": "Réservé",
+  "🌐 Language": "🌐 Langue",
 };

@@ -837,3 +837,20 @@ body:has(.modal.open) .book-bar,body:has(.modal.open) .to-top,body:has(.drawer.o
 .foot-contact li span{width:20px;text-align:center;flex-shrink:0}
 .foot-contact a,.foot-contact address{font-style:normal;opacity:.85;margin:0!important;display:inline!important}
 .foot-contact a:hover{opacity:1;text-decoration:underline}
+
+/* mobile header: language lives in the menu, burger never clipped */
+.menu-lang{display:none}
+@media(max-width:900px){
+  .menu-lang.mobile-only{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;font-weight:600;padding-top:14px;border-top:1px solid var(--line)}
+  .menu-lang .lang-btn{display:inline-flex!important;background:var(--alt);border-color:var(--line);color:var(--ink)}
+  .header .container.nav{gap:10px}
+  .nav-right{gap:8px;flex-shrink:0}
+  .logo{min-width:0;flex-shrink:1}
+  .burger{flex-shrink:0;width:36px}
+}
+@media(max-width:420px){
+  .header .container.nav{padding-left:14px;padding-right:12px}
+  .logo{font-size:1.2rem}
+  #currency{padding-left:10px;padding-right:22px;font-size:.8rem}
+}
+@media(max-width:900px){.menu-lang.mobile-only{background:transparent;border-radius:0;border-left:0;border-right:0;border-bottom:0;height:auto;padding-left:0;padding-right:0}}
