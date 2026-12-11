@@ -19,7 +19,6 @@ function Routes() {
         <Stack.Screen name="favorites" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="help" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="about" options={{ animation: "slide_from_right" }} />
-        <Stack.Screen name="settings" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
         <Stack.Screen name="done" options={{ presentation: "modal", animation: "fade", gestureEnabled: false }} />
       </Stack>
     </>

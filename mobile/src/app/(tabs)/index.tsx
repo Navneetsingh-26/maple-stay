@@ -46,7 +46,6 @@ export default function Home() {
         {[
           { icon: "bed" as const, label: t("Hotels"), go: () => router.push("/hotels") },
           { icon: "restaurant" as const, label: t("Restaurant"), go: () => router.push("/food") },
-          { icon: "pricetag" as const, label: t("Deals"), go: () => router.push("/deals") },
           { icon: "briefcase" as const, label: t("Stays & Orders"), go: () => router.push("/activity") },
         ].map((q) => (
           <Pressable key={q.label} onPress={() => { tap(); q.go(); }} style={st.quickItem} accessibilityRole="button" accessibilityLabel={q.label}>
@@ -67,13 +66,6 @@ export default function Home() {
           <View key={h.id} style={{ marginRight: 12 }}><HotelCard h={h} compact /></View>
         ))}
       </ScrollView>
-
-      <Pressable onPress={() => { tap(); router.push("/deals"); }} style={st.promo} accessibilityRole="button">
-        <LinearGradient colors={[colors.red, colors.redDark]} style={StyleSheet.absoluteFill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
-        <Text style={st.promoKicker}>{t("Winter Escape")}</Text>
-        <Text style={st.promoTitle}>{t("Save 25% on stays of 3+ nights")}</Text>
-        <Text style={st.promoCode}>{t("Use code")} SNOW25</Text>
-      </Pressable>
 
       <SectionHeader title={t("Guests say")} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg }} snapToInterval={296} decelerationRate="fast">
@@ -103,10 +95,6 @@ const st = themed(() => ({
   quickItem: { width: "23%", alignItems: "center" },
   quickIcon: { width: 58, height: 58, borderRadius: 20, backgroundColor: colors.redSoft, alignItems: "center", justifyContent: "center", marginBottom: 6 },
   quickLabel: { fontSize: 12, fontWeight: "700", color: colors.ink2, textAlign: "center" },
-  promo: { marginHorizontal: space.lg, marginTop: space.xl, borderRadius: radius.lg, padding: 22, overflow: "hidden" },
-  promoKicker: { color: "rgba(255,255,255,0.8)", fontSize: 12, fontWeight: "800", letterSpacing: 1.2, textTransform: "uppercase" },
-  promoTitle: { color: "#fff", fontSize: 24, fontWeight: "800", fontFamily: fonts.serif, marginTop: 6 },
-  promoCode: { color: "#fff", marginTop: 12, fontWeight: "800", backgroundColor: "rgba(255,255,255,0.2)", alignSelf: "flex-start", paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, overflow: "hidden" },
   reviewText: { fontSize: 14, lineHeight: 21, color: colors.ink2, marginTop: 8, fontStyle: "italic" },
   reviewName: { marginTop: 10, fontWeight: "800", color: colors.ink, fontSize: 13 },
 }));

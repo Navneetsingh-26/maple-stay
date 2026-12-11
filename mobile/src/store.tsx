@@ -11,7 +11,7 @@ export type Lang = "en" | "fr";
 export type Currency = "CAD" | "USD";
 export type Appearance = "system" | "light" | "dark";
 export type Profile = { name: string; email: string; phone: string };
-export type NotifPrefs = { bookings: boolean; orders: boolean; deals: boolean };
+export type NotifPrefs = { bookings: boolean; orders: boolean };
 export type Search = { in: string; out: string; guests: number };
 
 export type Trip = {
@@ -68,7 +68,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfileS] = useState<Profile>({ name: "", email: "", phone: "" });
   const [favHotels, setFavHotels] = useState<number[]>([]);
   const [favDishes, setFavDishes] = useState<string[]>([]);
-  const [notif, setNotifS] = useState<NotifPrefs>({ bookings: false, orders: false, deals: false });
+  const [notif, setNotifS] = useState<NotifPrefs>({ bookings: false, orders: false });
   const sys = useColorScheme();
   const scheme: Scheme = appearance === "system" ? (sys === "dark" ? "dark" : "light") : appearance;
   applyScheme(scheme); // synchronous so this render's styles already use the right palette
@@ -78,7 +78,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       const [ap, pr, fh, fd, no] = await Promise.all([
         load<Appearance>("ms_appearance", "system"), load<Profile>("ms_profile", { name: "", email: "", phone: "" }),
-        load<number[]>("ms_favh", []), load<string[]>("ms_favd", []), load<NotifPrefs>("ms_notif", { bookings: false, orders: false, deals: false }),
+        load<number[]>("ms_favh", []), load<string[]>("ms_favd", []), load<NotifPrefs>("ms_notif", { bookings: false, orders: false }),
       ]);
       setAppearanceS(ap); setProfileS(pr); setFavHotels(fh); setFavDishes(fd); setNotifS(no);
       const [l, c, tr, or, se, ca] = await Promise.all([
@@ -113,7 +113,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const resetAll = useCallback(() => {
     AsyncStorage.multiRemove(["ms_lang", "ms_currency", "ms_trips", "ms_orders", "ms_search", "ms_cart", "ms_appearance", "ms_profile", "ms_favh", "ms_favd", "ms_notif"]).catch(() => {});
     setLangS("en"); setCurrencyS("CAD"); setTrips([]); setOrders([]); setSearchS(defaultSearch()); setCart({});
-    setAppearanceS("system"); setProfileS({ name: "", email: "", phone: "" }); setFavHotels([]); setFavDishes([]); setNotifS({ bookings: false, orders: false, deals: false });
+    setAppearanceS("system"); setProfileS({ name: "", email: "", phone: "" }); setFavHotels([]); setFavDishes([]); setNotifS({ bookings: false, orders: false });
   }, []);
 
   const value = useMemo<Ctx>(() => {

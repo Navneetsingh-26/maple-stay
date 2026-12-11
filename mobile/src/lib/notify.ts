@@ -40,15 +40,6 @@ export async function notifyOrderPlaced(ref: string, title: string, body: string
   } catch { /* ignore */ }
 }
 
-/** Weekly deals nudge, Fridays at 10:00. Pass enabled=false to cancel. */
-export async function setDealsWeekly(enabled: boolean, title: string, body: string) {
-  if (!supported) return;
-  try {
-    await Notifications.cancelScheduledNotificationAsync("deals-weekly");
-    if (enabled) await Notifications.scheduleNotificationAsync({ identifier: "deals-weekly", content: { title, body }, trigger: { type: T.WEEKLY, weekday: 6, hour: 10, minute: 0 } });
-  } catch { /* ignore */ }
-}
-
 export async function cancelAllReminders() {
   if (!supported) return;
   try { await Notifications.cancelAllScheduledNotificationsAsync(); } catch { /* ignore */ }

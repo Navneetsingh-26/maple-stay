@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import React, { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Card, Empty, IconButton, Tag, TopBar, tap } from "../../components/ui";
+import { Card, Empty, Tag, TopBar, tap } from "../../components/ui";
 import { img } from "../../lib/data";
 import { useApp, type Order, type Trip } from "../../store";
 import { colors, fonts, radius, space, themed } from "../../theme";
@@ -63,7 +63,7 @@ export default function Activity() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <TopBar subtitle={t("Your history")} title={t("Stays & Orders")} right={<IconButton name="settings-outline" label={t("Settings")} onPress={() => router.push("/settings")} />} />
+      <TopBar subtitle={t("Your history")} title={t("Stays & Orders")} />
       <View style={st.seg}>
         {([["stays", `🏨 ${t("Stays")} (${trips.length})`], ["orders", `🍽️ ${t("Orders")} (${orders.length})`]] as const).map(([k, label]) => (
           <Pressable key={k} onPress={() => { tap(); setTab(k); }} style={[st.segBtn, tab === k && st.segOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}>

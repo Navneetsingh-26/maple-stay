@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Card } from "../components/ui";
 import { useApp } from "../store";
 import { colors, fonts, space, themed } from "../theme";
-import { NavRow, SITE } from "./settings";
+import { NavRow, SITE } from "./(tabs)/settings";
 
 const FAQ: [string, string][] = [
   ["How do I change or cancel a booking?", "Open Stays & Orders to find your reference, then call or email us with it. Free cancellation applies to eligible rooms up to 48 hours before check-in."],

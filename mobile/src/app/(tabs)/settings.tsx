@@ -3,10 +3,10 @@ import { router } from "expo-router";
 import React from "react";
 import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Card, Chip, Field } from "../components/ui";
-import { cancelAllReminders, ensurePermission, setDealsWeekly } from "../lib/notify";
-import { useApp, type Appearance } from "../store";
-import { colors, fonts, space, themed } from "../theme";
+import { Card, Chip, Field, TopBar } from "../../components/ui";
+import { cancelAllReminders, ensurePermission } from "../../lib/notify";
+import { useApp, type Appearance } from "../../store";
+import { colors, fonts, space, themed } from "../../theme";
 
 export const SITE = "https://navneetsingh-26.github.io/maple-stay/";
 
@@ -30,13 +30,12 @@ export default function Settings() {
   const { t, lang, setLang, currency, setCurrency, appearance, setAppearance, profile, setProfile, notif, setNotif, trips, orders, plural, favHotels, favDishes, clearHistory, resetAll } = useApp();
   const insets = useSafeAreaInsets();
 
-  const toggle = async (k: "bookings" | "orders" | "deals", on: boolean) => {
+  const toggle = async (k: "bookings" | "orders", on: boolean) => {
     if (on && !(await ensurePermission())) {
       Alert.alert(t("Notifications are off"), Platform.OS === "web" ? t("Notifications aren't available in the web demo.") : t("Allow notifications for this app in your device settings to turn this on."));
       return;
     }
     setNotif({ [k]: on });
-    if (k === "deals") setDealsWeekly(on, t("This week's deals"), t("New offers are waiting in Maple & Stay — tap to see them."));
   };
   const share = () => Share.share({ message: `${t("Check out Maple & Stay — hotels and dining across Canada.")} ${SITE}` }).catch(() => {});
   const confirmClear = () => Alert.alert(t("Clear history?"), t("This removes all stays and orders saved on this device."), [
@@ -46,15 +45,11 @@ export default function Settings() {
     { text: t("Cancel"), style: "cancel" }, { text: t("Reset"), style: "destructive", onPress: () => { resetAll(); cancelAllReminders(); } },
   ]);
   const modes: [Appearance, string][] = [["system", t("System")], ["light", t("Light")], ["dark", t("Dark")]];
-  const sw = (k: "bookings" | "orders" | "deals") => <Switch value={notif[k]} onValueChange={(v) => toggle(k, v)} trackColor={{ true: colors.red, false: colors.line }} />;
+  const sw = (k: "bookings" | "orders") => <Switch value={notif[k]} onValueChange={(v) => toggle(k, v)} trackColor={{ true: colors.red, false: colors.line }} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={st.grab} />
-      <View style={st.head}>
-        <Text style={st.title}>{t("Settings")}</Text>
-        <Pressable onPress={() => router.back()} hitSlop={10}><Text style={st.close}>{t("Done")}</Text></Pressable>
-      </View>
+      <TopBar title={t("Settings")} />
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: 40 + insets.bottom }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Section title={t("Guest profile")}>
           <Text style={st.hint}>{t("Saved on this device and used to fill in your bookings, orders and reservations.")}</Text>
@@ -77,13 +72,12 @@ export default function Settings() {
           <Card style={st.list}>
             <NavRow icon="calendar-outline" title={t("Booking reminders")} sub={t("The morning before check-in")} right={sw("bookings")} />
             <NavRow icon="restaurant-outline" title={t("Order updates")} sub={t("When an order or table is placed")} right={sw("orders")} />
-            <NavRow icon="pricetag-outline" title={t("Weekly deals")} sub={t("Fridays at 10:00")} right={sw("deals")} />
           </Card>
         </Section>
 
         <Section title={t("My account")}>
           <Card style={st.list}>
-            <NavRow icon="briefcase-outline" title={t("My bookings & orders")} sub={`${plural(trips.length, "{n} stay", "{n} stays")} · ${plural(orders.length, "{n} order", "{n} orders")}`} onPress={() => { router.dismiss(); router.navigate("/activity"); }} />
+            <NavRow icon="briefcase-outline" title={t("My bookings & orders")} sub={`${plural(trips.length, "{n} stay", "{n} stays")} · ${plural(orders.length, "{n} order", "{n} orders")}`} onPress={() => router.navigate("/activity")} />
             <NavRow icon="heart-outline" title={t("Favorites")} sub={`${plural(favHotels.length, "{n} hotel", "{n} hotels")} · ${plural(favDishes.length, "{n} dish", "{n} dishes")}`} onPress={() => router.push("/favorites")} />
             <NavRow icon="trash-outline" title={t("Clear history")} onPress={confirmClear} />
           </Card>
