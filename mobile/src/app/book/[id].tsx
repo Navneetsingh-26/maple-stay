@@ -151,16 +151,22 @@ export default function Book() {
               <Row label={t("Check-in")} value={fmtDate(search.in)} />
               <Row label={t("Check-out")} value={fmtDate(search.out)} />
               <Row label={t("Guests")} value={String(search.guests)} />
-              <Row label={t("Room")} value={`${rooms} × ${t(q.room.name)}`} />
-              <Row label={t("Guest")} value={name.trim()} />
-              {extra.map((g, i) => <Row key={i} label={t("Guest #{n}", { n: i + 2 })} value={g.name.trim()} />)}
-              <Row label={t("Email")} value={email.trim()} />
             </Card>
+            {[{ name: name.trim(), email: email.trim(), phone: phone.trim() }, ...extra.map((g) => ({ name: g.name.trim(), email: g.email.trim(), phone: g.phone.trim() }))].map((g, i) => (
+              <Card key={i} style={{ marginTop: space.md }}>
+                <Text style={st.gTitle}>{t("Guest #{n}", { n: i + 1 })}{i === 0 ? ` · ${t("Main booker")}` : ""}</Text>
+                <Row label={t("Name")} value={g.name} />
+                {g.email ? <Row label={t("Email")} value={g.email} /> : null}
+                {g.phone ? <Row label={t("Phone")} value={g.phone} /> : null}
+              </Card>
+            ))}
             <View style={{ height: space.md }} />
             <Field label={t("Promo code")} value={promo} onChangeText={setPromo} autoCapitalize="characters" placeholder="SNOW25" />
             {promo.trim() && !PROMOS[promo.trim().toUpperCase()] ? <Text style={st.err}>{t("Unknown code")}</Text> : null}
             {q.promo && !q.promoOk ? <Text style={st.err}>{t("Code needs {n} nights", { n: q.promo.minNights })}</Text> : null}
             <Card style={{ marginTop: space.sm }}>
+              <Row label={t("Room")} value={`${rooms} × ${t(q.room.name)}`} />
+              <View style={st.hr} />
               <Row label={`${money2(q.nightly)} × ${plural(q.nights, "{n} night", "{n} nights")} × ${rooms}`} value={money2(q.sub)} />
               {q.promoOk ? <Row label={`${t("Discount")} (${q.code})`} value={`−${money2(q.discount)}`} accent /> : null}
               <Row label={`${t(d.hst ? "HST" : "GST")} (${(d.gst * 100).toFixed(0)}%)`} value={money2(q.gst)} />

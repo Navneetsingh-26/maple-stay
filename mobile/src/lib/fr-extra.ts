@@ -54,6 +54,7 @@ export const FR_EXTRA: Record<string, string> = {
   "Details": "Coordonnées",
   "Review": "Récapitulatif",
   "Next": "Suivant",
+  "Name": "Nom",
   "Guest details": "Détails des voyageurs",
   "Please enter details for each of the {n} guests.": "Veuillez saisir les informations de chacun des {n} voyageurs.",
   "Guest #{n}": "Voyageur n° {n}",
