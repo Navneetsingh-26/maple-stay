@@ -81,24 +81,27 @@ function orderDoc(app: App, ref: string): { title: string; sections: Section[]; 
 
 function html(app: App, doc: NonNullable<ReturnType<typeof stayDoc>>) {
   const { t } = app;
-  const rows = (s: Section) => s.lines.map(([l, v, b]) => `<tr><td class="l">${esc(l)}</td><td class="v${b ? " b" : ""}">${esc(v)}</td></tr>`).join("");
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  const rows = (s: Section) => s.lines.map(([l, v, b]) => (l ? `<tr><td class="l">${esc(l)}</td><td class="v${b ? " b" : ""}">${esc(v)}</td></tr>` : `<tr><td colspan="2">${esc(v)}</td></tr>`)).join("");
+  // Plain A4/Letter-style document: no viewport meta, so the PDF is real text at normal size (not a phone-screen snapshot).
+  return `<!doctype html><html><head><meta charset="utf-8">
 <style>
-  @page { margin: 28px; }
-  body { font-family: -apple-system, Helvetica, Arial, sans-serif; color: #1a2332; margin: 0; padding: 8px; }
-  .top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #b3213a; padding-bottom: 12px; }
-  .brand { font-family: Georgia, serif; font-size: 26px; font-weight: 800; } .brand i { color: #b3213a; font-style: normal; }
-  .doc { font-size: 15px; font-weight: 700; color: #b3213a; text-transform: uppercase; letter-spacing: 1px; }
-  h2 { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #6b7686; margin: 22px 0 6px; }
-  table { width: 100%; border-collapse: collapse; } td { padding: 6px 0; border-bottom: 1px solid #eee7e0; font-size: 14px; vertical-align: top; }
-  td.l { color: #4a5568; width: 48%; } td.v { text-align: right; font-weight: 600; } td.b { font-weight: 800; }
-  .total { display: flex; justify-content: space-between; margin-top: 18px; padding: 14px 16px; background: #faf6f1; border-radius: 10px; font-size: 18px; font-weight: 800; }
-  .fine { margin-top: 28px; font-size: 11px; color: #6b7686; line-height: 1.5; }
+  body { font-family: Helvetica, Arial, sans-serif; color: #000; font-size: 13pt; line-height: 1.4; margin: 0; }
+  h1 { font-size: 26pt; margin: 0; text-align: center; }
+  .doc { text-align: center; font-size: 15pt; margin: 4px 0 0; }
+  hr { border: 0; border-top: 1px solid #000; margin: 14px 0; }
+  h2 { font-size: 13pt; margin: 18px 0 4px; text-decoration: underline; }
+  table { width: 100%; border-collapse: collapse; } td { padding: 3px 0; vertical-align: top; }
+  td.l { width: 50%; } td.v { text-align: right; } td.b { font-weight: bold; }
+  .total { font-size: 15pt; font-weight: bold; margin-top: 14px; }
+  .total td { padding-top: 8px; border-top: 1px solid #000; }
+  .fine { margin-top: 30px; font-size: 10pt; text-align: center; }
 </style></head><body>
-  <div class="top"><div class="brand">🍁 Maple<i>&amp;</i>Stay</div><div class="doc">${esc(doc.title)}</div></div>
+  <h1>Maple &amp; Stay</h1>
+  <p class="doc">${esc(doc.title)}</p>
+  <hr>
   ${doc.sections.map((s) => `${s.title ? `<h2>${esc(s.title)}</h2>` : ""}<table>${rows(s)}</table>`).join("")}
-  ${doc.total ? `<div class="total"><span>${esc(t("Total"))}</span><span>${esc(doc.total)}</span></div>` : ""}
-  <p class="fine">${esc(t("Demo — no payment is taken"))} · Maple &amp; Stay · ${esc(t("Thank you for choosing Maple & Stay."))}</p>
+  ${doc.total ? `<table class="total"><tr><td class="l">${esc(t("Total"))}</td><td class="v">${esc(doc.total)}</td></tr></table>` : ""}
+  <p class="fine">${esc(t("Demo — no payment is taken"))}<br>${esc(t("Thank you for choosing Maple & Stay."))}</p>
 </body></html>`;
 }
 
@@ -111,7 +114,7 @@ export async function downloadReceipt(app: App, ref: string): Promise<"ok" | "mi
     await Print.printAsync({ html: markup });
     return "ok";
   }
-  let { uri } = await Print.printToFileAsync({ html: markup });
+  let { uri } = await Print.printToFileAsync({ html: markup, width: 612, height: 792, margins: { left: 48, right: 48, top: 48, bottom: 48 } });
   try { // readable file name instead of a random one
     const dest = new File(Paths.cache, `Maple-Stay-Receipt-${ref}.pdf`);
     if (dest.exists) dest.delete();
