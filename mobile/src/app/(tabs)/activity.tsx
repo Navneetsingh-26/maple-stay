@@ -58,7 +58,7 @@ export default function Activity() {
       <Card style={st.item}>
         <View style={st.ico}><Text style={{ fontSize: 28 }}>{MODE_ICON[mode]}</Text></View>
         <View style={{ flex: 1 }}>
-          <Tag label={t("Order")} tone="red" />
+          <Tag label={t("Ordered")} tone="red" />
           <Text style={st.name}>{t("Food order")} · {t(MODE_NAME[mode])}</Text>
           {o.items?.map((x, i) => <Text key={i} style={st.line}>{x.q} × {x.n[fi]}</Text>)}
           {mode === "room" ? <Text style={st.line}>{o.hotel} · {t("Room")} {o.room} · {o.time}</Text> : mode === "takeaway" ? <Text style={st.line}>{t("Pick-up time")}: {o.time}</Text> : null}

@@ -152,7 +152,7 @@ function OrderView({ o }: { o: Order }) {
   return (
     <>
       <View style={st.emojiBox}><Text style={{ fontSize: 64 }}>{mode === "room" ? "🛎️" : mode === "takeaway" ? "🥡" : "🍽️"}</Text></View>
-      <View style={{ flexDirection: "row", marginTop: space.md }}><Tag label={t("Order")} tone="red" /></View>
+      <View style={{ flexDirection: "row", marginTop: space.md }}><Tag label={t("Ordered")} tone="red" /></View>
       <Text style={st.title}>{t("Food order")} · {t(o.modeName ?? MODE_NAME[mode])}</Text>
       <Text style={st.refLine}>{t("Reference")} <Text style={{ fontWeight: "800", color: colors.ink }}>{o.ref}</Text></Text>
 
