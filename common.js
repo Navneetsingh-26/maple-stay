@@ -95,7 +95,7 @@ function wizard(form, labels, o = {}) {
 /* ===== Layout: header, footer, booking window, drawer (written in English, translated below) ===== */
 const PAGE = document.body.dataset.page || "home";
 const NAV_ITEMS = [
-  ["destinations", "Destinations", "destinations.html"],
+  ["home", "Home", "index.html"],
   ["hotels", "Hotels", "hotels.html"],
   ["restaurants", "Restaurant", "restaurants.html"],
   ["videos", "Videos", "videos.html"],
