@@ -50,7 +50,7 @@ export default function Food() {
                 <Text style={st.hours}>🕒 {t(m.days)} · {m.hours}</Text>
               </>
             ) : null}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg, marginTop: 6 }} contentContainerStyle={{ paddingHorizontal: space.lg }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg, marginTop: 6, marginBottom: 10 }} contentContainerStyle={{ paddingHorizontal: space.lg }}>
               <Chip label={t("All cuisines")} active={!cuisine} onPress={() => setCuisine("")} />
               {CUISINES.map((c) => <Chip key={c} label={t(c)} active={cuisine === c} onPress={() => setCuisine(cuisine === c ? "" : c)} />)}
             </ScrollView>
