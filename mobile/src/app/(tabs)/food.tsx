@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Chip, Empty, Stepper, TopBar, tap } from "../../components/ui";
+import { Button, Chip, Empty, Stepper, TopBar, tap } from "../../components/ui";
 import { CUISINES, MEALS, MENU, type Dish } from "../../lib/data";
 import { useApp } from "../../store";
 import { colors, fonts, radius, shadow, space, themed } from "../../theme";
@@ -18,6 +18,7 @@ export default function Food() {
   const [cuisine, setCuisine] = useState("");
   const [diet, setDiet] = useState("");
   const [q, setQ] = useState("");
+  const [preview, setPreview] = useState<Dish | null>(null);
   const fi = lang === "fr" ? 1 : 0;
   const m = MEALS.find((x) => x.id === meal)!;
   const list = useMemo(() => {
@@ -62,7 +63,7 @@ export default function Food() {
           const qty = cart[dishKey(d)] ?? 0;
           return (
             <View style={st.dish}>
-              <View style={st.emoji}><Text style={{ fontSize: 34 }}>{d.e}</Text></View>
+              <Pressable onPress={() => { tap(); setPreview(d); }} style={st.emoji} accessibilityRole="imagebutton" accessibilityLabel={`${d.n[fi]}`}><Text style={{ fontSize: 34 }}>{d.e}</Text></Pressable>
               <View style={{ flex: 1 }}>
                 <View style={st.dTop}>
                   <Text style={[st.dName, { flex: 1 }]}>{d.n[fi]}</Text>
@@ -84,6 +85,27 @@ export default function Food() {
         }}
         ListEmptyComponent={<Empty icon="restaurant-outline" title={t("Nothing matches")} text={t("Try another meal, cuisine or diet.")} />}
       />
+      <Modal visible={!!preview} transparent animationType="fade" onRequestClose={() => setPreview(null)}>
+        <Pressable style={st.pvBackdrop} onPress={() => setPreview(null)} accessibilityLabel={t("Close")}>
+          {preview ? (() => {
+            const d = preview; const k = dishKey(d); const n = cart[k] ?? 0;
+            return (
+              <Pressable style={st.pvCard} onPress={() => {}}>
+                <Pressable onPress={() => setPreview(null)} style={st.pvClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("Close")}><Ionicons name="close" size={22} color={colors.ink} /></Pressable>
+                <View style={st.pvImage}><Text style={st.pvEmoji}>{d.e}</Text></View>
+                <Text style={st.pvName}>{d.n[fi]}</Text>
+                <Text style={st.pvDesc}>{d.d[fi]}</Text>
+                <View style={st.pvMeta}>
+                  <Text style={st.pvPrice}>{money2(d.p)}</Text>
+                  {d.diet.length ? <Text style={st.diet}>{d.diet.map((x) => x.toUpperCase()).join(" · ")}</Text> : null}
+                </View>
+                {n ? <View style={{ alignSelf: "center", marginTop: space.lg }}><Stepper value={n} onChange={(v) => setQty(k, v)} /></View>
+                   : <Button title={`${t("Add")} · ${money2(d.p)}`} icon="add" onPress={() => setQty(k, 1)} style={{ marginTop: space.lg }} />}
+              </Pressable>
+            );
+          })() : null}
+        </Pressable>
+      </Modal>
       {count ? (
         <Pressable onPress={() => { tap(); router.push("/cart"); }} style={[st.cartBar, { bottom: 12 }]} accessibilityRole="button">
           <View style={st.cartCount}><Text style={st.cartCountText}>{count}</Text></View>
@@ -110,6 +132,15 @@ const st = themed(() => ({
   dPrice: { fontSize: 15, fontWeight: "800", color: colors.ink },
   diet: { fontSize: 10, fontWeight: "800", color: colors.green },
   add: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.red, alignItems: "center", justifyContent: "center" },
+  pvBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center", padding: space.xl },
+  pvCard: { width: "100%", maxWidth: 420, backgroundColor: colors.card, borderRadius: radius.lg, padding: space.xl },
+  pvClose: { position: "absolute", top: 12, right: 12, zIndex: 2, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center" },
+  pvImage: { alignSelf: "stretch", height: 240, borderRadius: radius.lg, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center", marginBottom: space.lg },
+  pvEmoji: { fontSize: 150, lineHeight: 180 },
+  pvName: { fontSize: 24, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif },
+  pvDesc: { fontSize: 15, lineHeight: 22, color: colors.muted, marginTop: 6 },
+  pvMeta: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: space.md },
+  pvPrice: { fontSize: 20, fontWeight: "800", color: colors.ink },
   cartBar: { position: "absolute", left: space.lg, right: space.lg, height: 58, borderRadius: radius.pill, backgroundColor: colors.ink, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 },
   cartCount: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.red, alignItems: "center", justifyContent: "center" },
   cartCountText: { color: "#fff", fontWeight: "800" },
