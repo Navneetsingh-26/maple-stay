@@ -655,3 +655,8 @@ const reveal = (root = document) => $$(".reveal:not(.visible)", root).forEach((e
 /* ===== Deep link: any page + ?hotel=ID opens that hotel's booking window ===== */
 const _hotelParam = +new URLSearchParams(location.search).get("hotel");
 if (_hotelParam && HOTELS.some((h) => h.id === _hotelParam)) openHotel(_hotelParam);
+
+/* ===== Installable app (PWA) ===== */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
