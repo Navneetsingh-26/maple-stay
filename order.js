@@ -77,30 +77,43 @@
     for (let i = 0; i < 10; i++) { out.push(d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" })); d.setMinutes(d.getMinutes() + 15); }
     return out;
   };
+  let ostep = 0;
   const lastTrip = state.trips[0];
   const hotelOptions = HOTELS.map((h) => `<option value="${h.id}" ${lastTrip && lastTrip.hotelId === h.id ? "selected" : ""}>${h.name} — ${destOf(h.dest).name}</option>`).join("");
 
   function render() {
     const body = $("#cartBody");
-    const keep = Object.fromEntries(["oName", "oEmail", "oPhone", "oNotes"].map((id) => [id, $("#" + id)?.value || ""]));
+    const keepIds = ["oName", "oEmail", "oPhone", "oNotes", "oGuests", "oTable", "oTime", "oHotel", "oRoom"];
+    const keep = Object.fromEntries(keepIds.map((id) => [id, $("#" + id)?.value || ""]));
     if (!count()) {
+      ostep = 0;
       body.innerHTML = `<p class="empty">${t("Your order is empty. Add dishes from the menu.")}</p><button class="btn btn-primary btn-block" id="cartBrowse">${t("Browse the menu")}</button>`;
       $("#cartBrowse").addEventListener("click", () => { closeCart(); $("#menu").scrollIntoView({ behavior: "smooth" }); });
       return;
     }
     const tt = totals();
     body.innerHTML = `
-      <ul class="cart-items">${Object.entries(cart).map(([k, q]) => { const it = find(k); return `
-        <li><span class="ci-e">${it.e}</span><div><strong>${it.n[fi]}</strong><small>${money2(it.p)}</small></div>
-          <div class="qty"><button data-dec="${k}" aria-label="${t("Remove one")}">−</button><b>${q}</b><button data-inc="${k}" aria-label="${t("Add one more")}">+</button></div></li>`; }).join("")}</ul>
       <form id="orderForm" class="order-form">
+        <ol class="stepbar" aria-label="${t("Order steps")}"></ol>
+        <div class="step-pane" data-step="0">
+        <ul class="cart-items">${Object.entries(cart).map(([k, q]) => { const it = find(k); return `
+        <li><span class="ci-e">${it.e}</span><div><strong>${it.n[fi]}</strong><small>${money2(it.p)}</small></div>
+          <div class="qty"><button type="button" data-dec="${k}" aria-label="${t("Remove one")}">−</button><b>${q}</b><button type="button" data-inc="${k}" aria-label="${t("Add one more")}">+</button></div></li>`; }).join("")}</ul>
+        <p class="tiny">${t("Subtotal")}: <b>${money2(totals().sub)}</b></p>
+        </div>
+        <div class="step-pane" data-step="1">
         <fieldset class="mode-pick"><legend>${t("How would you like it?")}</legend>
           ${MODES.map((m) => `<label class="mode-opt ${mode === m.id ? "on" : ""}"><input type="radio" name="mode" value="${m.id}" ${mode === m.id ? "checked" : ""} /><span>${m.icon}</span>${t(m.name)}</label>`).join("")}
         </fieldset>
         <div id="modeFields"></div>
+        </div>
+        <div class="step-pane" data-step="2">
         <div class="two"><label>${t("Full name")}<input type="text" id="oName" required /></label><label>${t("Email")}<input type="email" id="oEmail" required autocomplete="email" /></label></div>
         <label>${t("Phone")}<input type="tel" id="oPhone" autocomplete="tel" /></label>
         <label>${t("Notes for the kitchen")}<textarea id="oNotes" rows="2" placeholder="${t("Allergies, no onions, extra napkins…")}"></textarea></label>
+        </div>
+        <div class="step-pane" data-step="3">
+        <div id="oReview"></div>
         <div class="price-box">
           <div class="row"><span>${t("Subtotal")}</span><span>${money2(tt.sub)}</span></div>
           ${tt.fee ? `<div class="row"><span>${t("Room service fee")}</span><span>${money2(tt.fee)}</span></div>` : ""}
@@ -109,13 +122,31 @@
         </div>
         <button class="btn btn-primary btn-block" type="submit" id="oSubmit">${t("Place order")}</button>
         <p class="tiny">${t("Demo: nothing is charged or cooked. You will pay at the table, at pick-up, or on your room bill.")}</p>
+        </div>
+        <div class="step-actions"><button type="button" class="btn btn-ghost dark st-back">${t("Back")}</button><button type="button" class="btn btn-primary st-next">${t("Next")}</button></div>
       </form>`;
     fillModeFields();
-    Object.entries(keep).forEach(([id, v]) => { if (v) $("#" + id).value = v; });
+    Object.entries(keep).forEach(([id, v]) => { if (v && $("#" + id)) $("#" + id).value = v; });
+    const wiz = wizard($("#orderForm"), [t("Items"), t("Service"), t("Details"), t("Review")], {
+      onShow(n) { ostep = n; if (n === 3) fillOrderReview(); },
+    });
+    wiz.show(Math.min(ostep, 3));
     $("#orderForm").addEventListener("change", (e) => {
       if (e.target.name === "mode") { mode = e.target.value; save(); render(); }
     });
     $("#orderForm").addEventListener("submit", submit);
+  }
+
+  function fillOrderReview() {
+    const card = (title, rows) => `<h5 class="dt-h">${escH(title)}</h5><dl class="dt-card">${rows.filter(Boolean).map(([l, v]) => `<div><dt>${escH(l)}</dt><dd>${escH(v)}</dd></div>`).join("")}</dl>`;
+    const m = MODES.find((x) => x.id === mode);
+    const svc = [[t("Service"), t(m.name)]];
+    if (mode === "dinein") { svc.push([t("Guests"), $("#oGuests").value]); if ($("#oTable").value.trim()) svc.push([t("Table"), $("#oTable").value.trim()]); }
+    if (mode === "takeaway") svc.push([t("Pick-up time"), $("#oTime").value]);
+    if (mode === "room") svc.push([t("Delivery"), `${$("#oHotel").selectedOptions[0].text} · ${t("Room")} ${$("#oRoom").value.trim()} · ${$("#oTime").value}`]);
+    $("#oReview").innerHTML = card(t("Items"), Object.entries(cart).map(([k, q]) => [`${q} × ${find(k).n[fi]}`, money2(find(k).p * q)]))
+      + card(t("Service"), svc)
+      + card(t("Contact"), [[t("Name"), $("#oName").value.trim()], [t("Email"), $("#oEmail").value.trim()], $("#oPhone").value.trim() && [t("Phone"), $("#oPhone").value.trim()], $("#oNotes").value.trim() && [t("Notes for the kitchen"), $("#oNotes").value.trim()]]);
   }
 
   function fillModeFields() {
@@ -203,7 +234,7 @@
     let res;
     try { res = await sendOrderEmails(o); } catch (err) { res = { guest: false, error: err?.text || err?.message || String(err) }; }
     saveOrder({ kind: "food", ref: o.ref, mode, total: o.total, sub: o.sub, fee: o.fee, tax: o.tax, items: o.items.map((x) => ({ n: x.n, q: x.q, p: x.p })), guests: o.guests, table: o.table, time: o.time, hotel: o.hotel, room: o.room, notes: o.notes, name: o.name, email: o.email, phone: o.phone });
-    Object.keys(cart).forEach((k) => delete cart[k]); save(); sync();
+    Object.keys(cart).forEach((k) => delete cart[k]); ostep = 0; save(); sync();
     const when = mode === "dinein" ? t("We will have your table and food ready.") : mode === "takeaway" ? t("Ready for pick-up: {time}.", { time: o.time }) : t("Delivery to room {room}: {time}.", { room: o.room, time: o.time });
     const mailLine = res.guest ? `<p class="cf-mail ok">✉ ${t("A summary was emailed to {email}.", { email: o.email })}</p>`
       : res.skipped ? "" : `<p class="cf-mail bad">⚠ ${t("The email couldn’t be sent. Reason: {reason}", { reason: res.error || "unknown" })}</p>`;

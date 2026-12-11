@@ -345,4 +345,6 @@ const FR = {
   "Today’s picks": "Choix du jour", "Maple & Stay Kitchen": "Cuisine Maple & Stay", "Tap a dish to see it up close and add it to your order.": "Touchez un plat pour le voir de près et l’ajouter à votre commande.",
   "See the full menu →": "Voir le menu complet →", "View order": "Voir la commande", "Done": "Terminé", "Tap + to add this dish to your order.": "Touchez + pour ajouter ce plat à votre commande.",
   "Maple &amp; Stay Kitchen": "Cuisine Maple &amp; Stay",
+  "Dates": "Dates", "Review": "Vérification", "Details": "Détails", "Next": "Suivant", "Date & time": "Date et heure", "Order steps": "Étapes de la commande",
+  "Booking steps": "Étapes de la réservation", "Reservation steps": "Étapes de la réservation", "Notes": "Notes", "Contact": "Contact",
 };

@@ -63,6 +63,35 @@ function getSearch() {
 }
 const saveSearch = (s) => store.set("ms_search", s);
 
+/* ===== Step-by-step forms (same steps as the mobile app) =====
+   form = <form> whose children are .step-pane[data-step] blocks plus a .stepbar, .st-back and .st-next.
+   Next checks the visible fields of the current step; the submit button lives on the last step only. */
+function wizard(form, labels, o = {}) {
+  const panes = $$(":scope > [data-step]", form), bar = $(".stepbar", form), back = $(".st-back", form), next = $(".st-next", form), last = labels.length - 1;
+  let cur = 0;
+  const show = (n, user) => {
+    cur = n;
+    panes.forEach((p) => (p.hidden = +p.dataset.step !== n));
+    bar.innerHTML = labels.map((l, i) => `<li class="${i < n ? "done" : i === n ? "on" : ""}" ${i === n ? 'aria-current="step"' : ""}><span>${i < n ? "✓" : i + 1}</span>${l}</li>`).join("");
+    back.hidden = n === 0; next.hidden = n === last;
+    if (o.onShow) o.onShow(n);
+    if (user) form.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  const go = () => {
+    if (cur >= last) return;
+    const bad = $$("input,select,textarea", panes[cur]).find((el) => !el.checkValidity());
+    if (bad) return bad.reportValidity();
+    if (o.validate && o.validate(cur) === false) return;
+    show(cur + 1, true);
+  };
+  next.addEventListener("click", go);
+  back.addEventListener("click", () => show(cur - 1, true));
+  // Enter key on an earlier step = Next, never a submit
+  form.addEventListener("submit", (e) => { if (cur < last) { e.preventDefault(); e.stopImmediatePropagation(); go(); } }, true);
+  show(0);
+  return { show, get step() { return cur; } };
+}
+
 /* ===== Layout: header, footer, booking window, drawer (written in English, translated below) ===== */
 const PAGE = document.body.dataset.page || "home";
 const NAV_ITEMS = [
@@ -134,29 +163,40 @@ const modalHTML = `
       </div>
       <form class="booking" id="bookingForm">
         <h4>Reserve your stay</h4>
-        <div class="two">
-          <label>Check-in<input type="date" id="bIn" required /></label>
-          <label>Check-out<input type="date" id="bOut" required /></label>
+        <ol class="stepbar" aria-label="Booking steps"></ol>
+        <div class="step-pane" data-step="0">
+          <div class="two">
+            <label>Check-in<input type="date" id="bIn" required /></label>
+            <label>Check-out<input type="date" id="bOut" required /></label>
+          </div>
+          <div class="two">
+            <label>Guests<select id="bGuests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+            <label>Rooms<select id="bRooms"><option>1</option><option>2</option><option>3</option></select></label>
+          </div>
         </div>
-        <div class="two">
-          <label>Guests<select id="bGuests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-          <label>Rooms<select id="bRooms"><option>1</option><option>2</option><option>3</option></select></label>
+        <div class="step-pane" data-step="1">
+          <fieldset class="room-pick"><legend>Room type</legend>
+            <div id="bRoomList"></div><input type="hidden" id="bRoom" value="0" />
+          </fieldset>
         </div>
-        <fieldset class="room-pick"><legend>Room type</legend>
-          <div id="bRoomList"></div><input type="hidden" id="bRoom" value="0" />
-        </fieldset>
-        <h5 class="g-title" id="bG1"></h5>
-        <div class="two">
-          <label>Full name<input type="text" id="bName" required /></label>
-          <label>Email<input type="email" id="bEmail" required autocomplete="email" /></label>
+        <div class="step-pane" data-step="2">
+          <h5 class="g-title" id="bG1"></h5>
+          <div class="two">
+            <label>Full name<input type="text" id="bName" required /></label>
+            <label>Email<input type="email" id="bEmail" required autocomplete="email" /></label>
+          </div>
+          <label>Phone<input type="tel" id="bPhone" placeholder="+1 555 123 4567" autocomplete="tel" /></label>
+          <div id="bOthers"></div>
+          <label>Special requests<textarea id="bNotes" rows="2" placeholder="Late arrival, accessibility needs, celebrations…"></textarea></label>
         </div>
-        <label>Phone<input type="tel" id="bPhone" placeholder="+1 555 123 4567" autocomplete="tel" /></label>
-        <div id="bOthers"></div>
-        <label>Promo code<input type="text" id="bPromo" placeholder="e.g. SNOW25" /></label>
-        <label>Special requests<textarea id="bNotes" rows="2" placeholder="Late arrival, accessibility needs, celebrations…"></textarea></label>
-        <div class="price-box" id="priceBox"></div>
-        <button class="btn btn-primary btn-block" type="submit" id="bSubmit">Confirm booking</button>
-        <p class="tiny">A confirmation will be emailed to you. You won’t be charged — this is a demo site.</p>
+        <div class="step-pane" data-step="3">
+          <div id="bReview"></div>
+          <label>Promo code<input type="text" id="bPromo" placeholder="e.g. SNOW25" /></label>
+          <div class="price-box" id="priceBox"></div>
+          <button class="btn btn-primary btn-block" type="submit" id="bSubmit">Confirm booking</button>
+          <p class="tiny">A confirmation will be emailed to you. You won’t be charged — this is a demo site.</p>
+        </div>
+        <div class="step-actions"><button type="button" class="btn btn-ghost dark st-back">Back</button><button type="button" class="btn btn-primary st-next">Next</button></div>
       </form>
     </div>
   </div>
@@ -360,6 +400,7 @@ function openHotel(id) {
   $("#bOthers").innerHTML = "";
   renderGuestForms();
   updatePrice();
+  bookWiz.show(0);
 
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
@@ -416,6 +457,23 @@ bIn.addEventListener("change", () => {
   if (bOut.value <= bIn.value) bOut.value = iso(addDays(bIn.value, 2));
   updatePrice();
 });
+
+const bookWiz = wizard($("#bookingForm"), [t("Dates"), t("Room"), t("Details"), t("Review")], {
+  validate(n) {
+    const q = quote();
+    if (n === 0 && q.nights <= 0) { toast(t("Check-out must be after check-in")); return false; }
+    if (n === 1 && +$("#bGuests").value > q.room.cap * q.rooms) { toast(t("Too many guests for this room — add a room or choose a suite")); return false; }
+  },
+  onShow(n) { if (n === 3) fillBookReview(); },
+});
+function fillBookReview() {
+  const q = quote(), g = [{ name: $("#bName").value.trim(), email: $("#bEmail").value.trim(), phone: $("#bPhone").value.trim() }, ...otherGuests()];
+  const card = (title, rows) => `<h5 class="dt-h">${escH(title)}</h5><dl class="dt-card">${rows.filter(Boolean).map(([l, v]) => `<div><dt>${escH(l)}</dt><dd>${escH(v)}</dd></div>`).join("")}</dl>`;
+  $("#bReview").innerHTML = card(t("Your stay"), [
+    [t("Hotel"), state.current.name], [t("Check-in"), fmtDate(bIn.value)], [t("Check-out"), fmtDate(bOut.value)],
+    [t("Guests"), $("#bGuests").value], [t("Room"), `${q.rooms} × ${t(q.room.name)}`]])
+    + g.map((x, i) => card(`${t("Guest #{n}", { n: i + 1 })}${i === 0 ? ` · ${t("Main booker")}` : ""}`, [[t("Name"), x.name], x.email && [t("Email"), x.email], x.phone && [t("Phone"), x.phone]])).join("");
+}
 
 /* ===== Booking emails (EmailJS — configure in email-config.js) =====
    The owner always gets an English email; the guest gets the language they browsed in. */

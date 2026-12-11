@@ -940,3 +940,18 @@ body:has(.modal.open) .book-bar,body:has(.modal.open) .to-top,body:has(.drawer.o
 .room-card{text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:500;color:var(--ink)}
 .room-card .rc-txt b{font-weight:700;font-size:.95rem}
 .room-card .rc-price{font-size:.95rem}
+
+/* ===== Step-by-step forms ===== */
+[hidden]{display:none!important}
+.stepbar{list-style:none;display:flex;margin:0 0 4px;padding:0}
+.stepbar li{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font:600 .74rem 'DM Sans',sans-serif;color:var(--muted);position:relative;text-align:center}
+.stepbar li span{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1.5px solid var(--line);font-size:.82rem}
+.stepbar li::before{content:"";position:absolute;top:14px;right:50%;width:100%;height:2px;background:var(--line)}
+.stepbar li:first-child::before{display:none}
+.stepbar li.on{color:var(--ink)}.stepbar li.on span{background:var(--red);border-color:var(--red);color:#fff}
+.stepbar li.done span{background:#2a7a4b;border-color:#2a7a4b;color:#fff}.stepbar li.done::before,.stepbar li.on::before{background:#2a7a4b}
+.step-pane{display:grid;gap:12px;align-content:start}
+.step-actions{display:flex;gap:10px;margin-top:6px}.step-actions .btn{flex:1}
+.table-form .stepbar{margin-bottom:10px}
+.dt-card+.dt-h,.dt-h+.dt-card{margin-top:0}
+#oReview,#bReview,#tReview{display:grid;gap:8px}

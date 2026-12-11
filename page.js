@@ -390,6 +390,13 @@ if (menuGrid) {
   const SLOTS = { breakfast: ["7:00", "7:30", "8:00", "8:30", "9:00", "9:30", "10:00"], brunch: ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00"], lunch: ["11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30"], dinner: ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00"] };
   const fillSlots = () => { $("#tTime").innerHTML = SLOTS[$("#tMeal").value].map((s) => `<option>${s}</option>`).join(""); };
   $("#tMeal").addEventListener("change", fillSlots); fillSlots();
+  const tWiz = wizard($("#tableForm"), [t("Meal"), t("Date & time"), t("Details"), t("Review")], {
+    onShow(n) {
+      if (n !== 3) return;
+      const rows = [[t("Meal"), t(MEALS.find((m) => m.id === $("#tMeal").value).name)], [t("Date"), fmtDate(tDate.value)], [t("Time"), $("#tTime").value], [t("Guests"), $("#tGuests").value], [t("Name"), $("#tName").value.trim()], [t("Email"), $("#tEmail").value.trim()], $("#tNotes").value.trim() && [t("Notes"), $("#tNotes").value.trim()]];
+      $("#tReview").innerHTML = `<dl class="dt-card">${rows.filter(Boolean).map(([l, v]) => `<div><dt>${escH(l)}</dt><dd>${escH(v)}</dd></div>`).join("")}</dl>`;
+    },
+  });
   $("#tableForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = new Date(tDate.value + "T12:00");
@@ -435,7 +442,7 @@ if (menuGrid) {
     rb.type = "button"; rb.className = "link-btn"; rb.textContent = t("Download receipt (PDF)");
     rb.addEventListener("click", () => printReceipt(r.ref));
     $("#tableMsg").append(" ", rb);
-    e.target.reset(); tDate.value = iso(addDays(today, 1)); fillSlots();
+    e.target.reset(); tDate.value = iso(addDays(today, 1)); fillSlots(); tWiz.show(0);
   });
 }
 
