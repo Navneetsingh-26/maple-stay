@@ -7,18 +7,44 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DestinationCard, HotelCard } from "../../components/cards";
 import { Card, Screen, SectionHeader, tap } from "../../components/ui";
-import { getDestinations, getHotels, getReviews, img } from "../../lib/data";
-import { addDays, nightsBetween } from "../../lib/pricing";
+import { getDestinations, getHotels, getReviews, img, MEALS, MENU } from "../../lib/data";
+import { nightsBetween } from "../../lib/pricing";
 import { useApp } from "../../store";
 import { colors, fonts, radius, space, themed } from "../../theme";
 
 export default function Home() {
-  const { t, lang, search, fmtDate, plural, trips } = useApp();
+  const { t, lang, search, plural, trips, profile, money2 } = useApp();
   const insets = useSafeAreaInsets();
   const dests = getDestinations(lang);
   const hotels = getHotels(lang);
   const reviews = getReviews(lang);
   const nights = Math.max(1, nightsBetween(search.in, search.out));
+  const fi = lang === "fr" ? 1 : 0;
+  const locale = lang === "fr" ? "fr-CA" : "en-CA";
+
+  // Greeting
+  const hour = new Date().getHours();
+  const hello = hour < 12 ? t("Good morning") : hour < 18 ? t("Good afternoon") : t("Good evening");
+  const first = profile.name.trim().split(/\s+/)[0];
+
+  // Compact date range, e.g. "Dec 25–28" or "Dec 28 – Jan 2"
+  const rangeLabel = (a: string, b: string) => {
+    const da = new Date(a + "T00:00:00"), db = new Date(b + "T00:00:00");
+    const m = (d: Date) => d.toLocaleDateString(locale, { month: "short" });
+    return da.getMonth() === db.getMonth() ? `${m(da)} ${da.getDate()}–${db.getDate()}` : `${m(da)} ${da.getDate()} – ${m(db)} ${db.getDate()}`;
+  };
+
+  // Next upcoming stay
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const upcoming = trips
+    .map((tr) => ({ tr, days: Math.round((new Date(tr.checkIn + "T00:00:00").getTime() - today.getTime()) / 86400000) }))
+    .filter((x) => x.days >= 0)
+    .sort((a, b) => a.days - b.days)[0];
+  const when = (d: number) => d === 0 ? t("Check-in today") : d === 1 ? t("Check-in tomorrow") : plural(d, "Check-in in {n} day", "Check-in in {n} days");
+
+  // Today's picks: dishes for the meal that fits the time of day
+  const meal = MEALS.find((m) => m.id === (hour < 10 ? "breakfast" : hour < 15 ? "lunch" : "dinner"))!;
+  const picks = MENU.filter((d) => d.meal === meal.id).slice(0, 8);
   return (
     <Screen bottomPad={16}>
       <View style={{ height: 330 + insets.top }}>
@@ -28,7 +54,7 @@ export default function Home() {
           <Text style={st.logo}>🍁 Maple<Text style={{ color: "#ff6b81" }}>&</Text>Stay</Text>
         </View>
         <View style={st.heroText}>
-          <Text style={st.kicker}>{t("From the Rockies to the Atlantic")}</Text>
+          <Text style={st.kicker}>{first ? `${hello}, ${first}` : t("From the Rockies to the Atlantic")}</Text>
           <Text style={st.h1}>{t("Stay somewhere truly Canadian.")}</Text>
         </View>
       </View>
@@ -37,16 +63,29 @@ export default function Home() {
         <View style={st.searchIcon}><Ionicons name="search" size={20} color="#fff" /></View>
         <View style={{ flex: 1 }}>
           <Text style={st.searchTitle}>{t("Where to?")}</Text>
-          <Text style={st.searchSub}>{fmtDate(search.in)} → {fmtDate(search.out)} · {plural(nights, "{n} night", "{n} nights")} · {plural(search.guests, "{n} guest", "{n} guests")}</Text>
+          <Text style={st.searchSub} numberOfLines={1}>{rangeLabel(search.in, search.out)} · {plural(nights, "{n} night", "{n} nights")} · {plural(search.guests, "{n} guest", "{n} guests")}</Text>
         </View>
         <Ionicons name="chevron-forward" size={20} color={colors.muted} />
       </Pressable>
+
+      {upcoming ? (
+        <Pressable onPress={() => { tap(); router.push("/activity"); }} style={st.upcoming} accessibilityRole="button" accessibilityLabel={`${t("Upcoming stay")}: ${upcoming.tr.name}`}>
+          <Image source={{ uri: upcoming.tr.img }} style={st.upImg} contentFit="cover" />
+          <View style={{ flex: 1 }}>
+            <Text style={st.upKicker}>{t("Upcoming stay")}</Text>
+            <Text style={st.upName} numberOfLines={1}>{upcoming.tr.name}</Text>
+            <Text style={st.upSub} numberOfLines={1}>{rangeLabel(upcoming.tr.checkIn, upcoming.tr.checkOut)} · {when(upcoming.days)}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+        </Pressable>
+      ) : null}
 
       <View style={st.quick}>
         {[
           { icon: "bed" as const, label: t("Hotels"), go: () => router.push("/hotels") },
           { icon: "restaurant" as const, label: t("Restaurant"), go: () => router.push("/food") },
-          { icon: "briefcase" as const, label: t("Stays & Orders"), go: () => router.push("/activity") },
+          { icon: "calendar" as const, label: t("Reserve a table"), go: () => router.push("/reserve") },
+          { icon: "heart" as const, label: t("Favorites"), go: () => router.push("/favorites") },
         ].map((q) => (
           <Pressable key={q.label} onPress={() => { tap(); q.go(); }} style={st.quickItem} accessibilityRole="button" accessibilityLabel={q.label}>
             <View style={st.quickIcon}><Ionicons name={q.icon} size={22} color={colors.red} /></View>
@@ -54,6 +93,17 @@ export default function Home() {
           </Pressable>
         ))}
       </View>
+
+      <SectionHeader title={`${t("Today's picks")} · ${meal.icon} ${t(meal.name)}`} action={t("See menu")} onAction={() => router.push("/food")} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg }}>
+        {picks.map((d) => (
+          <Pressable key={d.n[0]} onPress={() => { tap(); router.push("/food"); }} style={st.pick} accessibilityRole="button" accessibilityLabel={d.n[fi]}>
+            <View style={st.pickImg}><Text style={{ fontSize: 46 }}>{d.e}</Text></View>
+            <Text style={st.pickName} numberOfLines={2}>{d.n[fi]}</Text>
+            <Text style={st.pickPrice}>{money2(d.p)}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
 
       <SectionHeader title={t("Popular destinations")} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg }}>
@@ -92,9 +142,18 @@ const st = themed(() => ({
   searchTitle: { fontSize: 17, fontWeight: "800", color: colors.ink },
   searchSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
   quick: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: space.lg, marginTop: space.xl },
-  quickItem: { width: "23%", alignItems: "center" },
+  quickItem: { width: "24%", alignItems: "center" },
   quickIcon: { width: 58, height: 58, borderRadius: 20, backgroundColor: colors.redSoft, alignItems: "center", justifyContent: "center", marginBottom: 6 },
   quickLabel: { fontSize: 12, fontWeight: "700", color: colors.ink2, textAlign: "center" },
+  upcoming: { flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: space.lg, marginTop: space.md, backgroundColor: colors.card, borderRadius: radius.lg, padding: 10, borderWidth: 1, borderColor: colors.line },
+  upImg: { width: 56, height: 56, borderRadius: 14 },
+  upKicker: { fontSize: 11, fontWeight: "800", color: colors.red, letterSpacing: 1, textTransform: "uppercase" },
+  upName: { fontSize: 16, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif, marginTop: 1 },
+  upSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  pick: { width: 138, marginRight: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 10, borderWidth: 1, borderColor: colors.line },
+  pickImg: { height: 84, borderRadius: 14, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  pickName: { fontSize: 13, fontWeight: "800", color: colors.ink, minHeight: 34 },
+  pickPrice: { fontSize: 14, fontWeight: "800", color: colors.red, marginTop: 4 },
   reviewText: { fontSize: 14, lineHeight: 21, color: colors.ink2, marginTop: 8, fontStyle: "italic" },
   reviewName: { marginTop: 10, fontWeight: "800", color: colors.ink, fontSize: 13 },
 }));
