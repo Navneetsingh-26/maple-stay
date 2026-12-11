@@ -13,8 +13,8 @@ import { nightsBetween } from "../../lib/pricing";
 import { useApp } from "../../store";
 import { colors, fonts, radius, space, themed } from "../../theme";
 
-// Staggered tile heights per column; both columns sum to the same total so the grid ends flush.
-const TILE_H = [[210, 150, 210], [150, 210, 210]];
+// All destination tiles are the same size.
+const TILE_H = 170;
 
 export default function Home() {
   const { t, lang, search, plural, trips, profile, money2 } = useApp();
@@ -113,23 +113,21 @@ export default function Home() {
         ))}
       </Carousel>
 
-      <SectionHeader title={t("Popular destinations")} action={t("See all")} onAction={() => router.push("/hotels")} />
-      <View style={st.grid}>
-        {[0, 1].map((col) => (
-          <View key={col} style={st.gridCol}>
-            {tiles.filter((_, k) => k % 2 === col).map((d, r) => (
-              <DestinationTile key={d.id} d={d} height={TILE_H[col][r]} stays={plural(stayCount[d.id] ?? 0, "{n} stay", "{n} stays")} onPress={() => router.push({ pathname: "/hotels", params: { dest: d.id } })} />
-            ))}
-          </View>
-        ))}
-      </View>
-
       <SectionHeader title={t("Guest favourites")} action={t("See all")} onAction={() => router.push("/hotels")} />
       <Carousel interval={292} count={6}>
         {[...hotels].sort((a, b) => b.rating * 100 + b.reviews / 100 - (a.rating * 100 + a.reviews / 100)).slice(0, 6).map((h) => (
           <View key={h.id} style={{ marginRight: 12 }}><HotelCard h={h} compact /></View>
         ))}
       </Carousel>
+
+      <SectionHeader title={t("Popular destinations")} action={t("See all")} onAction={() => router.push("/hotels")} />
+      <View style={st.grid}>
+        {tiles.map((d) => (
+          <View key={d.id} style={st.gridCell}>
+            <DestinationTile d={d} height={TILE_H} stays={plural(stayCount[d.id] ?? 0, "{n} stay", "{n} stays")} onPress={() => router.push({ pathname: "/hotels", params: { dest: d.id } })} />
+          </View>
+        ))}
+      </View>
 
       <SectionHeader title={t("Guests say")} />
       <Carousel interval={292} count={Math.min(8, reviews.length)}>
@@ -165,8 +163,8 @@ const st = themed(() => ({
   upKicker: { fontSize: 11, fontWeight: "800", color: colors.red, letterSpacing: 1, textTransform: "uppercase" },
   upName: { fontSize: 16, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif, marginTop: 1 },
   upSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
-  grid: { flexDirection: "row", gap: 12, paddingHorizontal: space.lg },
-  gridCol: { flex: 1 },
+  grid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: space.lg, gap: 12 },
+  gridCell: { width: "48%", flexGrow: 1 },
   pickMeta: { fontSize: 13, color: colors.muted, fontWeight: "600", paddingHorizontal: space.lg, marginTop: -4, marginBottom: 10 },
   pick: { width: 130, marginRight: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 10, borderWidth: 1, borderColor: colors.line },
   pickImg: { height: 96, borderRadius: 14, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center", marginBottom: 8 },

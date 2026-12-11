@@ -60,7 +60,7 @@ export function DestinationTile({ d, height, stays, onPress }: { d: Destination;
 }
 
 const st = themed(() => ({
-  tile: { width: "100%", borderRadius: radius.lg, overflow: "hidden", justifyContent: "flex-end", backgroundColor: colors.sunken, marginBottom: 12 },
+  tile: { width: "100%", borderRadius: radius.lg, overflow: "hidden", justifyContent: "flex-end", backgroundColor: colors.sunken },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, overflow: "hidden", marginBottom: space.lg, ...shadow },
   img: { height: 210, width: "100%", backgroundColor: colors.sunken },
   badge: { position: "absolute", top: 12, left: 12 },
