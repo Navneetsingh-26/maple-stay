@@ -51,7 +51,7 @@ export default function Home() {
   const meal = MEALS.find((m) => m.id === (hour < 10 ? "breakfast" : hour < 15 ? "lunch" : "dinner"))!;
   const tiles = dests.slice(0, 6);
   const stayCount = hotels.reduce<Record<string, number>>((m, h) => { m[h.dest] = (m[h.dest] ?? 0) + 1; return m; }, {});
-  const picks = MENU.filter((d) => d.meal === meal.id).slice(0, 8);
+  const picks = MENU.filter((d) => d.meal === meal.id).slice(0, 4);
   const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
   const cartSub = MENU.reduce((a, d) => a + (cart[d.n[0]] ?? 0) * d.p, 0);
   return (
@@ -120,8 +120,8 @@ export default function Home() {
       </Carousel>
 
       <SectionHeader title={t("Guest favourites")} action={t("See all")} onAction={() => router.push("/hotels")} />
-      <Carousel interval={292} count={6}>
-        {[...hotels].sort((a, b) => b.rating * 100 + b.reviews / 100 - (a.rating * 100 + a.reviews / 100)).slice(0, 6).map((h) => (
+      <Carousel interval={292} count={4}>
+        {[...hotels].sort((a, b) => b.rating * 100 + b.reviews / 100 - (a.rating * 100 + a.reviews / 100)).slice(0, 4).map((h) => (
           <View key={h.id} style={{ marginRight: 12 }}><HotelCard h={h} compact /></View>
         ))}
       </Carousel>
@@ -136,8 +136,8 @@ export default function Home() {
       </View>
 
       <SectionHeader title={t("Guests say")} />
-      <Carousel interval={292} count={Math.min(8, reviews.length)}>
-        {reviews.slice(0, 8).map((r, i) => (
+      <Carousel interval={292} count={Math.min(4, reviews.length)}>
+        {reviews.slice(0, 4).map((r, i) => (
           <Card key={i} style={{ width: 280, marginRight: 12, marginBottom: 6 }}>
             <Text style={{ color: colors.gold, fontSize: 16, letterSpacing: 2 }}>{"★".repeat(r.stars)}</Text>
             <Text style={st.reviewText} numberOfLines={5}>“{r.text}”</Text>
