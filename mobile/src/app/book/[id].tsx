@@ -25,12 +25,16 @@ export default function Book() {
   const [email, setEmail] = useState(profile.email);
   const [phone, setPhone] = useState(profile.phone);
   const [notes, setNotes] = useState("");
+  const [others, setOthers] = useState<{ name: string; email: string; phone: string }[]>([]);
   const [err, setErr] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
   const d = h ? getDestinations(lang).find((x) => x.id === h.dest)! : null;
   const q = useMemo(() => (h && d ? quote(h, d, { checkIn: search.in, checkOut: search.out, roomIdx, rooms, promo }) : null), [h, d, search, roomIdx, rooms, promo]);
   if (!h || !d || !q) return null;
+  const extra = Array.from({ length: Math.max(0, search.guests - 1) }, (_, i) => others[i] ?? { name: "", email: "", phone: "" });
+  const setOther = (i: number, k: "name" | "email" | "phone", v: string) =>
+    setOthers(extra.map((g, j) => (j === i ? { ...g, [k]: v } : g)));
 
   const STEPS = [t("Dates"), t("Room"), t("Details"), t("Review")];
   const validate = (n: number) => {
@@ -40,6 +44,10 @@ export default function Book() {
     if (n === 2) {
       if (!name.trim()) e.name = t("Please enter your name");
       if (!/^\S+@\S+\.\S+$/.test(email.trim())) e.email = t("Please enter a valid email");
+      extra.forEach((g, i) => {
+        if (!g.name.trim()) e[`g${i}name`] = t("Please enter this guest's name");
+        if (g.email.trim() && !/^\S+@\S+\.\S+$/.test(g.email.trim())) e[`g${i}email`] = t("Please enter a valid email");
+      });
     }
     return e;
   };
@@ -61,6 +69,7 @@ export default function Book() {
       ref: "MS-" + Math.random().toString(36).slice(2, 8).toUpperCase(), hotelId: h.id, name: h.name, img: h.img, dest: h.dest,
       checkIn: search.in, checkOut: search.out, nights: q.nights, guests: search.guests, room: q.room.name, rooms, totalCad: q.total, cancel: h.cancel,
       guest: name.trim(), email: email.trim(), phone: phone.trim(), notes: notes.trim(), at: Date.now(),
+      others: extra.map((g) => ({ name: g.name.trim(), email: g.email.trim(), phone: g.phone.trim() })),
     };
     addTrip(trip);
     if (notif.bookings) scheduleBookingReminder(trip, t("Your stay is tomorrow"), t("{hotel} — check-in is tomorrow. Safe travels!", { hotel: h.name }));
@@ -114,10 +123,23 @@ export default function Book() {
 
         {step === 2 ? (
           <>
-            <Text style={st.h2}>{t("Your details")}</Text>
-            <Field label={t("Full name")} value={name} onChangeText={setName} placeholder="Asha Roy" autoComplete="name" textContentType="name" error={err.name} />
-            <Field label={t("Email")} value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" error={err.email} />
-            <Field label={t("Phone (optional)")} value={phone} onChangeText={setPhone} placeholder="+1 604 555 0123" keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />
+            <Text style={st.h2}>{t("Guest details")}</Text>
+            <Text style={st.fine2}>{t("Please enter details for each of the {n} guests.", { n: search.guests })}</Text>
+            <Card style={{ marginTop: space.md }}>
+              <Text style={st.gTitle}>{t("Guest #{n}", { n: 1 })} · {t("Main booker")}</Text>
+              <Field label={t("Full name")} value={name} onChangeText={setName} placeholder="Asha Roy" autoComplete="name" textContentType="name" error={err.name} />
+              <Field label={t("Email")} value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" error={err.email} />
+              <Field label={t("Phone (optional)")} value={phone} onChangeText={setPhone} placeholder="+1 604 555 0123" keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />
+            </Card>
+            {extra.map((g, i) => (
+              <Card key={i} style={{ marginTop: space.md }}>
+                <Text style={st.gTitle}>{t("Guest #{n}", { n: i + 2 })}</Text>
+                <Field label={t("Full name")} value={g.name} onChangeText={(v) => setOther(i, "name", v)} placeholder={t("Full name")} error={err[`g${i}name`]} />
+                <Field label={t("Email (optional)")} value={g.email} onChangeText={(v) => setOther(i, "email", v)} placeholder="guest@example.com" keyboardType="email-address" autoCapitalize="none" error={err[`g${i}email`]} />
+                <Field label={t("Phone (optional)")} value={g.phone} onChangeText={(v) => setOther(i, "phone", v)} placeholder="+1 604 555 0123" keyboardType="phone-pad" />
+              </Card>
+            ))}
+            <View style={{ height: space.md }} />
             <Field label={t("Special requests (optional)")} value={notes} onChangeText={setNotes} multiline placeholder={t("Late check-in, quiet room…")} />
           </>
         ) : null}
@@ -131,6 +153,7 @@ export default function Book() {
               <Row label={t("Guests")} value={String(search.guests)} />
               <Row label={t("Room")} value={`${rooms} × ${t(q.room.name)}`} />
               <Row label={t("Guest")} value={name.trim()} />
+              {extra.map((g, i) => <Row key={i} label={t("Guest #{n}", { n: i + 2 })} value={g.name.trim()} />)}
               <Row label={t("Email")} value={email.trim()} />
             </Card>
             <View style={{ height: space.md }} />
@@ -160,6 +183,7 @@ export default function Book() {
 }
 
 const st = themed(() => ({
+  gTitle: { fontSize: 13, fontWeight: "800", letterSpacing: 0.6, color: colors.red, textTransform: "uppercase", marginBottom: 10 },
   room: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, marginBottom: 10, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.card },
   roomOn: { borderColor: colors.red, backgroundColor: colors.bg },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.line, alignItems: "center", justifyContent: "center" },

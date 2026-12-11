@@ -17,6 +17,8 @@ export type Search = { in: string; out: string; guests: number };
 export type Trip = {
   ref: string; hotelId: number; name: string; img: string; dest: string; checkIn: string; checkOut: string; nights: number;
   guests: number; room: string; rooms: number; totalCad: number; cancel: boolean; guest: string; email: string; phone: string; notes: string; at: number;
+  /** Additional guests beyond the primary booker (optional; older trips don't have it). */
+  others?: { name: string; email: string; phone: string }[];
 };
 export type OrderItem = { n: [string, string]; q: number; p: number };
 export type Order = {

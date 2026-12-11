@@ -43,14 +43,16 @@ function bookingParams(f: Fmt, lang: Lang, b: Trip, h: Hotel, d: Destination, q:
     q.levy ? `${T("Provincial & local levies")}: ${f.cad(q.levy, lang)}` : null,
     `${T("TOTAL")}: ${f.cad(q.total, lang)} CAD`, ``,
     `${T("Cancellation")}: ${cancellation}`, ``,
-    `${T("Guest")}: ${b.guest}`, `${T("Email")}: ${b.email}`, `${T("Phone")}: ${b.phone || "—"}`, `${T("Special requests")}: ${b.notes || T("None")}`,
+    `${T("Guest")}: ${b.guest}`, `${T("Email")}: ${b.email}`, `${T("Phone")}: ${b.phone || "—"}`,
+    ...(b.others ?? []).map((g, i) => `${T("Guest #{n}", { n: i + 2 })}: ${g.name}${g.email ? ` · ${g.email}` : ""}${g.phone ? ` · ${g.phone}` : ""}`),
+    `${T("Special requests")}: ${b.notes || T("None")}`,
   ].filter((l) => l !== null);
   return {
     booking_ref: b.ref, hotel_name: h.name, hotel_location: `${place.name}, ${place.prov}`, hotel_image: img(h.img, 600),
     check_in: f.fmtDate(b.checkIn, lang), check_out: f.fmtDate(b.checkOut, lang), nights: b.nights, room_type: roomType, guests: b.guests,
     subtotal: f.cad(q.sub, lang), discount: q.promoOk ? `−${f.cad(q.discount, lang)} (${q.code})` : "—",
     tax_label: taxLabel, tax: f.cad(q.gst, lang), levies: f.cad(q.levy, lang), total: `${f.cad(q.total, lang)} CAD`, cancellation,
-    guest_name: b.guest, guest_email: b.email, guest_phone: b.phone || "—", special_requests: b.notes || T("None"),
+    guest_name: b.guest, guest_email: b.email, guest_phone: b.phone || "—", special_requests: [b.notes || T("None"), ...(b.others ?? []).map((g, i) => `${T("Guest #{n}", { n: i + 2 })}: ${g.name}${g.email ? ` · ${g.email}` : ""}${g.phone ? ` · ${g.phone}` : ""}`)].join("\n"),
     guest_language: f.lang === "fr" ? "Français" : "English",
     booked_at: new Date().toLocaleString(lang === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium", timeStyle: "short" }),
     owner_email: EMAIL_CONFIG.OWNER_EMAIL, site_url: SITE_URL, details: lines.join("\n"),
