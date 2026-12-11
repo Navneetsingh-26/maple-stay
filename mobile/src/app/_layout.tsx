@@ -1,0 +1,34 @@
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import React from "react";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { AppProvider, useApp } from "../store";
+import { colors } from "../theme";
+
+function Routes() {
+  const { t } = useApp();
+  return (
+    <>
+      <StatusBar style="dark" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="hotel/[id]" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="book/[id]" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
+        <Stack.Screen name="cart" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
+        <Stack.Screen name="reserve" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
+        <Stack.Screen name="settings" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
+        <Stack.Screen name="done" options={{ presentation: "modal", animation: "fade", gestureEnabled: false }} />
+      </Stack>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <AppProvider>
+        <Routes />
+      </AppProvider>
+    </SafeAreaProvider>
+  );
+}
