@@ -17,7 +17,7 @@ import { colors, fonts, radius, space, themed } from "../../theme";
 const TILE_H = 170;
 
 export default function Home() {
-  const { t, lang, search, plural, trips, profile, money2 } = useApp();
+  const { t, lang, search, plural, trips, profile, money2, cart } = useApp();
   const insets = useSafeAreaInsets();
   const dests = getDestinations(lang);
   const hotels = getHotels(lang);
@@ -52,8 +52,11 @@ export default function Home() {
   const tiles = dests.slice(0, 6);
   const stayCount = hotels.reduce<Record<string, number>>((m, h) => { m[h.dest] = (m[h.dest] ?? 0) + 1; return m; }, {});
   const picks = MENU.filter((d) => d.meal === meal.id).slice(0, 8);
+  const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
+  const cartSub = MENU.reduce((a, d) => a + (cart[d.n[0]] ?? 0) * d.p, 0);
   return (
-    <Screen bottomPad={16}>
+    <View style={{ flex: 1 }}>
+    <Screen bottomPad={cartCount ? 96 : 16}>
       <View style={{ height: 330 + insets.top }}>
         <Image source={{ uri: img("photo-1503614472-8c93d56e92ce", 1200) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
         <LinearGradient colors={["rgba(0,0,0,0.45)", "rgba(0,0,0,0.15)", "rgba(0,0,0,0.75)"]} style={StyleSheet.absoluteFill} />
@@ -106,7 +109,10 @@ export default function Home() {
       <Carousel interval={142} count={picks.length}>
         {picks.map((d) => (
           <Pressable key={d.n[0]} onPress={() => { tap(); setPreview(d); }} style={st.pick} accessibilityRole="button" accessibilityLabel={d.n[fi]}>
-            <View style={st.pickImg}><Text style={{ fontSize: 56 }}>{d.e}</Text></View>
+            <View style={st.pickImg}>
+              <Text style={{ fontSize: 56 }}>{d.e}</Text>
+              {cart[d.n[0]] ? <View style={st.pickBadge}><Text style={st.pickBadgeText}>{cart[d.n[0]]}</Text></View> : null}
+            </View>
             <Text style={st.pickName} numberOfLines={2}>{d.n[fi]}</Text>
             <Text style={st.pickPrice}>{money2(d.p)}</Text>
           </Pressable>
@@ -141,6 +147,14 @@ export default function Home() {
       </Carousel>
       <DishPreview dish={preview} onClose={() => setPreview(null)} />
     </Screen>
+    {cartCount ? (
+      <Pressable onPress={() => { tap(); router.push("/cart"); }} style={[st.cartBar, { bottom: 12 }]} accessibilityRole="button">
+        <View style={st.cartCount}><Text style={st.cartCountText}>{cartCount}</Text></View>
+        <Text style={st.cartText}>{t("View order")}</Text>
+        <Text style={st.cartText}>{money2(cartSub)}</Text>
+      </Pressable>
+    ) : null}
+    </View>
   );
 }
 
@@ -168,6 +182,12 @@ const st = themed(() => ({
   pickMeta: { fontSize: 13, color: colors.muted, fontWeight: "600", paddingHorizontal: space.lg, marginTop: -4, marginBottom: 10 },
   pick: { width: 130, marginRight: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 10, borderWidth: 1, borderColor: colors.line },
   pickImg: { height: 96, borderRadius: 14, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  pickBadge: { position: "absolute", top: 6, right: 6, minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 6, backgroundColor: colors.red, alignItems: "center", justifyContent: "center" },
+  pickBadgeText: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  cartBar: { position: "absolute", left: space.lg, right: space.lg, height: 58, borderRadius: radius.pill, backgroundColor: colors.ink, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 },
+  cartCount: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.red, alignItems: "center", justifyContent: "center" },
+  cartCountText: { color: "#fff", fontWeight: "800" },
+  cartText: { color: "#fff", fontWeight: "800", fontSize: 16, paddingHorizontal: 8 },
   pickName: { fontSize: 13, fontWeight: "800", color: colors.ink, minHeight: 34 },
   pickPrice: { fontSize: 14, fontWeight: "800", color: colors.red, marginTop: 4 },
   reviewText: { fontSize: 14, lineHeight: 21, color: colors.ink2, marginTop: 8, fontStyle: "italic" },
