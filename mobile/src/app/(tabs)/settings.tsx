@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import React from "react";
 import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Card, Chip, Field, TopBar } from "../../components/ui";
+import { Button, Card, Chip, Field, TopBar } from "../../components/ui";
 import { cancelAllReminders, ensurePermission } from "../../lib/notify";
 import { useApp, type Appearance } from "../../store";
 import { colors, fonts, space, themed } from "../../theme";
@@ -29,6 +29,18 @@ export function NavRow({ icon, title, sub, onPress, right, danger }: { icon: key
 export default function Settings() {
   const { t, lang, setLang, currency, setCurrency, appearance, setAppearance, profile, setProfile, notif, setNotif, trips, orders, plural, favHotels, favDishes, clearHistory, resetAll } = useApp();
   const insets = useSafeAreaInsets();
+  const [draft, setDraft] = React.useState(profile);
+  const [saved, setSaved] = React.useState(false);
+  const [emailErr, setEmailErr] = React.useState("");
+  React.useEffect(() => { setDraft(profile); }, [profile]);
+  const dirty = draft.name !== profile.name || draft.email !== profile.email || draft.phone !== profile.phone;
+  const edit = (p: Partial<typeof profile>) => { setDraft((d) => ({ ...d, ...p })); setSaved(false); setEmailErr(""); };
+  const saveProfile = () => {
+    const email = draft.email.trim();
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) { setEmailErr(t("Please enter a valid email")); return; }
+    setProfile({ name: draft.name.trim(), email, phone: draft.phone.trim() });
+    setSaved(true);
+  };
 
   const toggle = async (k: "bookings" | "orders", on: boolean) => {
     if (on && !(await ensurePermission())) {
@@ -53,9 +65,11 @@ export default function Settings() {
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: 40 + insets.bottom }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Section title={t("Guest profile")}>
           <Text style={st.hint}>{t("Saved on this device and used to fill in your bookings, orders and reservations.")}</Text>
-          <Field label={t("Full name")} value={profile.name} onChangeText={(v) => setProfile({ name: v })} autoComplete="name" />
-          <Field label={t("Email")} value={profile.email} onChangeText={(v) => setProfile({ email: v })} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-          <Field label={t("Phone (optional)")} value={profile.phone} onChangeText={(v) => setProfile({ phone: v })} keyboardType="phone-pad" />
+          <Field label={t("Full name")} value={draft.name} onChangeText={(v) => edit({ name: v })} autoComplete="name" />
+          <Field label={t("Email")} value={draft.email} error={emailErr} onChangeText={(v) => edit({ email: v })} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
+          <Field label={t("Phone (optional)")} value={draft.phone} onChangeText={(v) => edit({ phone: v })} keyboardType="phone-pad" />
+          <Button title={t("Save profile")} icon="checkmark-circle-outline" onPress={saveProfile} disabled={!dirty} />
+          {saved && !dirty ? <Text style={st.savedNote}>{t("Profile saved")}</Text> : null}
         </Section>
 
         <Section title={t("Language")}>
@@ -101,10 +115,8 @@ export default function Settings() {
 }
 
 const st = themed(() => ({
-  grab: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: colors.line, marginTop: 8 },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.lg, paddingTop: 14, paddingBottom: 6 },
+  savedNote: { color: colors.green, fontWeight: "700", fontSize: 13, textAlign: "center", marginTop: 10 },
   title: { fontSize: 26, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif },
-  close: { color: colors.red, fontWeight: "800", fontSize: 15 },
   label: { fontSize: 12, fontWeight: "800", letterSpacing: 0.8, color: colors.muted, textTransform: "uppercase", marginTop: 24, marginBottom: 10 },
   hint: { fontSize: 13, color: colors.muted, marginBottom: 12, lineHeight: 18 },
   chips: { flexDirection: "row" },

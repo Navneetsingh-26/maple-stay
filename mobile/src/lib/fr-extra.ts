@@ -54,6 +54,8 @@ export const FR_EXTRA: Record<string, string> = {
   "Details": "Coordonnées",
   "Review": "Récapitulatif",
   "Next": "Suivant",
+  "Save profile": "Enregistrer le profil",
+  "Profile saved": "Profil enregistré",
   "{n} stay": "{n} séjour",
   "{n} stays": "{n} séjours",
   "{n} order": "{n} commande",
