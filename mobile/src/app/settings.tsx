@@ -27,7 +27,7 @@ export function NavRow({ icon, title, sub, onPress, right, danger }: { icon: key
 }
 
 export default function Settings() {
-  const { t, lang, setLang, currency, setCurrency, appearance, setAppearance, profile, setProfile, notif, setNotif, trips, orders, favHotels, favDishes, clearHistory, resetAll } = useApp();
+  const { t, lang, setLang, currency, setCurrency, appearance, setAppearance, profile, setProfile, notif, setNotif, trips, orders, plural, favHotels, favDishes, clearHistory, resetAll } = useApp();
   const insets = useSafeAreaInsets();
 
   const toggle = async (k: "bookings" | "orders" | "deals", on: boolean) => {
@@ -38,7 +38,7 @@ export default function Settings() {
     setNotif({ [k]: on });
     if (k === "deals") setDealsWeekly(on, t("This week's deals"), t("New offers are waiting in Maple & Stay — tap to see them."));
   };
-  const share = () => Share.share({ message: `${t("Check out Maple & Stay — hotels and dining across Canada.")} ${SITE}`, url: SITE }).catch(() => {});
+  const share = () => Share.share({ message: `${t("Check out Maple & Stay — hotels and dining across Canada.")} ${SITE}` }).catch(() => {});
   const confirmClear = () => Alert.alert(t("Clear history?"), t("This removes all stays and orders saved on this device."), [
     { text: t("Cancel"), style: "cancel" }, { text: t("Clear"), style: "destructive", onPress: () => { clearHistory(); cancelAllReminders(); } },
   ]);
@@ -83,8 +83,8 @@ export default function Settings() {
 
         <Section title={t("My account")}>
           <Card style={st.list}>
-            <NavRow icon="briefcase-outline" title={t("My bookings & orders")} sub={`${trips.length} ${t("Stays")} · ${orders.length} ${t("Orders")}`} onPress={() => { router.dismiss(); router.navigate("/activity"); }} />
-            <NavRow icon="heart-outline" title={t("Favorites")} sub={`${favHotels.length} ${t("Hotels")} · ${favDishes.length} ${t("Dishes")}`} onPress={() => router.push("/favorites")} />
+            <NavRow icon="briefcase-outline" title={t("My bookings & orders")} sub={`${plural(trips.length, "{n} stay", "{n} stays")} · ${plural(orders.length, "{n} order", "{n} orders")}`} onPress={() => { router.dismiss(); router.navigate("/activity"); }} />
+            <NavRow icon="heart-outline" title={t("Favorites")} sub={`${plural(favHotels.length, "{n} hotel", "{n} hotels")} · ${plural(favDishes.length, "{n} dish", "{n} dishes")}`} onPress={() => router.push("/favorites")} />
             <NavRow icon="trash-outline" title={t("Clear history")} onPress={confirmClear} />
           </Card>
         </Section>
