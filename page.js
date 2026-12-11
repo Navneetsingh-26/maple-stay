@@ -90,7 +90,7 @@ if (destGrid) {
 /* ---------- Featured hotels on home / deals page ---------- */
 const featHotels = $("#featHotels");
 if (featHotels) {
-  mountHotelGrid(featHotels, () => [...HOTELS].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews).slice(0, 3))();
+  mountHotelGrid(featHotels, () => [...HOTELS].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews).slice(0, 4))();
 }
 const dealHotels = $("#dealHotels");
 if (dealHotels) {
@@ -427,13 +427,63 @@ if (menuGrid) {
       } catch (err) { res = { guest: false, error: err?.text || err?.message || String(err) }; }
     }
     btn.disabled = false;
-    saveOrder({ kind: "table", ref: r.ref, mealName: MEALS.find((m) => m.id === r.meal).name, date: r.date, time: r.time, guests: r.guests, notes: r.notes });
+    saveOrder({ kind: "table", ref: r.ref, mealName: MEALS.find((m) => m.id === r.meal).name, date: r.date, time: r.time, guests: r.guests, notes: r.notes, name: r.name, email: r.email });
     const mailLine = res.skipped ? "" : res.guest ? t("A confirmation email was sent to {email}.", { email: r.email }) : t("The email couldn’t be sent. Reason: {reason}", { reason: res.error || "unknown" });
     $("#tableMsg").textContent = `${t("✓ Thank you, {name}! Table {ref} for {guests} on {date} at {time} is reserved.", {
       name: r.name, ref: r.ref, guests: plural(r.guests, "{n} guest", "{n} guests"), date: fmtDate(r.date), time: r.time })} ${mailLine}`;
+    const rb = document.createElement("button");
+    rb.type = "button"; rb.className = "link-btn"; rb.textContent = t("Download receipt (PDF)");
+    rb.addEventListener("click", () => printReceipt(r.ref));
+    $("#tableMsg").append(" ", rb);
     e.target.reset(); tDate.value = iso(addDays(today, 1)); fillSlots();
   });
 }
 
 /* ---------- Finish ---------- */
 reveal();
+
+
+/* ---------- Home: Today's picks. Tap a dish for a preview with + / −; the count shows on the card ---------- */
+const pickGrid = $("#pickGrid");
+if (pickGrid) {
+  const fi = LANG === "fr" ? 1 : 0, cart = store.get("ms_cart", {});
+  const picks = ["breakfast", "brunch", "dinner", "cafe"].map((m) => MENU.find((d) => d.meal === m)).filter(Boolean);
+  const q = (d) => cart[d.n[0]] || 0;
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="dish-modal" id="dishModal" aria-hidden="true"><div class="modal-backdrop" data-dclose></div>
+      <div class="dish-box" role="dialog" aria-modal="true" aria-labelledby="dishName"><button class="modal-close" data-dclose aria-label="${t("Close")}">×</button><div id="dishBody"></div></div></div>
+    <a class="pick-bar" id="pickBar" href="restaurants.html?cart=1"><span class="pb-count" id="pbCount"></span><span id="pbText"></span><b>${t("View order")} →</b></a>`);
+  let open = null;
+  const paint = () => {
+    pickGrid.innerHTML = picks.map((d, i) => `<button class="pick reveal visible" data-i="${i}" aria-label="${d.n[fi]}">
+      ${q(d) ? `<span class="pick-badge">${q(d)}</span>` : ""}<span class="pick-e">${d.e}</span>
+      <h3>${d.n[fi]}</h3><p>${d.d[fi]}</p><b>${money2(d.p)}</b></button>`).join("");
+    const n = Object.values(cart).reduce((a, b) => a + b, 0), sub = Object.entries(cart).reduce((s, [k, c]) => s + (MENU.find((d) => d.n[0] === k)?.p || 0) * c, 0);
+    $("#pickBar").classList.toggle("show", n > 0);
+    $("#pbCount").textContent = n; $("#pbText").textContent = `${plural(n, "{n} item", "{n} items")} · ${money2(sub)}`;
+    if (open !== null) paintDish();
+  };
+  const paintDish = () => {
+    const d = picks[open], c = q(d);
+    $("#dishBody").innerHTML = `<div class="dish-hero">${d.e}</div><h3 id="dishName">${d.n[fi]}</h3>
+      <p class="dish-desc">${d.d[fi]}</p><p class="dish-price">${money2(d.p)}</p>
+      <div class="dish-step"><button data-dec aria-label="${t("Remove one")}" ${c ? "" : "disabled"}>−</button><b>${c}</b><button data-inc aria-label="${t("Add one more")}">+</button></div>
+      <p class="dish-sub">${c ? `${plural(c, "{n} item", "{n} items")} · ${money2(d.p * c)}` : t("Tap + to add this dish to your order.")}</p>
+      <button class="btn btn-primary btn-block" data-dclose>${c ? t("Done") : t("Close")}</button>`;
+  };
+  const dm = $("#dishModal");
+  const show = (i) => { open = i; paintDish(); dm.classList.add("open"); dm.setAttribute("aria-hidden", "false"); };
+  const hide = () => { open = null; dm.classList.remove("open"); dm.setAttribute("aria-hidden", "true"); };
+  pickGrid.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) show(+b.dataset.i); });
+  dm.addEventListener("click", (e) => {
+    if (e.target.closest("[data-dclose]")) return hide();
+    const k = picks[open]?.n[0];
+    if (e.target.closest("[data-inc]")) cart[k] = (cart[k] || 0) + 1;
+    else if (e.target.closest("[data-dec]")) { cart[k] = Math.max(0, (cart[k] || 0) - 1); if (!cart[k]) delete cart[k]; }
+    else return;
+    store.set("ms_cart", cart); paint();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+  onCurrency.push(paint);
+  paint();
+}

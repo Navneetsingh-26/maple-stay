@@ -202,7 +202,7 @@
     const btn = $("#oSubmit"); btn.disabled = true; btn.textContent = t("Sending your order…");
     let res;
     try { res = await sendOrderEmails(o); } catch (err) { res = { guest: false, error: err?.text || err?.message || String(err) }; }
-    saveOrder({ kind: "food", ref: o.ref, mode, total: o.total, sub: o.sub, fee: o.fee, tax: o.tax, items: o.items.map((x) => ({ n: x.n, q: x.q, p: x.p })), guests: o.guests, table: o.table, time: o.time, hotel: o.hotel, room: o.room, notes: o.notes });
+    saveOrder({ kind: "food", ref: o.ref, mode, total: o.total, sub: o.sub, fee: o.fee, tax: o.tax, items: o.items.map((x) => ({ n: x.n, q: x.q, p: x.p })), guests: o.guests, table: o.table, time: o.time, hotel: o.hotel, room: o.room, notes: o.notes, name: o.name, email: o.email, phone: o.phone });
     Object.keys(cart).forEach((k) => delete cart[k]); save(); sync();
     const when = mode === "dinein" ? t("We will have your table and food ready.") : mode === "takeaway" ? t("Ready for pick-up: {time}.", { time: o.time }) : t("Delivery to room {room}: {time}.", { room: o.room, time: o.time });
     const mailLine = res.guest ? `<p class="cf-mail ok">✉ ${t("A summary was emailed to {email}.", { email: o.email })}</p>`
@@ -218,7 +218,9 @@
           <li class="sum tot"><span>${t("Total ({cur})", { cur: state.currency })}</span><b>${money2(o.total)}</b></li></ul>
         ${mailLine}
         <button class="btn btn-primary btn-block" id="doneClose">${t("Done")}</button>
+        <button class="btn btn-ghost dark btn-block" id="doneReceipt">${t("Download receipt (PDF)")}</button>
         <button class="btn btn-ghost dark btn-block" id="doneOrders">${t("View my orders")}</button></div>`;
+    $("#doneReceipt").addEventListener("click", () => printReceipt(o.ref));
     $("#doneClose").addEventListener("click", closeCart);
     $("#doneOrders").addEventListener("click", () => { closeCart(); openDrawer("orders"); });
   }
@@ -238,4 +240,5 @@
   window.__orderSync = sync;
   if (new URLSearchParams(location.search).get("order") === "room") { mode = "room"; save(); }
   sync();
+  if (new URLSearchParams(location.search).get("cart") === "1" && count()) openCart();
 })();

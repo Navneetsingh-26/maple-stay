@@ -142,15 +142,17 @@ const modalHTML = `
           <label>Guests<select id="bGuests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
           <label>Rooms<select id="bRooms"><option>1</option><option>2</option><option>3</option></select></label>
         </div>
-        <label>Room type<select id="bRoom"></select></label>
+        <fieldset class="room-pick"><legend>Room type</legend>
+          <div id="bRoomList"></div><input type="hidden" id="bRoom" value="0" />
+        </fieldset>
+        <h5 class="g-title" id="bG1"></h5>
         <div class="two">
           <label>Full name<input type="text" id="bName" required /></label>
           <label>Email<input type="email" id="bEmail" required autocomplete="email" /></label>
         </div>
-        <div class="two">
-          <label>Phone<input type="tel" id="bPhone" placeholder="+1 555 123 4567" autocomplete="tel" /></label>
-          <label>Promo code<input type="text" id="bPromo" placeholder="e.g. SNOW25" /></label>
-        </div>
+        <label>Phone<input type="tel" id="bPhone" placeholder="+1 555 123 4567" autocomplete="tel" /></label>
+        <div id="bOthers"></div>
+        <label>Promo code<input type="text" id="bPromo" placeholder="e.g. SNOW25" /></label>
         <label>Special requests<textarea id="bNotes" rows="2" placeholder="Late arrival, accessibility needs, celebrations…"></textarea></label>
         <div class="price-box" id="priceBox"></div>
         <button class="btn btn-primary btn-block" type="submit" id="bSubmit">Confirm booking</button>
@@ -306,10 +308,29 @@ const modal = $("#hotelModal");
 const bIn = $("#bIn"), bOut = $("#bOut"), bRoom = $("#bRoom");
 
 function fillRoomOptions() {
-  const keep = bRoom.value;
-  bRoom.innerHTML = ROOM_TYPES.map((r, i) => `<option value="${i}">${t(r.name)} — ${money(state.current.price * r.mult)}${t("/night")} (${t("sleeps {n}", { n: r.cap })})</option>`).join("");
-  if (keep) bRoom.value = keep;
+  const cur = +bRoom.value || 0;
+  $("#bRoomList").innerHTML = ROOM_TYPES.map((r, i) => `<label class="room-card ${i === cur ? "on" : ""}"><input type="radio" name="bRoomRadio" value="${i}" ${i === cur ? "checked" : ""} />
+    <span class="rc-dot"></span><span class="rc-txt"><b>${t(r.name)}</b><small>${t("sleeps {n}", { n: r.cap })}</small></span>
+    <span class="rc-price">${money(state.current.price * r.mult)}<small>${t("/night")}</small></span></label>`).join("");
 }
+$("#bRoomList").addEventListener("change", (e) => {
+  if (e.target.name !== "bRoomRadio") return;
+  bRoom.value = e.target.value;
+  $$(".room-card", $("#bRoomList")).forEach((c) => c.classList.toggle("on", $("input", c).checked));
+  updatePrice();
+});
+
+/* One details form per guest: guest #1 is the main booker (name + email required), the others need a name */
+function renderGuestForms() {
+  const n = +$("#bGuests").value || 1, box = $("#bOthers");
+  $("#bG1").textContent = `${t("Guest #{n}", { n: 1 })} · ${t("Main booker")}`;
+  const keep = $$(".g-other", box).map((el) => [$(".g-name", el).value, $(".g-email", el).value, $(".g-phone", el).value]);
+  box.innerHTML = Array.from({ length: n - 1 }, (_, i) => `<div class="g-other"><h5 class="g-title">${t("Guest #{n}", { n: i + 2 })}</h5>
+    <div class="two"><label>${t("Full name")}<input class="g-name" type="text" required /></label><label>${t("Email (optional)")}<input class="g-email" type="email" /></label></div>
+    <label>${t("Phone (optional)")}<input class="g-phone" type="tel" /></label></div>`).join("");
+  $$(".g-other", box).forEach((el, i) => { if (keep[i]) { $(".g-name", el).value = keep[i][0]; $(".g-email", el).value = keep[i][1]; $(".g-phone", el).value = keep[i][2]; } });
+}
+const otherGuests = () => $$(".g-other", $("#bOthers")).map((el) => ({ name: $(".g-name", el).value.trim(), email: $(".g-email", el).value.trim(), phone: $(".g-phone", el).value.trim() }));
 
 function openHotel(id) {
   const h = HOTELS.find((x) => x.id === id);
@@ -328,7 +349,7 @@ function openHotel(id) {
   main.src = img(pics[0], 1400); main.alt = h.name;
   $("#mThumbs").innerHTML = pics.map((p, i) => `<img src="${img(p, 200)}" data-full="${img(p, 1400)}" class="${i === 0 ? "active" : ""}" alt="${t("Photo {i} of {name}", { i: i + 1, name: h.name })}" />`).join("");
 
-  bRoom.value = "";
+  bRoom.value = "0";
   fillRoomOptions();
   const s = getSearch();
   bIn.min = iso(today);
@@ -336,6 +357,8 @@ function openHotel(id) {
   bOut.min = iso(addDays(bIn.value, 1));
   $("#bGuests").value = s.guests;
   $("#bPromo").value = "";
+  $("#bOthers").innerHTML = "";
+  renderGuestForms();
   updatePrice();
 
   modal.classList.add("open");
@@ -377,6 +400,7 @@ function updatePrice() {
   const capWarn = guests > q.room.cap * q.rooms ? `<div class="row" style="color:var(--red)">${t("⚠ {room} sleeps {n} per room — add a room or pick a suite.", { room: t(q.room.name), n: q.room.cap })}</div>` : "";
   if (q.nights <= 0) { $("#priceBox").innerHTML = `<div class="row">${t("Choose a check-out date after check-in.")}</div>`; return; }
   $("#priceBox").innerHTML = `
+    <div class="row room-row"><span>${t("Room")}</span><span>${q.rooms} × ${t(q.room.name)}</span></div>
     <div class="row"><span>${money2(q.nightly)} × ${plural(q.nights, "{n} night", "{n} nights")}${q.rooms > 1 ? ` × ${t("{n} rooms", { n: q.rooms })}` : ""}</span><span>${money2(q.sub)}</span></div>
     ${q.promoOk ? `<div class="row save"><span>${t(q.promo.label)} (${q.code})</span><span>−${money2(q.discount)}</span></div>` : ""}
     ${q.code && !q.promoOk ? `<div class="row" style="color:var(--muted)"><span>${q.promo ? t("Code needs {n}+ nights", { n: q.promo.minNights }) : t("Code not recognised")}</span></div>` : ""}
@@ -386,6 +410,7 @@ function updatePrice() {
     ${capWarn}`;
 }
 ["#bIn", "#bOut", "#bRoom", "#bRooms", "#bGuests", "#bPromo"].forEach((s) => $(s).addEventListener("input", updatePrice));
+$("#bGuests").addEventListener("input", renderGuestForms);
 bIn.addEventListener("change", () => {
   bOut.min = iso(addDays(bIn.value, 1));
   if (bOut.value <= bIn.value) bOut.value = iso(addDays(bIn.value, 2));
@@ -426,6 +451,7 @@ function bookingEmailParams(b, h, q, lang = "en") {
     `${T("Guest")}: ${b.guest}`,
     `${T("Email")}: ${b.email}`,
     `${T("Phone")}: ${b.phone || "—"}`,
+    ...(b.others || []).map((g, i) => `${T("Guest #{n}", { n: i + 2 })}: ${[g.name, g.email, g.phone].filter(Boolean).join(" · ")}`),
     `${T("Special requests")}: ${b.notes || T("None")}`,
   ].filter((l) => l !== null);
 
@@ -497,11 +523,13 @@ $("#bookingForm").addEventListener("submit", async (e) => {
   const h = state.current;
   const ref = "MS-" + Math.random().toString(36).slice(2, 8).toUpperCase();
   const booking = {
-    ref, hotelId: h.id, name: h.name, img: h.img, dest: h.dest,
+    ref, at: Date.now(), hotelId: h.id, name: h.name, img: h.img, dest: h.dest,
     checkIn: bIn.value, checkOut: bOut.value, nights: q.nights, guests: +$("#bGuests").value,
     room: q.room.name, rooms: q.rooms, totalCad: q.total, cancel: h.cancel,
     guest: $("#bName").value.trim(), email: $("#bEmail").value.trim(),
     phone: $("#bPhone").value.trim(), notes: $("#bNotes").value.trim(),
+    others: otherGuests(),
+    price: { nightly: q.nightly, sub: q.sub, discount: q.promoOk ? q.discount : 0, code: q.promoOk ? q.code : "", gst: q.gst, levy: q.levy, hst: !!q.d.hst, pct: q.d.gst },
   };
 
   const btn = $("#bSubmit");
@@ -522,6 +550,7 @@ $("#bookingForm").addEventListener("submit", async (e) => {
   updateCounts();
   closeModal();
   e.target.reset();
+  $("#bOthers").innerHTML = "";
 
   showConfirmation(booking, h, q, result);
 });
@@ -542,6 +571,7 @@ function showConfirmation(b, h, q, result) {
       <dt>${t("Check-in")}</dt><dd>${fmtDate(b.checkIn)} <small>${t("from 3:00 PM")}</small></dd>
       <dt>${t("Check-out")}</dt><dd>${fmtDate(b.checkOut)} <small>${t("by 11:00 AM")}</small></dd>
       <dt>${t("Room")}</dt><dd>${b.rooms} × ${t(b.room)} · ${plural(b.nights, "{n} night", "{n} nights")} · ${plural(b.guests, "{n} guest", "{n} guests")}</dd>
+      <dt>${t("Guests")}</dt><dd>${[b.guest, ...(b.others || []).map((g) => g.name)].join(", ")}</dd>
       <dt>${t("Total")}</dt><dd><strong>${money2(q.total)}</strong></dd>
       <dt>${t("Cancellation")}</dt><dd>${t(h.cancel ? "Free cancellation up to 48 hours before check-in" : "Non-refundable")}</dd>
     </dl>
@@ -550,11 +580,13 @@ function showConfirmation(b, h, q, result) {
     <div class="cf-actions">
       <a class="btn btn-primary" href="restaurants.html?order=room">${t("Order food to your room")}</a>
       <button class="btn btn-ghost dark" id="cfCal">${t("Add to calendar")}</button>
+      <button class="btn btn-ghost dark" id="cfReceipt">${t("Download receipt (PDF)")}</button>
       <button class="btn btn-ghost dark" id="cfTrips">${t("View my stays")}</button>
     </div>`;
   const cf = $("#confirmModal");
   cf.classList.add("open"); cf.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
   $("#cfTrips").addEventListener("click", () => { closeConfirm(); openDrawer("trips"); });
+  $("#cfReceipt").addEventListener("click", () => printReceipt(b.ref));
   $("#cfCal").addEventListener("click", () => {
     const day = (s) => s.replace(/-/g, "");
     const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Maple & Stay//EN", "BEGIN:VEVENT", `UID:${b.ref}@maplestay`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`,
@@ -569,10 +601,11 @@ function closeConfirm() {
 }
 
 /* ===== Right sidebar: Bookings and Orders history ===== */
-let drawerMode = "trips";
+let drawerMode = "trips", drawerView = null; // drawerView = reference of the stay/order whose full details are open
+const escH = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const drawer = $("#drawer"), drawerBackdrop = $("#drawerBackdrop");
 function openDrawer(mode) {
-  drawerMode = mode;
+  drawerMode = mode; drawerView = null;
   renderDrawer();
   drawer.classList.add("open"); drawerBackdrop.classList.add("open");
   drawer.setAttribute("aria-hidden", "false");
@@ -591,32 +624,126 @@ function saveOrder(entry) {
 function orderCardHTML(o) {
   const fi = LANG === "fr" ? 1 : 0;
   if (o.kind === "table") {
-    return `<div class="trip order"><div class="o-ic">🍽️</div><div>
+    return `<div class="trip order" data-open="${o.ref}"><div class="o-ic">🍽️</div><div>
       <span class="o-tag res">${t("Reservation")}</span>
       <h4>${t("Table reservation")}</h4>
       <p>${fmtDate(o.date)} · ${o.time} · ${plural(o.guests, "{n} guest", "{n} guests")}</p>
       <p>${t(o.mealName)}${o.notes ? ` · ${o.notes}` : ""}</p>
-      <p class="o-meta">${t("Ref {ref}", { ref: o.ref })} · ${placed(o.at)}</p></div></div>`;
+      <p class="o-meta">${t("Ref {ref}", { ref: o.ref })} · ${placed(o.at)}</p><span class="o-more">${t("View details")} ›</span></div></div>`;
   }
   const modes = { dinein: ["🍽️", "Dine in"], takeaway: ["🥡", "Take away"], room: ["🛎️", "Room service"] };
   const [ic, mn] = modes[o.mode] || ["🍽️", "Dine in"];
   const where = !o.items ? "" : o.mode === "room" ? `${o.hotel} · ${t("Room")} ${o.room} · ${o.time}` : o.mode === "takeaway" ? `${t("Pick-up time")}: ${o.time}`
     : `${plural(+o.guests || 1, "{n} guest", "{n} guests")}${o.table ? ` · ${t("Table")} ${o.table}` : ""}`;
-  return `<div class="trip order"><div class="o-ic">${ic}</div><div>
-    <span class="o-tag">${t("Order")}</span>
+  return `<div class="trip order" data-open="${o.ref}"><div class="o-ic">${ic}</div><div>
+    <span class="o-tag">${t("Ordered")}</span>
     <h4>${t("Food order")} · ${t(mn)}</h4>
     ${o.items ? `<ul class="o-items">${o.items.map((x) => `<li>${x.q} × ${x.n[fi]}</li>`).join("")}</ul>` : ""}
     ${where ? `<p>${where}</p>` : ""}
     <p><strong>${money2(o.total)}</strong> · ${t("Ref {ref}", { ref: o.ref })}</p>
-    <p class="o-meta">${placed(o.at)}</p></div></div>`;
+    <p class="o-meta">${placed(o.at)}</p><span class="o-more">${t("View details")} ›</span></div></div>`;
+}
+
+/* ===== Full details of one stay / food order / table reservation (also used for the PDF receipt) ===== */
+const MODE_LABEL = { dinein: "Dine in", takeaway: "Take away", room: "Room service" };
+function receiptModel(ref) {
+  const fi = LANG === "fr" ? 1 : 0;
+  const tr = state.trips.find((x) => x.ref === ref);
+  if (tr) {
+    const d = destOf(tr.dest), h = HOTELS.find((x) => x.id === tr.hotelId), p = tr.price, pay = [];
+    if (p) {
+      pay.push([`${money2(p.nightly)} × ${tr.nights} × ${tr.rooms}`, money2(p.sub)]);
+      if (p.discount > 0) pay.push([`${t("Discount")} (${p.code})`, "−" + money2(p.discount)]);
+      pay.push([`${t(p.hst ? "HST" : "GST")} (${(p.pct * 100).toFixed(0)}%)`, money2(p.gst)]);
+      if (p.levy > 0) pay.push([t("Provincial & local levies"), money2(p.levy)]);
+    }
+    const guests = [{ name: tr.guest, email: tr.email, phone: tr.phone }, ...(tr.others || [])];
+    return {
+      title: t("Stay details"), doc: t("Stay receipt"), heading: tr.name, total: money2(tr.totalCad), img: tr.img,
+      sections: [
+        { lines: [[t("Reference"), tr.ref], [t("Hotel"), `${tr.name}${d ? ` — ${d.name}, ${d.prov}` : ""}`], ...(tr.at ? [[t("Booked on"), placed(tr.at)]] : [])] },
+        { title: t("Your stay"), lines: [[t("Check-in"), `${fmtDate(tr.checkIn)} · ${t("from 3:00 PM")}`], [t("Check-out"), `${fmtDate(tr.checkOut)} · ${t("by 11:00 AM")}`], [t("Nights"), tr.nights], [t("Room"), `${tr.rooms} × ${t(tr.room)}`], [t("Guests"), tr.guests]] },
+        ...guests.map((g, i) => ({ title: `${t("Guest #{n}", { n: i + 1 })}${i === 0 ? ` · ${t("Main booker")}` : ""}`, lines: [[t("Name"), g.name], ...(g.email ? [[t("Email"), g.email]] : []), ...(g.phone ? [[t("Phone"), g.phone]] : [])] })),
+        ...(tr.notes ? [{ title: t("Special requests"), lines: [["", tr.notes]] }] : []),
+        { title: t("Payment"), lines: [...pay, [t("Total"), money2(tr.totalCad), true], [t("Cancellation"), t((h ? h.cancel : tr.cancel) ? "Free cancellation up to 48 hours before check-in" : "Non-refundable")]] },
+      ],
+    };
+  }
+  const o = state.orders.find((x) => x.ref === ref);
+  if (!o) return null;
+  const contact = (o.name || o.email) ? [{ title: t("Contact"), lines: [[t("Name"), o.name || "—"], [t("Email"), o.email || "—"], [t("Phone"), o.phone || "—"]] }] : [];
+  const notes = o.notes ? [{ title: t("Special requests"), lines: [["", o.notes]] }] : [];
+  if (o.kind === "table") {
+    return {
+      title: t("Reservation details"), doc: t("Reservation receipt"), heading: t("Table reservation"), total: "",
+      sections: [
+        { lines: [[t("Reference"), o.ref], [t("Booked on"), placed(o.at)]] },
+        { title: t("Reservation"), lines: [[t("Meal"), t(o.mealName)], [t("Date"), fmtDate(o.date)], [t("Time"), o.time], [t("Guests"), o.guests]] },
+        ...contact, ...notes,
+      ],
+    };
+  }
+  const mode = o.mode || "dinein", svc = [[t("Service"), t(MODE_LABEL[mode])]];
+  if (mode === "dinein") { svc.push([t("Guests"), +o.guests || 1]); if (o.table) svc.push([t("Table"), o.table]); }
+  if (mode === "takeaway") svc.push([t("Pick-up time"), o.time]);
+  if (mode === "room") svc.push([t("Delivery"), `${o.hotel} · ${t("Room")} ${o.room} · ${o.time}`]);
+  const money = o.sub != null ? [[t("Subtotal"), money2(o.sub)], ...(o.fee ? [[t("Room service fee"), money2(o.fee)]] : []), [t("GST (5%)"), money2(o.tax)]] : [];
+  return {
+    title: t("Order details"), doc: t("Order receipt"), heading: `${t("Food order")} · ${t(MODE_LABEL[mode])}`, total: money2(o.total),
+    sections: [
+      { lines: [[t("Reference"), o.ref], [t("Ordered on"), placed(o.at)]] },
+      { title: t("Items"), lines: [...(o.items || []).map((x) => [`${x.q} × ${x.n[fi]}`, money2(x.p * x.q)]), ...money, [t("Total"), money2(o.total), true]] },
+      { title: t("Service"), lines: svc },
+      ...contact, ...notes,
+    ],
+  };
+}
+function detailHTML(m) {
+  return `${m.img ? `<img class="dt-hero" src="${img(m.img, 700)}" alt="" />` : ""}
+    <h4 class="dt-name">${escH(m.heading)}</h4>
+    ${m.sections.map((sec) => `${sec.title ? `<h5 class="dt-h">${escH(sec.title)}</h5>` : ""}<dl class="dt-card">${sec.lines.map(([l, v, b]) =>
+      l ? `<div class="${b ? "b" : ""}"><dt>${escH(l)}</dt><dd>${escH(v)}</dd></div>` : `<div class="note"><dd>${escH(v)}</dd></div>`).join("")}</dl>`).join("")}
+    <button class="btn btn-primary btn-block" data-receipt>${t("Download receipt (PDF)")}</button>`;
+}
+
+/* Receipt: a plain text document with the app name on top. "Save as PDF" in the print dialog gives the PDF file. */
+function printReceipt(ref) {
+  const m = receiptModel(ref);
+  if (!m) return toast(t("We couldn’t find this booking."));
+  const rows = (sec) => sec.lines.map(([l, v, b]) => l ? `<tr><td>${escH(l)}</td><td class="r${b ? " b" : ""}">${escH(v)}</td></tr>` : `<tr><td colspan="2">${escH(v)}</td></tr>`).join("");
+  const html = `<!doctype html><html lang="${LANG}"><head><meta charset="utf-8"><title>Maple-Stay-Receipt-${escH(ref)}</title><style>
+    @page{margin:18mm} body{font:12pt/1.45 Helvetica,Arial,sans-serif;color:#000;margin:0}
+    h1{font-size:26pt;text-align:center;margin:0}.doc{text-align:center;font-size:14pt;margin:4px 0 0}hr{border:0;border-top:1px solid #000;margin:14px 0}
+    h2{font-size:12pt;margin:18px 0 4px;text-decoration:underline}table{width:100%;border-collapse:collapse}td{padding:3px 0;vertical-align:top}
+    td.r{text-align:right}td.b{font-weight:bold}.tot td{border-top:1px solid #000;padding-top:8px;font-size:14pt;font-weight:bold}.fine{margin-top:28px;font-size:9pt;text-align:center}
+  </style></head><body><h1>Maple &amp; Stay</h1><p class="doc">${escH(m.doc)}</p><hr>
+  ${m.sections.map((sec) => `${sec.title ? `<h2>${escH(sec.title)}</h2>` : ""}<table>${rows(sec)}</table>`).join("")}
+  <p class="fine">${escH(t("Demo — no payment is taken"))}<br>${escH(t("Thank you for choosing Maple & Stay."))}</p></body></html>`;
+  const f = document.createElement("iframe");
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  document.body.appendChild(f);
+  f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+  const oldTitle = document.title;
+  document.title = `Maple-Stay-Receipt-${ref}`; // suggested file name in "Save as PDF"
+  setTimeout(() => {
+    f.contentWindow.focus(); f.contentWindow.print();
+    setTimeout(() => { document.title = oldTitle; f.remove(); }, 1500);
+  }, 250);
 }
 function renderDrawer() {
   const body = $("#drawerBody");
   $("#drawerTitle").textContent = t("Stays & Orders");
+  if (drawerView) {
+    const m = receiptModel(drawerView);
+    $("#drawerTitle").textContent = m ? m.title : t("Stays & Orders");
+    body.innerHTML = `<button class="dt-back" data-back>‹ ${t("Back")}</button>` + (m ? detailHTML(m) : `<p class="empty">${t("We couldn’t find this booking.")}</p>`);
+    body.scrollTop = 0;
+    return;
+  }
   const tabs = `<div class="dtabs"><button class="${drawerMode === "trips" ? "on" : ""}" data-tab="trips">🏨 ${t("Stays")} (${state.trips.length})</button><button class="${drawerMode === "orders" ? "on" : ""}" data-tab="orders">🍽️ ${t("Orders")} (${state.orders.length})</button></div>`;
   if (drawerMode === "trips") {
     body.innerHTML = tabs + (state.trips.length ? state.trips.map((tr) => `
-      <div class="trip">
+      <div class="trip" data-open="${tr.ref}">
         <img src="${img(tr.img, 200)}" alt="" />
         <div>
           <span class="o-tag booked">${t("Booked")}</span>
@@ -624,6 +751,7 @@ function renderDrawer() {
           <p>${fmtDate(tr.checkIn)} → ${fmtDate(tr.checkOut)} · ${plural(tr.nights, "{n} night", "{n} nights")}</p>
           <p>${tr.rooms} × ${t(tr.room)} · ${plural(tr.guests, "{n} guest", "{n} guests")}</p>
           <p><strong>${money2(tr.totalCad)}</strong> · ${t("Ref {ref}", { ref: tr.ref })}</p>
+          <span class="o-more">${t("View details")} ›</span>
         </div>
       </div>`).join("") : `<p class="empty">${t("No bookings yet. Find a stay you love and book it — it’ll show up here.")}</p>`);
   } else {
@@ -641,8 +769,12 @@ $("#drawerBody").addEventListener("click", (e) => {
     updateCounts(); renderDrawer();
     return toast(t("Booking {ref} cancelled", { ref: tr.ref }));
   }
+  if (e.target.closest("[data-back]")) { drawerView = null; return renderDrawer(); }
+  if (e.target.closest("[data-receipt]")) return printReceipt(drawerView);
+  const card = e.target.closest("[data-open]");
+  if (card) { drawerView = card.dataset.open; return renderDrawer(); }
   const tab = e.target.closest("[data-tab]");
-  if (tab) { drawerMode = tab.dataset.tab; renderDrawer(); }
+  if (tab) { drawerMode = tab.dataset.tab; drawerView = null; renderDrawer(); }
 });
 const closeMenu = () => { navLinks.classList.remove("open"); burger.classList.remove("open"); header.classList.remove("menu-open"); };
 $$("[data-activity]").forEach((b) => b.addEventListener("click", () => { closeMenu(); openDrawer(drawerMode); }));

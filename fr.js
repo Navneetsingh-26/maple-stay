@@ -333,4 +333,16 @@ const FR = {
   "Tap “Install app” or “Add to Home screen”.": "Touchez « Installer l’appli » ou « Ajouter à l’écran d’accueil ».",
   "Tap Install. The Maple & Stay icon appears on your home screen.": "Touchez Installer. L’icône Maple & Stay apparaît sur votre écran d’accueil.",
   "App": "Appli",
+  /* ---- features ported from the mobile app ---- */
+  "Guest #{n}": "Voyageur n° {n}", "Main booker": "Réservant principal", "Email (optional)": "Courriel (facultatif)", "Phone (optional)": "Téléphone (facultatif)",
+  "Ordered": "Commandé", "Ordered on": "Commandé le", "Booked on": "Réservé le", "View details": "Voir les détails", "Back": "Retour",
+  "Stay details": "Détails du séjour", "Order details": "Détails de la commande", "Reservation details": "Détails de la réservation",
+  "We couldn’t find this booking.": "Nous n’avons pas trouvé cette réservation.", "Your stay": "Votre séjour", "Payment": "Paiement",
+  "Reference": "Référence", "Hotel": "Hôtel", "Nights": "Nuits", "Room": "Chambre", "Name": "Nom", "Contact": "Contact", "Items": "Articles", "Service": "Service",
+  "Delivery": "Livraison", "Reservation": "Réservation", "Meal": "Repas", "Date": "Date", "Time": "Heure", "Table": "Table", "Subtotal": "Sous-total", "Total": "Total",
+  "Download receipt (PDF)": "Télécharger le reçu (PDF)", "Stay receipt": "Reçu de séjour", "Order receipt": "Reçu de commande", "Reservation receipt": "Reçu de réservation",
+  "Demo — no payment is taken": "Démo — aucun paiement n’est prélevé", "Thank you for choosing Maple & Stay.": "Merci d’avoir choisi Maple & Stay.",
+  "Today’s picks": "Choix du jour", "Maple & Stay Kitchen": "Cuisine Maple & Stay", "Tap a dish to see it up close and add it to your order.": "Touchez un plat pour le voir de près et l’ajouter à votre commande.",
+  "See the full menu →": "Voir le menu complet →", "View order": "Voir la commande", "Done": "Terminé", "Tap + to add this dish to your order.": "Touchez + pour ajouter ce plat à votre commande.",
+  "Maple &amp; Stay Kitchen": "Cuisine Maple &amp; Stay",
 };
