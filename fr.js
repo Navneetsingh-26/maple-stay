@@ -321,4 +321,15 @@ const FR = {
   "Order": "Commande", "Reservation": "Réservation",
   "Booked": "Réservé",
   "🌐 Language": "🌐 Langue",
+  /* ---- install app ---- */
+  "Install app": "Installer l’appli", "App installed": "Appli installée", "Install Maple & Stay": "Installer Maple & Stay",
+  "On iPhone and iPad:": "Sur iPhone et iPad :", "On Android:": "Sur Android :",
+  "Open this site in Safari (not inside another app).": "Ouvrez ce site dans Safari (pas dans une autre appli).",
+  "Tap the Share button at the bottom of the screen.": "Touchez le bouton Partager au bas de l’écran.",
+  "Scroll down and tap “Add to Home Screen”.": "Faites défiler et touchez « Sur l’écran d’accueil ».",
+  "Tap Add. The Maple & Stay icon appears on your home screen.": "Touchez Ajouter. L’icône Maple & Stay apparaît sur votre écran d’accueil.",
+  "Open this site in Chrome.": "Ouvrez ce site dans Chrome.",
+  "Tap the ⋮ menu at the top right.": "Touchez le menu ⋮ en haut à droite.",
+  "Tap “Install app” or “Add to Home screen”.": "Touchez « Installer l’appli » ou « Ajouter à l’écran d’accueil ».",
+  "Tap Install. The Maple & Stay icon appears on your home screen.": "Touchez Installer. L’icône Maple & Stay apparaît sur votre écran d’accueil.",
 };

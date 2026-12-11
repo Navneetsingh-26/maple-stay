@@ -81,6 +81,7 @@ const headerHTML = `
     <nav class="nav-links" id="navLinks" aria-label="Main">
       ${NAV_ITEMS.map(([id, label, href]) => `<a href="${href}" class="${PAGE === id ? "active" : ""}" ${PAGE === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
       <button class="activity-btn mobile-only" data-activity><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 7h14a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm4-3h6a1 1 0 0 1 1 1v2H8V5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Stays & Orders</span> <b class="badge activity-count">0</b></button>
+      <button class="install-btn mobile-only" data-install hidden>📲 <span>Install app</span></button>
       <div class="menu-lang mobile-only"><span>🌐 Language</span><button class="lang-btn" aria-label="${LANG === "fr" ? "Switch to English" : "Passer au français"}"><span class="${LANG === "en" ? "on" : ""}">EN</span><span class="${LANG === "fr" ? "on" : ""}">FR</span></button></div>
     </nav>
     <div class="nav-right">
@@ -105,7 +106,7 @@ const footerHTML = `
       </ul>
     </div>
     <div><h4>Explore</h4><a href="destinations.html">Destinations</a><a href="hotels.html">Hotels</a><a href="restaurants.html">Restaurant</a><a href="videos.html">Videos</a><a href="deals.html">Deals</a></div>
-    <div><h4>Support</h4><a href="contact.html#faq">FAQ</a><a href="contact.html">Contact us</a><a href="#" data-trips>Stays & Orders</a><a href="about.html#accessibility">Accessibility</a></div>
+    <div><h4>Support</h4><a href="contact.html#faq">FAQ</a><a href="contact.html">Contact us</a><a href="#" data-trips>Stays & Orders</a><a href="about.html#accessibility">Accessibility</a><a href="#" data-install hidden>Install app</a></div>
     <div><h4>Company</h4><a href="about.html">About</a><a href="about.html#careers">Careers</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>
   </div>
   <div class="container foot-bottom">
@@ -661,3 +662,29 @@ if (_hotelParam && HOTELS.some((h) => h.id === _hotelParam)) openHotel(_hotelPar
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
+
+/* ===== Install app button (Android prompt, iPhone/other instructions) ===== */
+let deferredInstall = null;
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isAndroid = /android/i.test(navigator.userAgent);
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
+window.addEventListener("appinstalled", () => { deferredInstall = null; $$("[data-install]").forEach((b) => (b.hidden = true)); toast(t("App installed")); });
+if (!isStandalone && (isIOS || isAndroid || "ontouchstart" in window)) $$("[data-install]").forEach((b) => (b.hidden = false));
+function showInstallHelp() {
+  const steps = isIOS
+    ? [t("Open this site in Safari (not inside another app)."), t("Tap the Share button at the bottom of the screen."), t("Scroll down and tap “Add to Home Screen”."), t("Tap Add. The Maple & Stay icon appears on your home screen.")]
+    : [t("Open this site in Chrome."), t("Tap the ⋮ menu at the top right."), t("Tap “Install app” or “Add to Home screen”."), t("Tap Install. The Maple & Stay icon appears on your home screen.")];
+  const m = document.createElement("div");
+  m.className = "install-modal";
+  m.innerHTML = `<div class="install-box" role="dialog" aria-modal="true"><button class="install-x" aria-label="${t("Close")}">×</button>
+    <img src="icons/icon-192.png" alt="" width="64" height="64" /><h3>${t("Install Maple & Stay")}</h3>
+    <p>${isIOS ? t("On iPhone and iPad:") : t("On Android:")}</p><ol>${steps.map((x) => `<li>${x}</li>`).join("")}</ol></div>`;
+  m.addEventListener("click", (e) => { if (e.target === m || e.target.closest(".install-x")) m.remove(); });
+  document.body.appendChild(m);
+}
+$$("[data-install]").forEach((b) => b.addEventListener("click", async (e) => {
+  e.preventDefault(); closeMenu();
+  if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice.catch(() => {}); deferredInstall = null; }
+  else showInstallHelp();
+}));
