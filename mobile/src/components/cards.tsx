@@ -46,7 +46,21 @@ export function DestinationCard({ d, onPress }: { d: Destination; onPress: () =>
   );
 }
 
+export function DestinationTile({ d, height, stays, onPress }: { d: Destination; height: number; stays: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={() => { tap(); onPress(); }} style={({ pressed }) => [st.tile, { height }, pressed && { transform: [{ scale: 0.97 }] }]} accessibilityRole="button" accessibilityLabel={`${d.name}, ${stays}`}>
+      <Image source={{ uri: img(d.img, 600) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
+      <LinearGradient colors={["transparent", "rgba(0,0,0,0.75)"]} style={StyleSheet.absoluteFill} />
+      <View style={{ padding: 12 }}>
+        <Text style={st.destName}>{d.name}</Text>
+        <Text style={st.destProv} numberOfLines={1}>{d.prov} · {stays}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
 const st = themed(() => ({
+  tile: { width: "100%", borderRadius: radius.lg, overflow: "hidden", justifyContent: "flex-end", backgroundColor: colors.sunken, marginBottom: 12 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, overflow: "hidden", marginBottom: space.lg, ...shadow },
   img: { height: 210, width: "100%", backgroundColor: colors.sunken },
   badge: { position: "absolute", top: 12, left: 12 },

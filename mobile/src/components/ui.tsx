@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, radius, shadow, space, themed } from "../theme";
 
@@ -77,6 +77,25 @@ export function Tag({ label, tone = "red" }: { label: string; tone?: "red" | "gr
   return <View style={[s.tag, { backgroundColor: map[tone] }]}><Text style={[s.tagText, tone === "dark" && { color: colors.onInk }]}>{label.toUpperCase()}</Text></View>;
 }
 
+/** Horizontal snapping carousel with page dots. `interval` = card width + gap. */
+export function Carousel({ children, interval, count }: { children: React.ReactNode; interval: number; count: number }) {
+  const [i, setI] = React.useState(0);
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const n = Math.round(e.nativeEvent.contentOffset.x / interval);
+    setI((p) => (p === n ? p : Math.max(0, Math.min(count - 1, n))));
+  };
+  return (
+    <View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg }} snapToInterval={interval} decelerationRate="fast" onScroll={onScroll} scrollEventThrottle={16}>
+        {children}
+      </ScrollView>
+      <View style={s.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {Array.from({ length: count }).map((_, k) => <View key={k} style={[s.dot, k === i && s.dotOn]} />)}
+      </View>
+    </View>
+  );
+}
+
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
     <View style={s.sectionHead}>
@@ -139,6 +158,9 @@ const s = themed(() => ({
   iconBadgeText: { color: "#fff", fontSize: 10, fontWeight: "800" },
   btn: { height: 52, borderRadius: radius.pill, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 22 },
   btnText: { fontSize: 16, fontWeight: "700" },
+  dots: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 6 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.line },
+  dotOn: { width: 18, backgroundColor: colors.red },
   chip: { paddingHorizontal: 16, height: 38, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center", marginRight: 8 },
   chipText: { fontSize: 14, fontWeight: "600", color: colors.ink2 },
   heart: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.card, alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },

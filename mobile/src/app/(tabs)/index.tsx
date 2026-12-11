@@ -2,15 +2,19 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { DestinationCard, HotelCard } from "../../components/cards";
-import { Card, Screen, SectionHeader, tap } from "../../components/ui";
-import { getDestinations, getHotels, getReviews, img, MEALS, MENU } from "../../lib/data";
+import { DestinationTile, HotelCard } from "../../components/cards";
+import { DishPreview } from "../../components/DishPreview";
+import { Card, Carousel, Screen, SectionHeader, tap } from "../../components/ui";
+import { getDestinations, getHotels, getReviews, img, MEALS, MENU, type Dish } from "../../lib/data";
 import { nightsBetween } from "../../lib/pricing";
 import { useApp } from "../../store";
 import { colors, fonts, radius, space, themed } from "../../theme";
+
+// Staggered tile heights per column; both columns sum to the same total so the grid ends flush.
+const TILE_H = [[210, 150, 210], [150, 210, 210]];
 
 export default function Home() {
   const { t, lang, search, plural, trips, profile, money2 } = useApp();
@@ -20,6 +24,7 @@ export default function Home() {
   const reviews = getReviews(lang);
   const nights = Math.max(1, nightsBetween(search.in, search.out));
   const fi = lang === "fr" ? 1 : 0;
+  const [preview, setPreview] = useState<Dish | null>(null);
   const locale = lang === "fr" ? "fr-CA" : "en-CA";
 
   // Greeting
@@ -44,6 +49,8 @@ export default function Home() {
 
   // Today's picks: dishes for the meal that fits the time of day
   const meal = MEALS.find((m) => m.id === (hour < 10 ? "breakfast" : hour < 15 ? "lunch" : "dinner"))!;
+  const tiles = dests.slice(0, 6);
+  const stayCount = hotels.reduce<Record<string, number>>((m, h) => { m[h.dest] = (m[h.dest] ?? 0) + 1; return m; }, {});
   const picks = MENU.filter((d) => d.meal === meal.id).slice(0, 8);
   return (
     <Screen bottomPad={16}>
@@ -94,31 +101,38 @@ export default function Home() {
         ))}
       </View>
 
-      <SectionHeader title={`${t("Today's picks")} · ${meal.icon} ${t(meal.name)}`} action={t("See menu")} onAction={() => router.push("/food")} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg }}>
+      <SectionHeader title={t("Today's picks")} action={t("See menu")} onAction={() => router.push("/food")} />
+      <Text style={st.pickMeta}>{meal.icon} {t(meal.name)} · {meal.hours}</Text>
+      <Carousel interval={142} count={picks.length}>
         {picks.map((d) => (
-          <Pressable key={d.n[0]} onPress={() => { tap(); router.push("/food"); }} style={st.pick} accessibilityRole="button" accessibilityLabel={d.n[fi]}>
-            <View style={st.pickImg}><Text style={{ fontSize: 46 }}>{d.e}</Text></View>
+          <Pressable key={d.n[0]} onPress={() => { tap(); setPreview(d); }} style={st.pick} accessibilityRole="button" accessibilityLabel={d.n[fi]}>
+            <View style={st.pickImg}><Text style={{ fontSize: 56 }}>{d.e}</Text></View>
             <Text style={st.pickName} numberOfLines={2}>{d.n[fi]}</Text>
             <Text style={st.pickPrice}>{money2(d.p)}</Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </Carousel>
 
-      <SectionHeader title={t("Popular destinations")} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg }}>
-        {dests.map((d) => <DestinationCard key={d.id} d={d} onPress={() => router.push({ pathname: "/hotels", params: { dest: d.id } })} />)}
-      </ScrollView>
+      <SectionHeader title={t("Popular destinations")} action={t("See all")} onAction={() => router.push("/hotels")} />
+      <View style={st.grid}>
+        {[0, 1].map((col) => (
+          <View key={col} style={st.gridCol}>
+            {tiles.filter((_, k) => k % 2 === col).map((d, r) => (
+              <DestinationTile key={d.id} d={d} height={TILE_H[col][r]} stays={plural(stayCount[d.id] ?? 0, "{n} stay", "{n} stays")} onPress={() => router.push({ pathname: "/hotels", params: { dest: d.id } })} />
+            ))}
+          </View>
+        ))}
+      </View>
 
       <SectionHeader title={t("Guest favourites")} action={t("See all")} onAction={() => router.push("/hotels")} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg }} snapToInterval={292} decelerationRate="fast">
+      <Carousel interval={292} count={6}>
         {[...hotels].sort((a, b) => b.rating * 100 + b.reviews / 100 - (a.rating * 100 + a.reviews / 100)).slice(0, 6).map((h) => (
           <View key={h.id} style={{ marginRight: 12 }}><HotelCard h={h} compact /></View>
         ))}
-      </ScrollView>
+      </Carousel>
 
       <SectionHeader title={t("Guests say")} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg }} snapToInterval={296} decelerationRate="fast">
+      <Carousel interval={292} count={Math.min(8, reviews.length)}>
         {reviews.slice(0, 8).map((r, i) => (
           <Card key={i} style={{ width: 280, marginRight: 12, marginBottom: 6 }}>
             <Text style={{ color: colors.gold, fontSize: 16, letterSpacing: 2 }}>{"★".repeat(r.stars)}</Text>
@@ -126,7 +140,8 @@ export default function Home() {
             <Text style={st.reviewName}>{r.name} <Text style={{ fontWeight: "500", color: colors.muted }}>· {r.from}</Text></Text>
           </Card>
         ))}
-      </ScrollView>
+      </Carousel>
+      <DishPreview dish={preview} onClose={() => setPreview(null)} />
     </Screen>
   );
 }
@@ -150,8 +165,11 @@ const st = themed(() => ({
   upKicker: { fontSize: 11, fontWeight: "800", color: colors.red, letterSpacing: 1, textTransform: "uppercase" },
   upName: { fontSize: 16, fontWeight: "800", color: colors.ink, fontFamily: fonts.serif, marginTop: 1 },
   upSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
-  pick: { width: 138, marginRight: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 10, borderWidth: 1, borderColor: colors.line },
-  pickImg: { height: 84, borderRadius: 14, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  grid: { flexDirection: "row", gap: 12, paddingHorizontal: space.lg },
+  gridCol: { flex: 1 },
+  pickMeta: { fontSize: 13, color: colors.muted, fontWeight: "600", paddingHorizontal: space.lg, marginTop: -4, marginBottom: 10 },
+  pick: { width: 130, marginRight: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 10, borderWidth: 1, borderColor: colors.line },
+  pickImg: { height: 96, borderRadius: 14, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center", marginBottom: 8 },
   pickName: { fontSize: 13, fontWeight: "800", color: colors.ink, minHeight: 34 },
   pickPrice: { fontSize: 14, fontWeight: "800", color: colors.red, marginTop: 4 },
   reviewText: { fontSize: 14, lineHeight: 21, color: colors.ink2, marginTop: 8, fontStyle: "italic" },
