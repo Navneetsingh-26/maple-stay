@@ -36,7 +36,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="hotels" options={{ title: t("Hotels"), tabBarIcon: icon("bed", "bed-outline") }} />
       <Tabs.Screen name="food" options={{ title: t("Restaurant"), tabBarIcon: icon("restaurant", "restaurant-outline") }} />
       <Tabs.Screen name="deals" options={{ title: t("Deals"), tabBarIcon: icon("pricetag", "pricetag-outline") }} />
-      <Tabs.Screen name="activity" options={{ title: t("Stays & Orders"), tabBarIcon: icon("briefcase", "briefcase-outline"), tabBarBadge: count || undefined, tabBarBadgeStyle: { backgroundColor: colors.red, color: "#fff", fontSize: 10 } }} />
+      <Tabs.Screen name="activity" options={{ title: t("Stays & Orders"), tabBarLabel: t("Activity"), tabBarIcon: icon("briefcase", "briefcase-outline"), tabBarBadge: count || undefined, tabBarBadgeStyle: { backgroundColor: colors.red, color: "#fff", fontSize: 10 } }} />
     </Tabs>
   );
 }

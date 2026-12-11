@@ -49,6 +49,7 @@ export const FR_EXTRA: Record<string, string> = {
   "Unknown code": "Code inconnu",
   "Use code": "Utilisez le code",
   "View in Stays & Orders": "Voir dans Séjours et commandes",
+  "Activity": "Activité",
   "View order": "Voir la commande",
   "Visit the website": "Visiter le site Web",
   "We reply within a day": "Nous répondons en moins d’une journée",
