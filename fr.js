@@ -332,4 +332,5 @@ const FR = {
   "Tap the ⋮ menu at the top right.": "Touchez le menu ⋮ en haut à droite.",
   "Tap “Install app” or “Add to Home screen”.": "Touchez « Installer l’appli » ou « Ajouter à l’écran d’accueil ».",
   "Tap Install. The Maple & Stay icon appears on your home screen.": "Touchez Installer. L’icône Maple & Stay apparaît sur votre écran d’accueil.",
+  "App": "Appli",
 };
