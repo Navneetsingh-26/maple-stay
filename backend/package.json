@@ -1,0 +1,13 @@
+{
+  "name": "maple-stay-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Free-tier backend for Maple & Stay: Node 22+ with built-in SQLite, no paid services and no dependencies.",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node src/seed.js",
+    "test": "node --test test/api.test.js"
+  }
+}
