@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { openDb } from "../src/db.js";
 import { createApp } from "../src/server.js";
 
-const app = createApp({ db: openDb(":memory:"), adminKey: "secret", origins: ["http://localhost:8743"] });
+const app = await createApp({ db: await openDb(process.env.TEST_DB || ":memory:"), adminKey: "secret", origins: ["http://localhost:8743"] });
 await new Promise((r) => app.server.listen(0, r));
 const base = `http://localhost:${app.server.address().port}`;
 const call = async (method, path, body, headers = {}) => {

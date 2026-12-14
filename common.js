@@ -96,13 +96,15 @@ function wizard(form, labels, o = {}) {
    and gives the reference. If it is empty or not reachable, everything keeps working on this device only. ===== */
 async function api(path, body) {
   if (typeof API_URL === "undefined" || !API_URL) return { skipped: true };
-  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000);
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 40000); // a free host may need ~30 s to wake up
   try {
     const r = await fetch(API_URL + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal });
     const data = await r.json().catch(() => ({}));
     return r.ok ? { ok: true, data } : { error: data.error || t("Something went wrong. Please try again."), status: r.status };
   } catch { return { down: true }; } finally { clearTimeout(timer); }
 }
+
+if (typeof API_URL !== "undefined" && API_URL) fetch(API_URL + "/api/health").catch(() => {}); // wake a sleeping free host while the visitor browses
 
 /* ===== Layout: header, footer, booking window, drawer (written in English, translated below) ===== */
 const PAGE = document.body.dataset.page || "home";

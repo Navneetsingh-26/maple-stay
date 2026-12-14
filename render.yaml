@@ -1,0 +1,22 @@
+# Render "Blueprint": creates the free backend web service from this repository.
+# Secrets (Turso address and token) are asked for in Render's dashboard and never stored in git.
+services:
+  - type: web
+    name: maple-stay-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: ALLOWED_ORIGINS
+        value: https://navneetsingh-26.github.io
+      - key: ADMIN_KEY
+        generateValue: true
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false

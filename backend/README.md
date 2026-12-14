@@ -23,7 +23,7 @@ npm test         # 6 automated tests (use a throw-away in-memory database)
 | `POST /api/reservations` | Table reservations |
 | `GET /api/admin/bookings`, `/api/admin/orders` | Owner view; needs header `x-admin-key` equal to the `ADMIN_KEY` setting |
 
-Settings (environment variables, all optional): `PORT`, `DB_FILE`, `ADMIN_KEY`, `ALLOWED_ORIGINS` (comma-separated website addresses allowed to call the API).
+Settings (environment variables, all optional): `PORT`, `DB_FILE`, `ADMIN_KEY`, `ALLOWED_ORIGINS` (comma-separated website addresses allowed to call the API), `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`.
 
 ## How the website uses it
 `api-config.js` decides the address: on `localhost` it uses `http://localhost:8787` automatically (start the backend with `npm start`); on the live site it is empty until you hosted the backend and put its address in `API_HOSTED`. When the API is set, booking, food orders and table reservations are sent to it first: the server's reference and price replace the browser's, and a sold-out room or invalid data shows an error. If the API is empty or unreachable the site keeps working on the device only, as before.
@@ -34,7 +34,18 @@ Settings (environment variables, all optional): `PORT`, `DB_FILE`, `ADMIN_KEY`, 
 - Sending emails from the server (the site and app still use EmailJS).
 - The **mobile app** does not call this API yet.
 
-## Free hosting notes
-- Free hosts (Render, Fly.io, Railway and similar) change their free plans often, so check their pricing pages.
-- SQLite is a file. On hosts whose free disk is wiped when the app restarts or redeploys, **bookings would be lost**. Use a host with a persistent volume, or move to a free hosted Postgres (Supabase or Neon) before taking real bookings.
-- Set `ALLOWED_ORIGINS` to your site address and `ADMIN_KEY` to a long random value.
+## Host it for free (Render + Turso)
+Render runs the Node server for free but wipes its disk on every restart, so the data lives in **Turso** (free hosted SQLite). Plans and limits change, so check both pricing pages. Neither should ask for a card on the free plan.
+
+1. **Turso database** (turso.tech, sign up with GitHub):
+   - Create a database named `maple-stay`.
+   - Copy its URL (starts with `libsql://`) and create an access token. Keep both for step 3.
+2. **Render** (render.com, sign up with GitHub): New, Blueprint, pick this repository. It reads `render.yaml` at the top of the repository and creates the free web service `maple-stay-api`.
+3. When Render asks, paste `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. `ADMIN_KEY` is generated for you (see it under the service's Environment tab).
+4. After the first deploy, open `https://<your-service>.onrender.com/api/health`. It should show `{"ok":true,...}`.
+5. Put that address in `API_HOSTED` in `api-config.js` and in `HOSTED` in `mobile/src/lib/api.ts`, then push. If your site address is not `https://navneetsingh-26.github.io`, change `ALLOWED_ORIGINS` in Render.
+6. See bookings: `GET /api/admin/bookings` with the header `x-admin-key: <your ADMIN_KEY>`.
+
+Free-plan behaviour: Render puts the service to sleep after about 15 minutes without visitors, and the first request after that takes up to a minute. The website and app wake it as soon as they open and wait up to 40 seconds before booking, so this mostly goes unnoticed. The data in Turso is not affected by sleep.
+
+Settings (environment variables, all optional): `PORT`, `DB_FILE`, `ADMIN_KEY`, `ALLOWED_ORIGINS`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`.

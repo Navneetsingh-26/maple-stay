@@ -15,29 +15,30 @@ const clean = (v, max = 200) => String(v ?? "").trim().slice(0, max);
 class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }
 const bad = (m) => new HttpError(400, m);
 
-export function createApp({ db = openDb(), adminKey = process.env.ADMIN_KEY || "", origins = (process.env.ALLOWED_ORIGINS || "https://navneetsingh-26.github.io,http://localhost:8743,http://localhost:8081").split(",") } = {}) {
-  if (!db.prepare("SELECT COUNT(*) n FROM hotels").get().n) seed(db);
-  const q = (sql, ...a) => db.prepare(sql).all(...a);
-  const one = (sql, ...a) => db.prepare(sql).get(...a);
+export async function createApp({ db = null, adminKey = process.env.ADMIN_KEY || "", origins = (process.env.ALLOWED_ORIGINS || "https://navneetsingh-26.github.io,http://localhost:8743,http://localhost:8081").split(",") } = {}) {
+  db ??= await openDb();
+  if (!(await db.get("SELECT COUNT(*) n FROM hotels")).n) await seed(db);
+  const q = (sql, ...a) => db.all(sql, a);
+  const one = (sql, ...a) => db.get(sql, a);
 
   const hotelRow = (h) => ({ ...h, cancel: !!h.cancel, amen: JSON.parse(h.amen), desc: h.descr, descr: undefined });
   const destRow = (d) => ({ ...d, hst: !!d.hst });
   const today = () => new Date().toISOString().slice(0, 10);
 
   /** Rooms of one type still free for the whole stay (overlapping confirmed bookings are subtracted). */
-  function freeRooms(hotelId, roomIdx, checkIn, checkOut) {
-    const h = one("SELECT rooms_per_type n FROM hotels WHERE id=?", hotelId);
-    const used = one(`SELECT COALESCE(SUM(rooms),0) n FROM bookings WHERE hotel_id=? AND room_idx=? AND status='confirmed' AND check_in < ? AND check_out > ?`,
-      hotelId, roomIdx, checkOut, checkIn).n;
+  async function freeRooms(hotelId, roomIdx, checkIn, checkOut, x = db) {
+    const h = await x.get("SELECT rooms_per_type n FROM hotels WHERE id=?", [hotelId]);
+    const used = (await x.get(`SELECT COALESCE(SUM(rooms),0) n FROM bookings WHERE hotel_id=? AND room_idx=? AND status='confirmed' AND check_in < ? AND check_out > ?`,
+      [hotelId, roomIdx, checkOut, checkIn])).n;
     return Math.max(0, h.n - used);
   }
 
-  function stayInput(b) {
-    const hotel = one("SELECT * FROM hotels WHERE id=?", +b.hotelId);
+  async function stayInput(b) {
+    const hotel = await one("SELECT * FROM hotels WHERE id=?", +b.hotelId);
     if (!hotel) throw bad("Unknown hotel");
-    const dest = one("SELECT * FROM destinations WHERE id=?", hotel.dest);
+    const dest = await one("SELECT * FROM destinations WHERE id=?", hotel.dest);
     const roomIdx = Number.isInteger(+b.roomIdx) ? +b.roomIdx : 0;
-    const room = one("SELECT * FROM room_types WHERE idx=?", roomIdx);
+    const room = await one("SELECT * FROM room_types WHERE idx=?", roomIdx);
     if (!room) throw bad("Unknown room type");
     const checkIn = clean(b.checkIn, 10), checkOut = clean(b.checkOut, 10);
     if (!ISO.test(checkIn) || !ISO.test(checkOut)) throw bad("Dates must look like 2026-12-31");
@@ -49,28 +50,28 @@ export function createApp({ db = openDb(), adminKey = process.env.ADMIN_KEY || "
     if (guests < 1 || guests > 6) throw bad("Guests must be 1 to 6");
     if (guests > room.cap * rooms) throw bad(`${room.name} sleeps ${room.cap} per room: add a room or pick a suite`);
     const code = clean(b.promo, 30).toUpperCase();
-    const promo = code ? one("SELECT * FROM promos WHERE code=?", code) : null;
+    const promo = code ? await one("SELECT * FROM promos WHERE code=?", code) : null;
     return { hotel, dest, roomIdx, room, checkIn, checkOut, nights, rooms, guests, price: quoteStay({ hotel, dest, room, rooms, nights, promo }) };
   }
 
   const routes = {
     "GET /api/health": () => ({ ok: true, time: new Date().toISOString() }),
-    "GET /api/meta": () => ({ roomTypes: q("SELECT * FROM room_types ORDER BY idx"), promos: q("SELECT * FROM promos") }),
-    "GET /api/destinations": () => q("SELECT * FROM destinations").map(destRow),
-    "GET /api/hotels": (_b, url) => {
+    "GET /api/meta": async () => ({ roomTypes: await q("SELECT * FROM room_types ORDER BY idx"), promos: await q("SELECT * FROM promos") }),
+    "GET /api/destinations": async () => (await q("SELECT * FROM destinations")).map(destRow),
+    "GET /api/hotels": async (_b, url) => {
       const d = url.searchParams.get("dest");
-      return (d ? q("SELECT * FROM hotels WHERE dest=? ORDER BY rating DESC", d) : q("SELECT * FROM hotels ORDER BY rating DESC, reviews DESC")).map(hotelRow);
+      return (d ? await q("SELECT * FROM hotels WHERE dest=? ORDER BY rating DESC", d) : await q("SELECT * FROM hotels ORDER BY rating DESC, reviews DESC")).map(hotelRow);
     },
-    "GET /api/menu": () => q("SELECT * FROM menu_items").map((m) => ({ ...m, diet: JSON.parse(m.diet) })),
+    "GET /api/menu": async () => (await q("SELECT * FROM menu_items")).map((m) => ({ ...m, diet: JSON.parse(m.diet) })),
 
-    "GET /api/availability": (_b, url) => {
-      const s = stayInput(Object.fromEntries(url.searchParams));
-      return { hotelId: s.hotel.id, roomIdx: s.roomIdx, free: freeRooms(s.hotel.id, s.roomIdx, s.checkIn, s.checkOut), requested: s.rooms };
+    "GET /api/availability": async (_b, url) => {
+      const s = await stayInput(Object.fromEntries(url.searchParams));
+      return { hotelId: s.hotel.id, roomIdx: s.roomIdx, free: await freeRooms(s.hotel.id, s.roomIdx, s.checkIn, s.checkOut), requested: s.rooms };
     },
-    "POST /api/quote": (b) => { const s = stayInput(b); return { ...s.price, free: freeRooms(s.hotel.id, s.roomIdx, s.checkIn, s.checkOut) }; },
+    "POST /api/quote": async (b) => { const s = await stayInput(b); return { ...s.price, free: await freeRooms(s.hotel.id, s.roomIdx, s.checkIn, s.checkOut) }; },
 
-    "POST /api/bookings": (b) => {
-      const s = stayInput(b);
+    "POST /api/bookings": async (b) => {
+      const s = await stayInput(b);
       const name = clean(b.guest), email = clean(b.email, 120), phone = clean(b.phone, 40), notes = clean(b.notes, 1000);
       if (!name) throw bad("Guest name is required");
       if (!EMAIL.test(email)) throw bad("A valid email is required");
@@ -78,27 +79,26 @@ export function createApp({ db = openDb(), adminKey = process.env.ADMIN_KEY || "
       if (others.length !== s.guests - 1 || others.some((g) => !g.name)) throw bad("Please give a name for each guest");
       if (others.some((g) => g.email && !EMAIL.test(g.email))) throw bad("A guest email is not valid");
       // check + insert inside one transaction so two people cannot take the last room at once
-      db.exec("BEGIN IMMEDIATE");
-      try {
-        if (freeRooms(s.hotel.id, s.roomIdx, s.checkIn, s.checkOut) < s.rooms) throw new HttpError(409, "Sorry, that room type is sold out for those dates");
-        const ref = newRef("MS");
-        db.prepare("INSERT INTO bookings (ref,created_at,hotel_id,room_idx,rooms,check_in,check_out,nights,guests,guest_name,guest_email,guest_phone,others,notes,price,total) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-          .run(ref, Date.now(), s.hotel.id, s.roomIdx, s.rooms, s.checkIn, s.checkOut, s.nights, s.guests, name, email, phone, JSON.stringify(others), notes, JSON.stringify(s.price), s.price.total);
-        db.exec("COMMIT");
-        return { status: 201, body: bookingOut(one("SELECT * FROM bookings WHERE ref=?", ref)) };
-      } catch (e) { db.exec("ROLLBACK"); throw e; }
+      const ref = newRef("MS");
+      await db.tx(async (tx) => {
+        if ((await freeRooms(s.hotel.id, s.roomIdx, s.checkIn, s.checkOut, tx)) < s.rooms) throw new HttpError(409, "Sorry, that room type is sold out for those dates");
+        await tx.run("INSERT INTO bookings (ref,created_at,hotel_id,room_idx,rooms,check_in,check_out,nights,guests,guest_name,guest_email,guest_phone,others,notes,price,total) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+          [ref, Date.now(), s.hotel.id, s.roomIdx, s.rooms, s.checkIn, s.checkOut, s.nights, s.guests, name, email, phone, JSON.stringify(others), notes, JSON.stringify(s.price), s.price.total]);
+      });
+      return { status: 201, body: bookingOut(await one("SELECT * FROM bookings WHERE ref=?", ref)) };
     },
 
-    "POST /api/orders": (b) => {
+    "POST /api/orders": async (b) => {
       const mode = clean(b.mode, 10);
       if (!MODES[mode]) throw bad("Unknown order type");
       const lines = Array.isArray(b.items) ? b.items.slice(0, 40) : [];
-      const items = lines.map((l) => {
-        const m = one("SELECT * FROM menu_items WHERE key=?", clean(l?.key));
+      const items = [];
+      for (const l of lines) {
+        const m = await one("SELECT * FROM menu_items WHERE key=?", clean(l?.key));
         const qty = Math.floor(+l?.q);
         if (!m || !(qty >= 1 && qty <= 20)) throw bad("Unknown dish or quantity");
-        return { key: m.key, n: [m.name_en, m.name_fr], p: m.price, q: qty };
-      });
+        items.push({ key: m.key, n: [m.name_en, m.name_fr], p: m.price, q: qty });
+      }
       if (!items.length) throw bad("Your order is empty");
       const name = clean(b.name), email = clean(b.email, 120);
       if (!name || !EMAIL.test(email)) throw bad("Name and a valid email are required");
@@ -106,12 +106,12 @@ export function createApp({ db = openDb(), adminKey = process.env.ADMIN_KEY || "
       if (mode === "room" && (!detail.room || !detail.hotel)) throw bad("Room service needs a hotel and room number");
       const price = quoteFood({ items, mode });
       const ref = newRef("OR");
-      db.prepare("INSERT INTO orders (ref,created_at,kind,name,email,phone,notes,total,data) VALUES (?,?,?,?,?,?,?,?,?)")
-        .run(ref, Date.now(), "food", name, email, clean(b.phone, 40), clean(b.notes, 1000), price.total, JSON.stringify({ ...detail, ...price }));
-      return { status: 201, body: orderOut(one("SELECT * FROM orders WHERE ref=?", ref)) };
+      await db.run("INSERT INTO orders (ref,created_at,kind,name,email,phone,notes,total,data) VALUES (?,?,?,?,?,?,?,?,?)",
+        [ref, Date.now(), "food", name, email, clean(b.phone, 40), clean(b.notes, 1000), price.total, JSON.stringify({ ...detail, ...price })]);
+      return { status: 201, body: orderOut(await one("SELECT * FROM orders WHERE ref=?", ref)) };
     },
 
-    "POST /api/reservations": (b) => {
+    "POST /api/reservations": async (b) => {
       const meal = clean(b.meal, 20), date = clean(b.date, 10), time = clean(b.time, 10), guests = Math.floor(+b.guests);
       if (!["breakfast", "brunch", "lunch", "dinner", "cafe", "drinks"].includes(meal)) throw bad("Unknown meal");
       if (!ISO.test(date) || date < today()) throw bad("Pick a date from today on");
@@ -121,9 +121,9 @@ export function createApp({ db = openDb(), adminKey = process.env.ADMIN_KEY || "
       if (!name || !EMAIL.test(email)) throw bad("Name and a valid email are required");
       const guestList = (Array.isArray(b.guestList) ? b.guestList : []).slice(0, 12).map((g) => ({ name: clean(g?.name, 80), diet: clean(g?.diet, 120) }));
       const ref = newRef("TB");
-      db.prepare("INSERT INTO orders (ref,created_at,kind,name,email,phone,notes,total,data) VALUES (?,?,?,?,?,?,?,?,?)")
-        .run(ref, Date.now(), "table", name, email, clean(b.phone, 40), clean(b.notes, 1000), 0, JSON.stringify({ meal, date, time, guests, guestList }));
-      return { status: 201, body: orderOut(one("SELECT * FROM orders WHERE ref=?", ref)) };
+      await db.run("INSERT INTO orders (ref,created_at,kind,name,email,phone,notes,total,data) VALUES (?,?,?,?,?,?,?,?,?)",
+        [ref, Date.now(), "table", name, email, clean(b.phone, 40), clean(b.notes, 1000), 0, JSON.stringify({ meal, date, time, guests, guestList })]);
+      return { status: 201, body: orderOut(await one("SELECT * FROM orders WHERE ref=?", ref)) };
     },
   };
 
@@ -137,27 +137,27 @@ export function createApp({ db = openDb(), adminKey = process.env.ADMIN_KEY || "
   const owns = (row, email) => row && clean(email, 120).toLowerCase() === (row.guest_email ?? row.email).toLowerCase();
 
   const dynamic = [
-    ["GET", /^\/api\/bookings\/([A-Z0-9-]+)$/, (m, _b, url) => {
-      const r = one("SELECT * FROM bookings WHERE ref=?", m[1]);
+    ["GET", /^\/api\/bookings\/([A-Z0-9-]+)$/, async (m, _b, url) => {
+      const r = await one("SELECT * FROM bookings WHERE ref=?", m[1]);
       if (!owns(r, url.searchParams.get("email"))) throw new HttpError(404, "Booking not found");
       return bookingOut(r);
     }],
-    ["POST", /^\/api\/bookings\/([A-Z0-9-]+)\/cancel$/, (m, b) => {
-      const r = one("SELECT * FROM bookings WHERE ref=?", m[1]);
+    ["POST", /^\/api\/bookings\/([A-Z0-9-]+)\/cancel$/, async (m, b) => {
+      const r = await one("SELECT * FROM bookings WHERE ref=?", m[1]);
       if (!owns(r, b.email)) throw new HttpError(404, "Booking not found");
       if (r.status === "cancelled") return bookingOut(r);
       if (r.check_in < today()) throw bad("A stay that has started cannot be cancelled online");
-      db.prepare("UPDATE bookings SET status='cancelled' WHERE ref=?").run(m[1]);
-      return bookingOut(one("SELECT * FROM bookings WHERE ref=?", m[1]));
+      await db.run("UPDATE bookings SET status='cancelled' WHERE ref=?", [m[1]]);
+      return bookingOut(await one("SELECT * FROM bookings WHERE ref=?", m[1]));
     }],
-    ["GET", /^\/api\/orders\/([A-Z0-9-]+)$/, (m, _b, url) => {
-      const r = one("SELECT * FROM orders WHERE ref=?", m[1]);
+    ["GET", /^\/api\/orders\/([A-Z0-9-]+)$/, async (m, _b, url) => {
+      const r = await one("SELECT * FROM orders WHERE ref=?", m[1]);
       if (!owns(r, url.searchParams.get("email"))) throw new HttpError(404, "Order not found");
       return orderOut(r);
     }],
-    ["GET", /^\/api\/admin\/(bookings|orders)$/, (m, _b, _u, req) => {
+    ["GET", /^\/api\/admin\/(bookings|orders)$/, async (m, _b, _u, req) => {
       if (!adminKey || req.headers["x-admin-key"] !== adminKey) throw new HttpError(401, "Admin key required");
-      return m[1] === "bookings" ? q("SELECT * FROM bookings ORDER BY created_at DESC LIMIT 200").map(bookingOut) : q("SELECT * FROM orders ORDER BY created_at DESC LIMIT 200").map(orderOut);
+      return m[1] === "bookings" ? (await q("SELECT * FROM bookings ORDER BY created_at DESC LIMIT 200")).map(bookingOut) : (await q("SELECT * FROM orders ORDER BY created_at DESC LIMIT 200")).map(orderOut);
     }],
   ];
 
@@ -189,9 +189,9 @@ export function createApp({ db = openDb(), adminKey = process.env.ADMIN_KEY || "
       }
       const fn = routes[`${req.method} ${url.pathname}`];
       let out;
-      if (fn) out = fn(body, url, req);
+      if (fn) out = await fn(body, url, req);
       else {
-        for (const [method, re, h] of dynamic) { const m = method === req.method && url.pathname.match(re); if (m) { out = h(m, body, url, req); break; } }
+        for (const [method, re, h] of dynamic) { const m = method === req.method && url.pathname.match(re); if (m) { out = await h(m, body, url, req); break; } }
         if (out === undefined) throw new HttpError(404, "Not found");
       }
       if (out && out.status && out.body) send(out.status, out.body); else send(200, out);
@@ -206,5 +206,6 @@ export function createApp({ db = openDb(), adminKey = process.env.ADMIN_KEY || "
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = +process.env.PORT || 8787;
-  createApp().server.listen(port, () => console.log(`Maple & Stay API on http://localhost:${port}`));
+  const { server } = await createApp();
+  server.listen(port, () => console.log(`Maple & Stay API on http://localhost:${port}`));
 }
