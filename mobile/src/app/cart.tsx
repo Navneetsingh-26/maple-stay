@@ -5,6 +5,8 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StepBar } from "../components/steps";
 import { Button, Card, Chip, Field, Row, Stepper } from "../components/ui";
+import { api } from "../lib/api";
+import { showAlert } from "../lib/dialog";
 import { MENU } from "../lib/data";
 import { sendFoodEmails, type FoodOrder } from "../lib/email";
 import { notifyOrderPlaced } from "../lib/notify";
@@ -78,13 +80,19 @@ export default function Cart() {
       name: name.trim(), email: email.trim(), phone: phone.trim(), notes: notes.trim(),
       guests: mode === "dinein" ? String(guests) : undefined, time: mode === "dinein" ? undefined : time, hotel: mode === "room" ? hotel.trim() : undefined, room: mode === "room" ? room.trim() : undefined, table: mode === "dinein" && table.trim() ? table.trim() : undefined,
     };
-    addOrder({ kind: "food", ref: o.ref, at: Date.now(), mode, modeName, total, sub, fee, tax, items: o.items, guests, table: o.table, time: o.time, hotel: o.hotel, room: o.room, notes: o.notes, name: o.name, email: o.email, phone: o.phone });
+    const srv = await api("/api/orders", {
+      mode, items: lines.map((l) => ({ key: l.d.n[0], q: l.q })), name: o.name, email: o.email, phone: o.phone, notes: o.notes,
+      guests: mode === "dinein" ? guests : undefined, table: o.table, time: o.time, hotel: o.hotel, room: o.room,
+    });
+    if ("error" in srv) { setBusy(false); showAlert("Maple & Stay", srv.error); return; }
+    if ("ok" in srv) Object.assign(o, { ref: srv.data.ref, sub: srv.data.sub, fee: srv.data.fee, tax: srv.data.tax, total: srv.data.total });
+    addOrder({ kind: "food", ref: o.ref, at: Date.now(), mode, modeName, total: o.total, sub: o.sub, fee: o.fee, tax: o.tax, items: o.items, guests, table: o.table, time: o.time, hotel: o.hotel, room: o.room, notes: o.notes, name: o.name, email: o.email, phone: o.phone });
     if (notif.orders) notifyOrderPlaced(o.ref, t("Order received"), t("Your order {ref} was placed. Thank you!", { ref: o.ref }));
     let res = { owner: false, guest: false, error: "" };
     try { res = await sendFoodEmails({ t, cad, fmtDate, lang }, o); } catch (x) { res.error = String((x as Error)?.message ?? x); }
     clearCart();
     setBusy(false);
-    router.replace({ pathname: "/done", params: { kind: "food", ref: o.ref, title: `${t("Maple & Stay Kitchen")} · ${t(modeName)}`, items: o.items.map((x) => `${x.q} × ${x.n[fi]}`).join("|"), total: money2(total), email: o.email, mail: res.guest ? "ok" : "fail", err: res.error } });
+    router.replace({ pathname: "/done", params: { kind: "food", ref: o.ref, title: `${t("Maple & Stay Kitchen")} · ${t(modeName)}`, items: o.items.map((x) => `${x.q} × ${x.n[fi]}`).join("|"), total: money2(o.total), email: o.email, mail: res.guest ? "ok" : "fail", err: res.error } });
   };
 
   return (

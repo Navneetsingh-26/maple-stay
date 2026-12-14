@@ -5,6 +5,8 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StepBar } from "../components/steps";
 import { Button, Card, Chip, Field, Row, Stepper } from "../components/ui";
+import { api } from "../lib/api";
+import { showAlert } from "../lib/dialog";
 import { MEALS } from "../lib/data";
 import { sendTableEmails } from "../lib/email";
 import { notifyOrderPlaced } from "../lib/notify";
@@ -62,6 +64,9 @@ export default function Reserve() {
     setBusy(true);
     const mealName = MEALS.find((m) => m.id === meal)!.name;
     const r = { ref: "TB-" + Math.random().toString(36).slice(2, 8).toUpperCase(), mealName, date, time, guests, name: name.trim(), email: email.trim(), phone: phone.trim(), notes: notes.trim(), guestList };
+    const srv = await api("/api/reservations", { meal, date, time, guests, name: r.name, email: r.email, phone: r.phone, notes: r.notes, guestList });
+    if ("error" in srv) { setBusy(false); showAlert("Maple & Stay", srv.error); return; }
+    if ("ok" in srv) r.ref = srv.data.ref;
     addOrder({ kind: "table", ref: r.ref, at: Date.now(), mealName, date, time, guests, notes: r.notes, guestList, name: r.name, email: r.email, phone: r.phone });
     if (notif.orders) notifyOrderPlaced(r.ref, t("Table reserved"), t("Your table {ref} is reserved. See you soon!", { ref: r.ref }));
     let res = { owner: false, guest: false, error: "" };

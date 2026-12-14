@@ -119,9 +119,10 @@ export function createApp({ db = openDb(), adminKey = process.env.ADMIN_KEY || "
       if (!(guests >= 1 && guests <= 12)) throw bad("Guests must be 1 to 12");
       const name = clean(b.name), email = clean(b.email, 120);
       if (!name || !EMAIL.test(email)) throw bad("Name and a valid email are required");
+      const guestList = (Array.isArray(b.guestList) ? b.guestList : []).slice(0, 12).map((g) => ({ name: clean(g?.name, 80), diet: clean(g?.diet, 120) }));
       const ref = newRef("TB");
       db.prepare("INSERT INTO orders (ref,created_at,kind,name,email,phone,notes,total,data) VALUES (?,?,?,?,?,?,?,?,?)")
-        .run(ref, Date.now(), "table", name, email, clean(b.phone, 40), clean(b.notes, 1000), 0, JSON.stringify({ meal, date, time, guests }));
+        .run(ref, Date.now(), "table", name, email, clean(b.phone, 40), clean(b.notes, 1000), 0, JSON.stringify({ meal, date, time, guests, guestList }));
       return { status: 201, body: orderOut(one("SELECT * FROM orders WHERE ref=?", ref)) };
     },
   };

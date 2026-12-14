@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StepBar } from "../../components/steps";
 import { TripPicker } from "../../components/trip-picker";
 import { Button, Card, Chip, Field, Row, Stepper } from "../../components/ui";
+import { api } from "../../lib/api";
+import { showAlert } from "../../lib/dialog";
 import { getDestinations, getHotels } from "../../lib/data";
 import { sendBookingEmails } from "../../lib/email";
 import { PROMOS, ROOM_TYPES, quote } from "../../lib/pricing";
@@ -72,6 +74,14 @@ export default function Book() {
       price: { nightly: q.nightly, sub: q.sub, discount: q.promoOk ? q.discount : 0, code: q.promoOk ? q.code : "", gst: q.gst, levy: q.levy, taxLabel: `${d.hst ? "HST" : "GST"} (${(d.gst * 100).toFixed(0)}%)` },
       others: extra.map((g) => ({ name: g.name.trim(), email: g.email.trim(), phone: g.phone.trim() })),
     };
+    const srv = await api("/api/bookings", {
+      hotelId: h.id, roomIdx: ROOM_TYPES.findIndex((r) => r.name === q.room.name), rooms, guests: search.guests, checkIn: search.in, checkOut: search.out,
+      promo: q.promoOk ? q.code : "", guest: trip.guest, email: trip.email, phone: trip.phone, notes: trip.notes, others: trip.others,
+    });
+    if ("error" in srv) { setBusy(false); showAlert("Maple & Stay", srv.error); return; } // e.g. sold out
+    if ("ok" in srv) { // the server's reference and price replace the ones worked out on the phone
+      trip.ref = srv.data.ref; trip.totalCad = srv.data.total; trip.price = { ...trip.price!, ...srv.data.price };
+    }
     addTrip(trip);
     if (notif.bookings) scheduleBookingReminder(trip, t("Your stay is tomorrow"), t("{hotel} — check-in is tomorrow. Safe travels!", { hotel: h.name }));
     let res = { owner: false, guest: false, error: "" };
