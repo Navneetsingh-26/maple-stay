@@ -347,4 +347,5 @@ const FR = {
   "Maple &amp; Stay Kitchen": "Cuisine Maple &amp; Stay",
   "Dates": "Dates", "Review": "Vérification", "Details": "Détails", "Next": "Suivant", "Date & time": "Date et heure", "Order steps": "Étapes de la commande",
   "Booking steps": "Étapes de la réservation", "Reservation steps": "Étapes de la réservation", "Notes": "Notes", "Contact": "Contact",
+  "Something went wrong. Please try again.": "Une erreur est survenue. Veuillez réessayer.",
 };

@@ -406,6 +406,9 @@ if (menuGrid) {
       meal: $("#tMeal").value, date: tDate.value, time: $("#tTime").value, guests: +$("#tGuests").value, notes: $("#tNotes").value.trim(),
     };
     const btn = $("#tableForm button[type=submit]"); btn.disabled = true;
+    const srv = await api("/api/reservations", { meal: r.meal, date: r.date, time: r.time, guests: r.guests, name: r.name, email: r.email, notes: r.notes });
+    if (srv.error) { btn.disabled = false; $("#tableMsg").textContent = srv.error; return; }
+    if (srv.ok) r.ref = srv.data.ref;
     let res = { skipped: true };
     if (emailReady()) {
       const mealName = (lang) => t(MEALS.find((m) => m.id === r.meal).name, null, lang);

@@ -25,11 +25,14 @@ npm test         # 6 automated tests (use a throw-away in-memory database)
 
 Settings (environment variables, all optional): `PORT`, `DB_FILE`, `ADMIN_KEY`, `ALLOWED_ORIGINS` (comma-separated website addresses allowed to call the API).
 
+## How the website uses it
+`api-config.js` decides the address: on `localhost` it uses `http://localhost:8787` automatically (start the backend with `npm start`); on the live site it is empty until you hosted the backend and put its address in `API_HOSTED`. When the API is set, booking, food orders and table reservations are sent to it first: the server's reference and price replace the browser's, and a sold-out room or invalid data shows an error. If the API is empty or unreachable the site keeps working on the device only, as before.
+
 ## Not built yet
 - Payments (bookings are saved as `payment_status: demo-unpaid`; nothing is charged).
 - Login accounts. Bookings are looked up by reference + email.
 - Sending emails from the server (the site and app still use EmailJS).
-- The website and app do not call this API yet; they still keep everything on the device.
+- The **mobile app** does not call this API yet.
 
 ## Free hosting notes
 - Free hosts (Render, Fly.io, Railway and similar) change their free plans often, so check their pricing pages.

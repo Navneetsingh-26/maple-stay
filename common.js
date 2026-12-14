@@ -92,6 +92,18 @@ function wizard(form, labels, o = {}) {
   return { show, get step() { return cur; } };
 }
 
+/* ===== Backend (optional): when API_URL is set and reachable the server checks availability, works out the price
+   and gives the reference. If it is empty or not reachable, everything keeps working on this device only. ===== */
+async function api(path, body) {
+  if (typeof API_URL === "undefined" || !API_URL) return { skipped: true };
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch(API_URL + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal });
+    const data = await r.json().catch(() => ({}));
+    return r.ok ? { ok: true, data } : { error: data.error || t("Something went wrong. Please try again."), status: r.status };
+  } catch { return { down: true }; } finally { clearTimeout(timer); }
+}
+
 /* ===== Layout: header, footer, booking window, drawer (written in English, translated below) ===== */
 const PAGE = document.body.dataset.page || "home";
 const NAV_ITEMS = [
@@ -592,6 +604,14 @@ $("#bookingForm").addEventListener("submit", async (e) => {
   const btn = $("#bSubmit");
   btn.disabled = true;
   btn.textContent = t("Confirming & sending email…");
+  const srv = await api("/api/bookings", {
+    hotelId: h.id, roomIdx: +bRoom.value, rooms: q.rooms, guests: booking.guests, checkIn: booking.checkIn, checkOut: booking.checkOut,
+    promo: q.promoOk ? q.code : "", guest: booking.guest, email: booking.email, phone: booking.phone, notes: booking.notes, others: booking.others,
+  });
+  if (srv.error) { btn.disabled = false; btn.textContent = t("Confirm booking"); return toast(srv.error, 6000); } // e.g. sold out
+  if (srv.ok) { // the server's reference and price replace the ones worked out in the browser
+    booking.ref = srv.data.ref; booking.totalCad = srv.data.total; booking.price = { ...booking.price, ...srv.data.price }; q.total = srv.data.total;
+  }
   let result;
   try {
     result = await sendBookingEmails(booking, h, q);

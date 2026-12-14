@@ -231,6 +231,12 @@
       hotel: mode === "room" ? HOTELS.find((h) => h.id === +$("#oHotel").value).name : "", room: mode === "room" ? $("#oRoom").value.trim() : "",
     };
     const btn = $("#oSubmit"); btn.disabled = true; btn.textContent = t("Sending your order…");
+    const srv = await api("/api/orders", {
+      mode, items: Object.entries(cart).map(([key, q]) => ({ key, q })), name: o.name, email: o.email, phone: o.phone, notes: o.notes,
+      guests: o.guests, table: o.table, time: o.time, hotel: o.hotel, room: o.room,
+    });
+    if (srv.error) { btn.disabled = false; btn.textContent = t("Place order"); return toast(srv.error, 6000); }
+    if (srv.ok) Object.assign(o, { ref: srv.data.ref, sub: srv.data.sub, fee: srv.data.fee, tax: srv.data.tax, total: srv.data.total });
     let res;
     try { res = await sendOrderEmails(o); } catch (err) { res = { guest: false, error: err?.text || err?.message || String(err) }; }
     saveOrder({ kind: "food", ref: o.ref, mode, total: o.total, sub: o.sub, fee: o.fee, tax: o.tax, items: o.items.map((x) => ({ n: x.n, q: x.q, p: x.p })), guests: o.guests, table: o.table, time: o.time, hotel: o.hotel, room: o.room, notes: o.notes, name: o.name, email: o.email, phone: o.phone });
